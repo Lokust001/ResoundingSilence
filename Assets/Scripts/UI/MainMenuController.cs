@@ -32,6 +32,7 @@ public class MainMenuController : MenuBase
         else
         {
             UIPublicEvents.UpdateUIManagerStack?.Invoke(UiMenuType.Tarot);
+            GenericPublicEvents.LeavingMainMenu?.Invoke();
         }
 
     }
