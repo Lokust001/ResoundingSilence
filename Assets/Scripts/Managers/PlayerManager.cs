@@ -33,7 +33,7 @@ public class PlayerManager : BaseManager
     [SerializeField, Tooltip("How much extra damage the player does in %, 100 would be no extra damage"), Foldout("Tarot Variables")] public int TowerDamageOutBuff;
     [SerializeField, Tooltip("How much extra damage the player take in %, 100 would be no extra damage"), Foldout("Tarot Variables")] public int TowerDamageInBuff;
 
-    [SerializeField, Foldout("Tarot Variables")] bool HermitBool;
+    //[SerializeField, Foldout("Tarot Variables")] bool HermitBool;
     [SerializeField, Tooltip("How much extra damage will the player do Fully Isolated in %, 100 is base damage"), Foldout("Tarot Variables")] int HermitMaxDamageBuff;
     [SerializeField, Tooltip("How much % damage gets removed by every close enemy"), Foldout("Tarot Variables")] int HermitBuffRemovedPerEnemy;
     [SerializeField, Tooltip("How low the damage buff can get in %, 100 is base damage"), Foldout("Tarot Variables")] int HermitMinDamageBuff;
@@ -97,9 +97,6 @@ public class PlayerManager : BaseManager
     public float CurrentPlayerEXP;
 
     public float ExpNeededToLevelUp;
-
-    [ShowIf(nameof(settings), Settings.Exp)]
-    public int GiveXpAmount;
 
 
     public static PlayerManager Instance;
