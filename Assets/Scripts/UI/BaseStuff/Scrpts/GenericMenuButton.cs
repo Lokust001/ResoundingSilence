@@ -1,10 +1,18 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class GenericMenuButton : SelectableBase
 {
+    protected GenericButtonAnimations animator { get; private set; }
 
-    
+    public UnityEvent OnSubmitEvent;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        animator = GetComponent<GenericButtonAnimations>();
+    }
 
     public override void OnDeselect()
     {
@@ -19,5 +27,6 @@ public class GenericMenuButton : SelectableBase
     public override void OnSubmit()
     {
         animator.Submit();
+        OnSubmitEvent?.Invoke();
     }
 }

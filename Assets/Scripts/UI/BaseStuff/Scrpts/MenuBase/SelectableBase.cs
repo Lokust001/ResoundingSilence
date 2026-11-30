@@ -2,7 +2,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-[RequireComponent(typeof(SelectableAnimations))]
+[RequireComponent(typeof(GenericButtonAnimations))]
 
 public abstract class SelectableBase : MonoBehaviour,
     ISelectable,
@@ -15,7 +15,7 @@ public abstract class SelectableBase : MonoBehaviour,
 
     protected MenuBase MenuOwner {get; private set;}
 
-    protected SelectableAnimations animator { get; private set;}
+    
 
     public abstract void OnDeselect();
 
@@ -25,7 +25,7 @@ public abstract class SelectableBase : MonoBehaviour,
 
     protected virtual void Awake()
     {
-        animator = GetComponent<SelectableAnimations>();
+        
         FindNewOwner();
     }
 

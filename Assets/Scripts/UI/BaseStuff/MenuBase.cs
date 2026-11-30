@@ -39,12 +39,7 @@ public class MenuBase : MonoBehaviour
     /// </summary>
     protected virtual void MenuOpenedSucessfully()
     {
-        ControllerUIService.Instance.SetDefaultSelectedGameobject(defaultSelectedGameobject);
-
-        if (InputManager.Instance.ControllerIsEnabled)
-        {
-            ControllerUIService.Instance.SetEventSystemSelectedObjToDefault();
-        }
+        
     }
 
     /// <summary>
@@ -168,21 +163,18 @@ public class MenuBase : MonoBehaviour
             CurrentSelection?.OnDeselect();
             CurrentSelection = null;
 
-            InputHandler.Navigating -= Navigate;
-            InputHandler.Submit -= Submit;
+            TearDownPublicEvents();
+            MenuClosedSucessfully();
             return;
         }
 
-        InputHandler.Navigating += Navigate;
-        InputHandler.Submit += Submit;
-
+        SetUpPublicEvents();
+        MenuOpenedSucessfully();
         RefreshSelection();
     }
 
     public void RefreshSelection()
     {
-        CleanUpSelList();
-
         if (CurrentSelection == null || !CurrentSelection.CanSelectThis)
         {
             SelectFirstAvailableSelectable();

@@ -2,8 +2,8 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(SelectableBase))]
-public class SelectableAnimations : MonoBehaviour
+[RequireComponent(typeof(GenericMenuButton))]
+public class GenericButtonAnimations : MonoBehaviour
 {
     private RectTransform animTarget;
     private Image img;

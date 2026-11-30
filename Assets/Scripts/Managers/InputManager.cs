@@ -10,19 +10,14 @@
 using NaughtyAttributes;
 using System.Collections;
 using System.Threading.Tasks;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 //needs the playerinput to function
 [RequireComponent(typeof(PlayerInput))]
 public class InputManager : BaseManager
 {
     public const string MidRunInputString = "MidRun";
-    public const string UpgradeMenuInputString = "UpgradeMenu";
-
-    public const string SettingsMenuInputString = "SettingsMenu";
 
     public const string UINavigationString = "InUI";
 
@@ -267,7 +262,7 @@ public class InputManager : BaseManager
 
     }
 
-    
+
     /// <summary>
     /// disables the settings menu events
     /// </summary>
@@ -300,7 +295,7 @@ public class InputManager : BaseManager
         pause = pInput.currentActionMap.FindAction("Pause");
         swapWeapon = pInput.currentActionMap.FindAction("SwapWeapon");
         ToggleDebugConsole = pInput.currentActionMap.FindAction("ToggleDebugConsole");
-        
+
 
 
         move.performed += Move_performed;
@@ -323,7 +318,7 @@ public class InputManager : BaseManager
         swapWeapon.started += SwapWeapon_started;
         ToggleDebugConsole.started += ToggleDebugConsole_started;
 
-        
+
     }
 
     /// <summary>
@@ -439,7 +434,7 @@ public class InputManager : BaseManager
         {
             InputPublicEvents.PlayerAimed?.Invoke(obj.ReadValue<Vector2>());
         }
-        
+
     }
 
     /// <summary>
