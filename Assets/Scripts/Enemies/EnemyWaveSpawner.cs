@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
-* Contributors: 
-* Last Modified: 11/20/2026
+* Contributors: Brenden
+* Last Modified: 11/30/2026
 * Summary: Spawner for spawning enemies in waves
 */
 using NaughtyAttributes;
@@ -159,6 +159,6 @@ public class EnemyWaveSpawner : BaseSpawner
     /// </summary>
     public void EndGame()
     {
-        MidRunDataManager.Instance.KillPlayer();
+        PlayerManager.Instance.KillPlayer();
     }
 }

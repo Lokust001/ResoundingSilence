@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 10/26/2026
+* Last Modified: 11/30/2026
 * Summary: This service controls the main camera
 * To Do:   N/A
 */
@@ -47,6 +47,15 @@ public class MainCameraManager : BaseManager
 
         await SetUpPublicEvents();
         await SpawnCamera();
+    }
+
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        StopCoroutine(followingCoroutine);
+
+        await Task.CompletedTask;
     }
 
     /// <summary>

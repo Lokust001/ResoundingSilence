@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
- * Contributors:
- * Last Modified: 11/20/2026
+ * Contributors: Brenden
+ * Last Modified: 11/30/2026
  * Brief: This script now controlls the ability functionality for weapons.
  * This way, abilities can have changes made to them while someone else changes weapon attacks.
  * TODO: Add ability functionality as needed.
@@ -418,7 +418,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
         int healValue = Mathf.CeilToInt(damage * ConvertToPercentage(rData.WeaponLifeSteal.LifestealPercent));
 
-        FindAnyObjectByType<MidRunDataManager>().ChangePlayerHealth(healValue);
+        PlayerManager.Instance.ChangePlayerHealth(healValue);
     }
 
     /// <summary>
@@ -743,7 +743,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                             int healValue = Mathf.CeilToInt(damage * ConvertToPercentage(ThisWeaponData.editableAbilities[abilityIndex].AbilityLifeSteal));
 
                             //TODO Replace with heal player
-                            FindAnyObjectByType<MidRunDataManager>().ChangePlayerHealth(healValue);
+                            PlayerManager.Instance.ChangePlayerHealth(healValue);
                         }
                         Debug.Log(t.name + " took " + damage + " damage!");
                     }
