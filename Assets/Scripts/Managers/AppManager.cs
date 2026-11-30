@@ -103,14 +103,14 @@ public class AppManager : MonoBehaviour
     /// </summary>
     private async void DeconstructManagers()
     {
-        foreach (BaseManager man in initializedManagers)
+        for (int i = initializedManagers.Count - 1; i >= 0; i--)
         {
             if (destroyCancellationToken.IsCancellationRequested)
             {
                 return;
             }
 
-            await man.DeconstructManager();
+            await initializedManagers[i].DeconstructManager();
         }
     }
 }
