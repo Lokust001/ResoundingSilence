@@ -61,7 +61,7 @@ MonoBehaviour:
   HermitBuffRemovedPerEnemy: 25
   HermitMinDamageBuff: 100
   HermitDamageBuff: 1
-  settings: 5
+  settings: 2
   CurrentPlayerHealth: 100
   MaxPlayerHealth: 100
   HealingPotency: 1
@@ -70,10 +70,14 @@ MonoBehaviour:
   XpNeededIncrease: 0
   LvlUpStatIncrease: 0
   playerLvls:
-  - ExpToLevelUp: 0
-    LevelUpStats: []
-  - ExpToLevelUp: 0
-    LevelUpStats: []
+  - ExpToLevelUp: 100
+    LevelUpStats:
+    - StatType: 0
+      StatChange: 20
+  - ExpToLevelUp: 20
+    LevelUpStats:
+    - StatType: 0
+      StatChange: 20
   capLvl: 0
   CurrentPlayerEXP: 0
   ExpNeededToLevelUp: 0
