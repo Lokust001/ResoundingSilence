@@ -42,6 +42,8 @@ public static class UIPublicEvents
 
     #endregion
 
+    public static Action<bool> FullscreenUIMenuOpened;
+
     #region UpgradeMenu
 
     public static Action UpgradeMenuOpened;

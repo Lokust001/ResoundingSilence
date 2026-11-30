@@ -77,4 +77,12 @@ public static class InputPublicEvents
     public static Action SettingsMoveTabRight;
 
     #endregion
+
+    #region ui inputs
+
+    public static Action<Vector2> Navigating;
+
+    public static Action Submit;
+
+    #endregion
 }
