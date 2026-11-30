@@ -62,7 +62,7 @@ public class BaseManager : MonoBehaviour
     /// deconstructs every service, then deconstructs itself
     /// </summary>
     /// <returns></returns>
-    public async Awaitable DeconstructManager()
+    public virtual async Awaitable DeconstructManager()
     {
         foreach (BaseService service in initializedServices)
         {
