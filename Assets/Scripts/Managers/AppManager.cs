@@ -101,7 +101,7 @@ public class AppManager : MonoBehaviour
     /// <summary>
     /// Deconstructs every manager
     /// </summary>
-    private async void DeconstructManagers()
+    public async void DeconstructManagers()
     {
         for (int i = initializedManagers.Count - 1; i >= 0; i--)
         {

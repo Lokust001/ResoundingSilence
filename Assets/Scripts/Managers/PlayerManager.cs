@@ -233,7 +233,8 @@ public class PlayerManager : BaseManager
 
         player.HermitTrigger.PlayerTriggerActivated -= CalculateHermit;
         Destroy(player.gameObject);
-        Destroy(WeaponsGameObjects[1].gameObject);
+        if (WeaponsGameObjects[1] != null)
+            Destroy(WeaponsGameObjects[1].gameObject);
         WeaponsGameObjects[1] = null;
         Destroy(WeaponsGameObjects[0].gameObject);
         WeaponsGameObjects[0] = null;
@@ -268,10 +269,7 @@ public class PlayerManager : BaseManager
             Destroy(this);
         }
 
-        if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
-        {
-            StartCoroutine(Magician());
-        }
+
         BaseMaxPlayerHealth = MaxPlayerHealth;
 
         CurrentPlayerHealth = MaxPlayerHealth;
@@ -301,6 +299,11 @@ public class PlayerManager : BaseManager
         DashDistance = 0;
         AttackSize = 0;
         AbilityCooldown = 100;
+
+        if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
+        {
+            StartCoroutine(Magician());
+        }
 
         await Task.CompletedTask;
     }
@@ -389,7 +392,7 @@ public class PlayerManager : BaseManager
     {
         if (player != null)
         {
-            Destroy(player.gameObject);
+            //Destroy(player.gameObject);
         }
         player = Instantiate(playerPrefab,
                              MapManager.Instance.spawnedMap.PlayerSpawnpoint.position,

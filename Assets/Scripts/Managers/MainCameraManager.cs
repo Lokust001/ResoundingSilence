@@ -51,9 +51,11 @@ public class MainCameraManager : BaseManager
 
     public override async Awaitable DeconstructManager()
     {
+        StopCoroutine(followingCoroutine);
+
         await base.DeconstructManager();
 
-        StopCoroutine(followingCoroutine);
+        followingCoroutine = null;
 
         await Task.CompletedTask;
     }
