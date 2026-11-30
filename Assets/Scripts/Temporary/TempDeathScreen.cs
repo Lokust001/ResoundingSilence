@@ -10,6 +10,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.SubsystemsImplementation;
 
 public class TempDeathScreen : MonoBehaviour
 {
@@ -53,22 +54,8 @@ public class TempDeathScreen : MonoBehaviour
     /// </summary>
     public void RestartGame()
     {
-        AppManager.Instance = null;
-        InputManager.Instance = null;
-        UIManager.Instance = null;
-        StaticDataManager.Instance = null;
-        MidRunDataManager.Instance = null;
-        GameTimerManager.Instance = null;
-        MainCameraManager.Instance = null;
-        MapManager.Instance = null;
-        ControllerUIService.Instance = null;
-        MouseUIService.Instance = null;
-        TooltipUIService.Instance = null;
-        SideObjectiveManager.Instance = null;
-        PlayerManager.Instance = null;
-
-
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-
+        AppManager.Instance.DeconstructManagers();
+        UIPublicEvents.UpdateUIManagerStack?.Invoke(UiMenuType.MainMenu);
+        Destroy(this.gameObject);
     }
 }
