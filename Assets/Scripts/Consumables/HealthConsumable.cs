@@ -1,5 +1,5 @@
 /* Author: Dalsten Yan
- * Last Modified: 10/21/26
+* Last Modified: 11/30/2026
  * Summary: Consumable that heals the player
  * Contributors:
  */
@@ -11,6 +11,6 @@ public class HealthConsumable : ConsumableBehavior
     /// <param name="player"></param>
     public override void Consume(PlayerController player)
     {
-        MidRunDataManager.Instance.ChangePlayerHealth((int)consumableValue);
+        PlayerManager.Instance.ChangePlayerHealth((int)consumableValue);
     }
 }

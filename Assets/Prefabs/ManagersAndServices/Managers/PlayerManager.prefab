@@ -45,6 +45,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   services: []
+  MagicianMaxDamageBuff: 200
+  MagicianMinDamageBuff: 20
+  MagicianTimeBetween: 1
+  MagicianAmountAdded: 25
+  MagicianDamageBuff: 1
+  DevilMaxDamageBuff: 200
+  DevilMinDamageBuff: 120
+  DevilMaxBuffHealthPercent: 50
+  DevilMinBuffHealthPercent: 100
+  DevilDamageBuff: 1
+  TowerDamageOutBuff: 100
+  TowerDamageInBuff: 100
+  HermitMaxDamageBuff: 200
+  HermitBuffRemovedPerEnemy: 25
+  HermitMinDamageBuff: 100
+  HermitDamageBuff: 1
+  settings: 2
+  CurrentPlayerHealth: 100
+  MaxPlayerHealth: 100
+  HealingPotency: 1
+  Money: 0
+  tempDeathMenu: {fileID: 696378551426930164, guid: bf81449783588774cb3c99f93c38750d, type: 3}
+  XpNeededIncrease: 0
+  LvlUpStatIncrease: 0
+  playerLvls:
+  - ExpToLevelUp: 100
+    LevelUpStats:
+    - StatType: 0
+      StatChange: 20
+  - ExpToLevelUp: 20
+    LevelUpStats:
+    - StatType: 0
+      StatChange: 20
+  capLvl: 0
+  CurrentPlayerEXP: 0
+  ExpNeededToLevelUp: 0
   playerPrefab: {fileID: 5064756254410111760, guid: b57876c786fb44e4e87718b98dcf4f9b, type: 3}
   player: {fileID: 0}
   weaponSwapCooldown: 0.3
+  weaponOnePulledOut: 0

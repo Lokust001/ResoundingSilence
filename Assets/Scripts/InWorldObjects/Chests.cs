@@ -1,7 +1,7 @@
 /*
 * Author: Brenden
 * Contributors:
-* Last Modified: 11/13/2026
+* Last Modified: 11/30/2026
 * Summary: Chest Objects around the world that the player can interact with
 * To Do:   N/A
 */
@@ -18,7 +18,6 @@ public class Chests : MonoBehaviour
     [Tooltip("% chance to get weapon")] public float WeaponDropChance;
 
     private bool inChestRange;
-    private MidRunDataManager MRM;
     private bool chestOpened;
 
     [SerializeField]
@@ -31,7 +30,6 @@ public class Chests : MonoBehaviour
     {
         chestOpened = false;
         InputPublicEvents.InteractPressed += TryOpenChest;
-        MRM = MidRunDataManager.Instance;
     }
 
     /// <summary>
@@ -71,15 +69,11 @@ public class Chests : MonoBehaviour
     /// </summary>
     private void TryOpenChest()
     {
-        if (MRM == null)
-        {
-            MRM = MidRunDataManager.Instance;
-        }
         if (inChestRange && !chestOpened)
         {
             chestParticleVFX.SetActive(false);
             AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Interact);
-            MRM.Money += Random.Range(Goldmin, Goldmax + 1);
+            PlayerManager.Instance.Money += Random.Range(Goldmin, Goldmax + 1);
             int PinSpawn = Random.Range(PinMin, PinMax + 1);
 
             for (int i = 0; i < PinSpawn; i++)
