@@ -1,7 +1,12 @@
+/*
+* Author: Brenden
+* Contributors:
+* Last Modified: 11/30/2026
+* Summary: Manages the music
+*/
+using System.Threading.Tasks;
 using FMOD.Studio;
 using UnityEngine;
-using System.Threading.Tasks;
-using Unity.VisualScripting;
 
 public class MusicManager : BaseManager
 {
@@ -36,6 +41,15 @@ public class MusicManager : BaseManager
         await setupPublicEvents();
     }
 
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        StopAll();
+
+        await Task.CompletedTask;
+    }
+
     public async Awaitable setupPublicEvents()
     {
         GenericPublicEvents.StartGamePressed += startMusic;
@@ -55,7 +69,7 @@ public class MusicManager : BaseManager
         BGM.start();
     }
 
-    
+
 
     void StopAll()
     {

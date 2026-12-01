@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brad Dixon
-* Last Modified: 11/19/2026
+* Last Modified: 11/30/2026
 * Summary: Controls the player's hud
 * To Do:   N/A
 */
@@ -85,7 +85,7 @@ public class PlayerHUDController : MenuBase
     [Button("Testing Take one damage")]
     private void TakeOneDamage()
     {
-        MidRunDataManager.Instance.ChangePlayerHealth(-10);
+        PlayerManager.Instance.ChangePlayerHealth(-10);
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public class PlayerHUDController : MenuBase
     [Button("Testing gain one exp")]
     private void GainOneExp()
     {
-        MidRunDataManager.Instance.GainXP(1);
+        PlayerManager.Instance.GainXP(1);
     }
 
     /// <summary>
@@ -199,7 +199,7 @@ public class PlayerHUDController : MenuBase
     {
         float timer = 0.0f;
         float currentHealthPercentage = healthBarSlider.fillAmount;
-        float targetHealthPercentage = MidRunDataManager.Instance.CurrentPlayerHealth / MidRunDataManager.Instance.MaxPlayerHealth;
+        float targetHealthPercentage = PlayerManager.Instance.CurrentPlayerHealth / PlayerManager.Instance.MaxPlayerHealth;
 
 
         while (timer < AnimationTime)
@@ -207,7 +207,7 @@ public class PlayerHUDController : MenuBase
             yield return null;
 
             healthBarSlider.fillAmount = Mathf.Lerp(
-                MidRunDataManager.Instance.CurrentPlayerHealth / MidRunDataManager.Instance.MaxPlayerHealth,
+                PlayerManager.Instance.CurrentPlayerHealth / PlayerManager.Instance.MaxPlayerHealth,
                 currentHealthPercentage,
                 healthBarAnimation.Evaluate(timer / AnimationTime));
 
@@ -219,10 +219,10 @@ public class PlayerHUDController : MenuBase
             timer += Time.deltaTime;
         }
 
-        if (MidRunDataManager.Instance.CurrentPlayerHealth <= 0.0f)
+        if (PlayerManager.Instance.CurrentPlayerHealth <= 0.0f)
         {
 
-            MidRunDataManager.Instance.KillPlayer();
+            PlayerManager.Instance.KillPlayer();
             StopAllCoroutines();
         }
     }
@@ -235,7 +235,7 @@ public class PlayerHUDController : MenuBase
     private void UpdatePlayerEXPBarValue()
     {
         //add animation
-        expBarSlider.fillAmount = MidRunDataManager.Instance.CurrentPlayerEXP / MidRunDataManager.Instance.ExpNeededToLevelUp;
+        expBarSlider.fillAmount = PlayerManager.Instance.CurrentPlayerEXP / PlayerManager.Instance.ExpNeededToLevelUp;
     }
 
     /// <summary>

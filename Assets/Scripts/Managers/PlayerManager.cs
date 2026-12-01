@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 11/20/2026
+* Last Modified: 11/30/2026
 * Summary: This service stores all the player's data. May be merged with the midrundatamanager if we feel its redundant
 * To Do:   N/A
 */
@@ -9,11 +9,96 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using NaughtyAttributes;
 using UnityEngine;
-using static UnityEngine.CullingGroup;
 
 public class PlayerManager : BaseManager
 {
+    #region TerotVariables
+    //[SerializeField, Foldout("Tarot Variables")] bool MagicianBool;
+    [SerializeField, Tooltip("Where the player will stop scaling, in %, base damage is 100"), Foldout("Tarot Variables")] int MagicianMaxDamageBuff;
+    [SerializeField, Tooltip("Where the damage buff will be at after the player takes damage, in %, base damage is 100"), Foldout("Tarot Variables")] int MagicianMinDamageBuff;
+    [SerializeField, Tooltip("How long between the ticks of buffs, in seconds"), Foldout("Tarot Variables")] float MagicianTimeBetween;
+    [SerializeField, Tooltip("How much gets added each tick off time undamaged, in %, no scaling would be 0"), Foldout("Tarot Variables")] int MagicianAmountAdded;
+    [HideInInspector] public float MagicianDamageBuff = 1.0f;
+
+    //[SerializeField, Foldout("Tarot Variables")] bool DevilBool;
+    [SerializeField, Tooltip("Where the player will stop scaling, in %, base is 100 damage"), Foldout("Tarot Variables")] int DevilMaxDamageBuff;
+    [SerializeField, Tooltip("Where the damage buff will be at when hitting the min health missing threshold, in %, base is 100 damage"), Foldout("Tarot Variables")] int DevilMinDamageBuff;
+    [SerializeField, Tooltip("what percent health does the player have the max damage boost"), Foldout("Tarot Variables")] int DevilMaxBuffHealthPercent;
+    [SerializeField, Tooltip("What percent health does the player have to start giving damage buff"), Foldout("Tarot Variables")] int DevilMinBuffHealthPercent;
+    [HideInInspector] public float DevilDamageBuff = 1.0f;
+
+    //[SerializeField, Foldout("Tarot Variables")] bool TowerBool;
+    [SerializeField, Tooltip("How much extra damage the player does in %, 100 would be no extra damage"), Foldout("Tarot Variables")] public int TowerDamageOutBuff;
+    [SerializeField, Tooltip("How much extra damage the player take in %, 100 would be no extra damage"), Foldout("Tarot Variables")] public int TowerDamageInBuff;
+
+    //[SerializeField, Foldout("Tarot Variables")] bool HermitBool;
+    [SerializeField, Tooltip("How much extra damage will the player do Fully Isolated in %, 100 is base damage"), Foldout("Tarot Variables")] int HermitMaxDamageBuff;
+    [SerializeField, Tooltip("How much % damage gets removed by every close enemy"), Foldout("Tarot Variables")] int HermitBuffRemovedPerEnemy;
+    [SerializeField, Tooltip("How low the damage buff can get in %, 100 is base damage"), Foldout("Tarot Variables")] int HermitMinDamageBuff;
+    [HideInInspector] public float HermitDamageBuff = 1.0f;
+    List<Enemy> HermitEnemyList = new List<Enemy>();
+    #endregion
+
+    private enum Settings
+    {
+        None,
+        General,
+        GeneralPlayer,
+        Pins,
+        Exp,
+        Health,
+        Dash
+    }
+
+    private enum ValueChange
+    {
+        ExactValue,
+        Multiply
+    }
+
+    [SerializeField]
+    private Settings settings;
+
+
+    [ShowIf(nameof(settings), Settings.Health)]
+    public float CurrentPlayerHealth;
+
+    [ShowIf(nameof(settings), Settings.Health)]
+    public float MaxPlayerHealth;
+
+    private float BaseMaxPlayerHealth;
+
+    [ShowIf(nameof(settings), Settings.Health)]
+    public float HealingPotency;
+
+    [ShowIf(nameof(settings), Settings.General)]
+    public int Money;
+
+    [SerializeField]
+    private GameObject tempDeathMenu;
+
+    [ShowIf(nameof(settings), Settings.Exp)]
+    [SerializeField] ValueChange XpNeededIncrease;
+
+    [ShowIf(nameof(settings), Settings.Exp)]
+    [SerializeField] ValueChange LvlUpStatIncrease;
+
+    [ShowIf(nameof(settings), Settings.Exp)]
+    [SerializeField] private List<LevelUpData> playerLvls = new List<LevelUpData>();
+
+    [ShowIf(nameof(settings), Settings.Exp)]
+    [SerializeField] bool capLvl;
+
+    private int playerLvl;
+
+    [ShowIf(nameof(settings), Settings.Exp)]
+    public float CurrentPlayerEXP;
+
+    public float ExpNeededToLevelUp;
+
+
     public static PlayerManager Instance;
 
     [SerializeField]
@@ -64,9 +149,9 @@ public class PlayerManager : BaseManager
                 break;
             case BuffObject.PermStatBuff.FireRate:
                 Firerate += value;
-                foreach(BaseWeaponAbilityBehaviour i in WeaponsGameObjects)
+                foreach (BaseWeaponAbilityBehaviour i in WeaponsGameObjects)
                 {
-                    if(i != null)
+                    if (i != null)
                     {
                         i.weaponStats.GetBIchange(Firerate, StatChange);
                     }
@@ -83,8 +168,8 @@ public class PlayerManager : BaseManager
                 }
                 break;
             case BuffObject.PermStatBuff.MaxHealth:
-                MidRunDataManager.Instance.MaxPlayerHealth += value;
-                MidRunDataManager.Instance.ChangePlayerHealth(value);
+                MaxPlayerHealth += value;
+                ChangePlayerHealth(value);
                 break;
             case BuffObject.PermStatBuff.MovementSpeed:
                 MoveSpeed += value;
@@ -131,6 +216,41 @@ public class PlayerManager : BaseManager
     }
 
     /// <summary>
+    /// gets called when player manager is set up so connect the hermit event up
+    /// </summary>
+    public void connectHermit()
+    {
+        PlayerManager.Instance.player.HermitTrigger.PlayerTriggerActivated += CalculateHermit;
+        if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Hermit))
+        {
+            CalculateHermit(null, false);
+        }
+    }
+
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        player.HermitTrigger.PlayerTriggerActivated -= CalculateHermit;
+        Destroy(player.gameObject);
+        if (WeaponsGameObjects[1] != null)
+            Destroy(WeaponsGameObjects[1].gameObject);
+        WeaponsGameObjects[1] = null;
+        Destroy(WeaponsGameObjects[0].gameObject);
+        WeaponsGameObjects[0] = null;
+
+        Money = 0;
+
+        MaxPlayerHealth = BaseMaxPlayerHealth;
+
+        CurrentPlayerHealth = MaxPlayerHealth;
+        playerLvl = 1;
+        ExpNeededToLevelUp = playerLvls[playerLvl - 1].ExpToLevelUp;
+
+        await Task.CompletedTask;
+    }
+
+    /// <summary>
     /// inits the manager and sets up public events
     /// </summary>
     /// <returns></returns>
@@ -148,6 +268,13 @@ public class PlayerManager : BaseManager
         {
             Destroy(this);
         }
+
+
+        BaseMaxPlayerHealth = MaxPlayerHealth;
+
+        CurrentPlayerHealth = MaxPlayerHealth;
+        playerLvl = 1;
+        ExpNeededToLevelUp = playerLvls[playerLvl - 1].ExpToLevelUp;
 
         await SetUpPublicEvents();
     }
@@ -172,7 +299,12 @@ public class PlayerManager : BaseManager
         DashDistance = 0;
         AttackSize = 0;
         AbilityCooldown = 100;
-        
+
+        if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
+        {
+            StartCoroutine(Magician());
+        }
+
         await Task.CompletedTask;
     }
 
@@ -219,11 +351,11 @@ public class PlayerManager : BaseManager
         GameObject weapon = Instantiate(scriptable.weaponBehavPrefab, new Vector3(player.transform.position.x, player.transform.position.y + 0.5f, player.transform.position.z)/*<-temp*/, player.transform.rotation, player.transform);
         weapon.GetComponent<BaseWeaponBehaviour>().ThisWeaponData = scriptable;
         WeaponsGameObjects[index] = weapon.GetComponent<BaseWeaponAbilityBehaviour>();
-        WeaponsGameObjects[index].weaponStats.GetBIchange(AbilityCooldown, BuffObject.PermStatBuff.AbilityCooldown); 
-        WeaponsGameObjects[index].weaponStats.GetBIchange(AttackSize, BuffObject.PermStatBuff.AttackSize); 
-        WeaponsGameObjects[index].weaponStats.GetBIchange(DashDistance, BuffObject.PermStatBuff.DashDistance); 
-        WeaponsGameObjects[index].weaponStats.GetBIchange(MoveSpeed, BuffObject.PermStatBuff.MovementSpeed); 
-        WeaponsGameObjects[index].weaponStats.GetBIchange(ProjectileSpeed, BuffObject.PermStatBuff.ProjectileSpeed); 
+        WeaponsGameObjects[index].weaponStats.GetBIchange(AbilityCooldown, BuffObject.PermStatBuff.AbilityCooldown);
+        WeaponsGameObjects[index].weaponStats.GetBIchange(AttackSize, BuffObject.PermStatBuff.AttackSize);
+        WeaponsGameObjects[index].weaponStats.GetBIchange(DashDistance, BuffObject.PermStatBuff.DashDistance);
+        WeaponsGameObjects[index].weaponStats.GetBIchange(MoveSpeed, BuffObject.PermStatBuff.MovementSpeed);
+        WeaponsGameObjects[index].weaponStats.GetBIchange(ProjectileSpeed, BuffObject.PermStatBuff.ProjectileSpeed);
         WeaponsGameObjects[index].weaponStats.GetBIchange(DamageBuff, BuffObject.PermStatBuff.Damage);
         WeaponsGameObjects[index].weaponStats.GetBIchange(Firerate, BuffObject.PermStatBuff.FireRate);
         if (index == 0 && !weaponOnePulledOut)
@@ -260,7 +392,7 @@ public class PlayerManager : BaseManager
     {
         if (player != null)
         {
-            Destroy(player.gameObject);
+            //Destroy(player.gameObject);
         }
         player = Instantiate(playerPrefab,
                              MapManager.Instance.spawnedMap.PlayerSpawnpoint.position,
@@ -269,7 +401,239 @@ public class PlayerManager : BaseManager
         WeaponsGameObjects[0] = player.GetComponentInChildren<BaseWeaponAbilityBehaviour>();
         WeaponsGameObjects[0].activeWeapon = true;
         GenericPublicEvents.PlayerSpawnedIn?.Invoke(player);
-
-        MidRunDataManager.Instance.connectHermit();
+        connectHermit();
     }
+
+    /// <summary>
+    /// Used to heal the player while using the healing potency that you can get from buttons
+    /// </summary>
+    /// <param name="amountToChange"></param>
+    public void ChangePlayerHealth(int amountToChange)
+    {
+        if (amountToChange == 0)
+        {
+            return;
+        }
+
+        if (amountToChange < 0)
+        {
+            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.TakeDamage);
+            if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
+                MagicianDamageBuff = (float)MagicianMinDamageBuff / 100;
+            foreach (var i in MidRunDataManager.Instance.WeaponStats)
+            {
+                if (i != null)
+                {
+                    i.MagicianDamageBuff = MagicianDamageBuff;
+                    i.sendWeaponMods();
+                }
+
+            }
+        }
+
+        if (amountToChange > 0)
+        {
+            //ceil cus we are healing the player
+            amountToChange = Mathf.CeilToInt(HealingPotency * amountToChange);
+            AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Heal);
+        }
+
+        CurrentPlayerHealth += amountToChange;
+
+        if (CurrentPlayerHealth <= 0)
+        {
+            InputManager.Instance.DisablePlayerInputs();
+        }
+
+        if (CurrentPlayerHealth / MaxPlayerHealth < DevilMinBuffHealthPercent / 100f && MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Devil))
+        {
+            if (CurrentPlayerHealth / MaxPlayerHealth < DevilMaxBuffHealthPercent / 100f)
+            {
+                DevilDamageBuff = (float)DevilMaxDamageBuff / 100f;
+            }
+            else
+            {
+                float differanceBetweenminandmaxbuff = DevilMaxDamageBuff - DevilMinDamageBuff;
+                float differanceBetweenminandmaxhealth = DevilMaxBuffHealthPercent - DevilMinBuffHealthPercent;
+                float CurrentPlayerHealthpercent = CurrentPlayerHealth / MaxPlayerHealth;
+
+                float percentHealth = CurrentPlayerHealthpercent - DevilMinBuffHealthPercent;
+                float percentBuff = percentHealth / differanceBetweenminandmaxhealth;
+                float buffamount = percentBuff * differanceBetweenminandmaxbuff;
+                DevilDamageBuff = (float)(Mathf.CeilToInt(DevilMinDamageBuff + buffamount) / 100f);
+                foreach (var i in MidRunDataManager.Instance.WeaponStats)
+                {
+                    if (i != null)
+                    {
+                        i.DevilDamageBuff = DevilDamageBuff;
+                        i.sendWeaponMods();
+                    }
+                }
+            }
+        }
+        else
+        {
+            DevilDamageBuff = 1;
+            foreach (var i in MidRunDataManager.Instance.WeaponStats)
+            {
+                if (i != null)
+                {
+                    i.DevilDamageBuff = DevilDamageBuff;
+                    i.sendWeaponMods();
+                }
+            }
+        }
+        if (CurrentPlayerHealth >= MaxPlayerHealth)
+        {
+            CurrentPlayerHealth = MaxPlayerHealth;
+        }
+        UIPublicEvents.UpdatePlayerHealthSlider?.Invoke();
+    }
+
+
+    /// <summary>
+    /// temporary function
+    /// </summary>
+    public void KillPlayer()
+    {
+        Instantiate(tempDeathMenu, UIManager.Instance.GetMainCanvas().transform);
+
+        Time.timeScale = 0f;
+    }
+
+    /// <summary>
+    /// Used to gain XP after defeating an enemy
+    /// </summary>
+    /// <param name="xpAmount"></param>
+    public void GainXP(int xpAmount)
+    {
+        if (playerLvl >= playerLvls.Count && capLvl)
+        {
+            return;
+        }
+
+        CurrentPlayerEXP += xpAmount;
+
+        if (CurrentPlayerEXP >= ExpNeededToLevelUp)
+        {
+            CurrentPlayerEXP -= ExpNeededToLevelUp;
+
+            if (playerLvl < playerLvls.Count)
+            {
+                ++playerLvl;
+                AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Levelup);
+            }
+
+            ExpNeededToLevelUp = XpNeededIncrease == ValueChange.ExactValue ? playerLvls[playerLvl - 1].ExpToLevelUp : ExpNeededToLevelUp + Mathf.FloorToInt(ExpNeededToLevelUp * ConvertToPercentage(playerLvls[playerLvl - 1].ExpToLevelUp));
+            //level up player. This will probably need to move to the health bar controller so
+            //the player levels up when the bar reaches full as opposed to before
+
+            foreach (StatIncreaseTypes i in playerLvls[playerLvl - 1].LevelUpStats)
+            {
+                //If lvl up should affect other stats, add to switch statement
+                switch (i.StatType)
+                {
+                    case StatIncreaseTypes.Stats.Health:
+                        float sIncrease = LvlUpStatIncrease == ValueChange.ExactValue ? i.StatChange : Mathf.CeilToInt(MaxPlayerHealth * ConvertToPercentage(i.StatChange));
+                        MaxPlayerHealth += sIncrease;
+                        CurrentPlayerHealth += sIncrease;
+                        break;
+                }
+            }
+
+            UIPublicEvents.UpdatePlayerHealthSlider?.Invoke();
+            UIPublicEvents.UpdateCollectionBanner?.Invoke("Level Up!");
+        }
+
+        UIPublicEvents.UpdatePlayerEXPSlider?.Invoke();
+    }
+
+
+    /// <summary>
+    /// runs as often as set and adds damage to the player
+    /// </summary>
+    /// <returns></returns>
+    private IEnumerator Magician()
+    {
+        while (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
+        {
+            MagicianDamageBuff += (float)MagicianAmountAdded / 100;
+            if (MagicianDamageBuff > (float)MagicianMaxDamageBuff / 100)
+            {
+                MagicianDamageBuff = (float)MagicianMaxDamageBuff / 100;
+            }
+            foreach (var i in MidRunDataManager.Instance.WeaponStats)
+            {
+                if (i != null)
+                {
+                    i.MagicianDamageBuff = MagicianDamageBuff;
+                    i.sendWeaponMods();
+                }
+            }
+            yield return new WaitForSecondsRealtime(MagicianTimeBetween);
+        }
+        yield return null;
+    }
+
+    /// <summary>
+    /// takes in how many enemies are near by and calculates damage buffs accordingly
+    /// </summary>
+    /// <param name="AmountOfEnemies"></param>
+    public void CalculateHermit(Enemy enemy, bool enter)
+    {
+        if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Hermit))
+        {
+            if (enter)
+            {
+                if (enemy != null && !HermitEnemyList.Contains(enemy))
+                {
+                    HermitEnemyList.Add(enemy);
+                }
+            }
+            else
+            {
+                if (enemy != null && HermitEnemyList.Contains(enemy))
+                {
+                    HermitEnemyList.Remove(enemy);
+                }
+            }
+
+            HermitDamageBuff = (HermitMaxDamageBuff - (HermitEnemyList.Count * HermitBuffRemovedPerEnemy)) / 100f;
+            if (HermitDamageBuff < HermitMinDamageBuff / 100f)
+            {
+                HermitDamageBuff = HermitMinDamageBuff / 100f;
+            }
+            foreach (var i in MidRunDataManager.Instance.WeaponStats)
+            {
+                if (i != null)
+                {
+                    i.HermitDamageBuff = HermitDamageBuff;
+                    i.sendWeaponMods();
+                }
+            }
+        }
+        else
+        {
+            HermitDamageBuff = 1.0f;
+            foreach (var i in MidRunDataManager.Instance.WeaponStats)
+            {
+                if (i != null)
+                {
+                    i.HermitDamageBuff = HermitDamageBuff;
+                    i.sendWeaponMods();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Converts the inspector variable to it's percentage value if it isn't already a percent
+    /// </summary>
+    /// <param name="value"></param>
+    /// <returns></returns>
+    protected float ConvertToPercentage(float value)
+    {
+        return value >= 1 ? value / 100 : value;
+    }
+
 }
