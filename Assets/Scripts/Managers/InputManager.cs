@@ -277,6 +277,7 @@ public class InputManager : BaseManager
             return;
         }
 
+        UIInteract.performed -= UIInteract_performed;
         cancel.performed -= Cancel_started;
         navigate.performed -= Navigate_started;
         navigate.canceled -= Navigate_canceled;
@@ -334,8 +335,9 @@ public class InputManager : BaseManager
         navigate = pInput.currentActionMap.FindAction("Navigate");
         submit = pInput.currentActionMap.FindAction("Submit");
         cancel = pInput.currentActionMap.FindAction("Cancel");
+        UIInteract = pInput.currentActionMap.FindAction("Interact");
 
-
+        UIInteract.performed += UIInteract_performed;
         cancel.performed += Cancel_started;
         navigate.performed += Navigate_started;
         navigate.canceled += Navigate_canceled;
@@ -343,6 +345,8 @@ public class InputManager : BaseManager
     }
 
     
+
+
 
     /// <summary>
     /// disables the mid run public events
@@ -631,6 +635,10 @@ public class InputManager : BaseManager
         InputPublicEvents.Cancel?.Invoke();
     }
 
+    private void UIInteract_performed(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.InteractPressed?.Invoke();
+    }
 
     #endregion
 

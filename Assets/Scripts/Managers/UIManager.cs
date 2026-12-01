@@ -278,7 +278,7 @@ public class UIManager : BaseManager
     /// </summary>
     private void OpenMenus()
     {
-        if (currentlyOpenedMenus.Count > 0)
+        if (currentlyOpenedMenus.Count > 0 && !IsCurrentMenuFullscreenPopup())
         {
             foreach (MenuBase menu in currentlyOpenedMenus)
             {
