@@ -110,12 +110,4 @@ public class WeaponSwappingManager : MenuBase
         MidRunDataManager.Instance.weaponSwappingContainer.ReplaceDroppedWeapon(i);
         CloseMenu();
     }
-
-    /// <summary>
-    /// closes the menu
-    /// </summary>
-    private void CloseMenu()
-    {
-        UIPublicEvents.CurrentMenuClosed?.Invoke();
-    }
 }

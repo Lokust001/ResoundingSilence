@@ -10,7 +10,7 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "NewTarotScriptable", menuName = "Scriptables/Tarot")]
-public class TarotScriptable : BaseScriptableObject
+public class TarotScriptable : BaseUIMovableScriptable
 {
     public string LockedTooltip = $"Hand Not Dealt";
 

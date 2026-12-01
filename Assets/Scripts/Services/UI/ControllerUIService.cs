@@ -187,7 +187,7 @@ public class ControllerUIService : BaseService
         if (IsMenuUsingCustomControls())
         {
             EnableMenuControls();
-            controllerSupportMenu.SelectDefault();
+            //controllerSupportMenu.SelectDefault();
         }
         else
         {

@@ -25,13 +25,13 @@ public class MenuBase : MonoBehaviour
 
     public bool IsActive { get; private set; }
 
+    protected ISelectable defaultSelectable = null;
+
     /// <summary>
     /// Initializes the menu. Can go anywhere in the overridden function.
     /// </summary>
     public virtual void InitMenu()
     {
-        UIPublicEvents.HideOpenMenus += CloseMenu;
-        UIPublicEvents.NewMenuOpened += AttemptToOpenMenu;
     }
 
     /// <summary>
@@ -42,47 +42,8 @@ public class MenuBase : MonoBehaviour
         
     }
 
-    /// <summary>
-    /// Tries to open the menu - if it can it triggers MenuOpenedSucessfully
-    /// </summary>
-    private void AttemptToOpenMenu()
-    {
-        if (!isActiveAndEnabled)
-        {
-            return;
-        }
 
-        if (UIManager.Instance.GetCurrentMenu() != menuType)
-        {
-            CloseMenu();
-            return;
-        }
 
-        SetUpPublicEvents();
-        MenuOpenedSucessfully();
-    }
-
-    /// <summary>
-    /// Mostly empty function that closes the current menu.
-    /// 
-    /// Designed to be at the bottom of the overridden function, not the top
-    /// </summary>
-    private void CloseMenu()
-    {
-        if (UIManager.Instance != null)
-        {
-            if (UIManager.Instance.IsCurrentMenuFullscreenPopup())
-            {
-                return;
-            }
-        }
-
-        if (gameObject.activeInHierarchy)
-        {
-            MenuClosedSucessfully();
-            gameObject.SetActive(false);
-        }
-    }
 
     /// <summary>
     /// triggers when the menu actually closes
@@ -115,8 +76,6 @@ public class MenuBase : MonoBehaviour
     /// </summary>
     protected virtual void OnDestroy()
     {
-        UIPublicEvents.HideOpenMenus -= CloseMenu;
-        UIPublicEvents.NewMenuOpened -= AttemptToOpenMenu;
         TearDownPublicEvents();
     }
 
@@ -241,6 +200,12 @@ public class MenuBase : MonoBehaviour
     {
         CleanUpSelList();
 
+        if (defaultSelectable != null && defaultSelectable.CanSelectThis)
+        {
+            SetSelection(defaultSelectable);
+            return;
+        }
+
         foreach (ISelectable selectable in selectables)
         {
             if (selectable != null && selectable.CanSelectThis)
@@ -250,6 +215,7 @@ public class MenuBase : MonoBehaviour
             }
         }
     }
+
 
     private ISelectable FindNextSelectable(Vector2 dir)
     {
@@ -317,5 +283,10 @@ public class MenuBase : MonoBehaviour
             return unityObj != null;
         }
         return true;
+    }
+    
+    public virtual void CloseMenu()
+    {
+        UIPublicEvents.CurrentMenuClosed?.Invoke();
     }
 }

@@ -2,7 +2,6 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(GenericMenuButton))]
 public class GenericButtonAnimations : MonoBehaviour
 {
     private RectTransform animTarget;
@@ -14,6 +13,9 @@ public class GenericButtonAnimations : MonoBehaviour
 
     [SerializeField]
     private Sprite hoveredSprite;
+
+    [SerializeField]
+    private Image highlight;
 
     [Header("Selection")]
     [SerializeField]
@@ -58,7 +60,15 @@ public class GenericButtonAnimations : MonoBehaviour
 
         isSelected = true;
 
-        img.sprite = hoveredSprite;
+        if (hoveredSprite != null)
+        {
+            img.sprite = hoveredSprite;
+        }
+        else
+        {
+            highlight.enabled = true;
+        }
+        
 
         scaleTween = animTarget.DOScale(originalScale * selectedScaleBonus, selectionDuration).
             SetEase(Ease.OutBack).SetUpdate(true);
@@ -72,7 +82,15 @@ public class GenericButtonAnimations : MonoBehaviour
 
         isSelected = false;
 
-        img.sprite = defaultSprite;
+        if (defaultSprite != null)
+        {
+            img.sprite = defaultSprite;
+        }
+        else
+        {
+            highlight.enabled = false;
+        }
+        
 
         scaleTween = animTarget.DOScale(originalScale, selectionDuration).
             SetEase(Ease.OutQuad).SetUpdate(true);
@@ -96,9 +114,10 @@ public class GenericButtonAnimations : MonoBehaviour
     private void OnDisable()
     {
         KillAllTweens();
+        
         if (animTarget != null)
         {
-            animTarget.localEulerAngles = originalScale;
+            animTarget.localScale = originalScale;
         }
     }
 
@@ -106,5 +125,14 @@ public class GenericButtonAnimations : MonoBehaviour
     {
         scaleTween?.Kill();
         punchTween?.Kill();
+
+        if (defaultSprite != null)
+        {
+            img.sprite = defaultSprite;
+        }
+        else
+        {
+            highlight.enabled = false;
+        }
     }
 }

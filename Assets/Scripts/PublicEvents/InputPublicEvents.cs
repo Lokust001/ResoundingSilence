@@ -84,5 +84,7 @@ public static class InputPublicEvents
 
     public static Action Submit;
 
+    public static Action Cancel;
+
     #endregion
 }

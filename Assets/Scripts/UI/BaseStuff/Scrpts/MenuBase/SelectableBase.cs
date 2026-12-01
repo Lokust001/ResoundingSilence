@@ -2,7 +2,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-[RequireComponent(typeof(GenericButtonAnimations))]
+
 
 public abstract class SelectableBase : MonoBehaviour,
     ISelectable,

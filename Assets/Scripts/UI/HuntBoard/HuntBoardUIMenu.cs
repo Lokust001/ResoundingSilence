@@ -136,7 +136,7 @@ public class HuntBoardUIMenu : MenuBase
     /// <summary>
     /// the player rejects the side objective
     /// </summary>
-    public void CloseMenu()
+    public override void CloseMenu()
     {
         currentObj = null;
         currentRewardGiver = null;

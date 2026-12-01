@@ -68,6 +68,10 @@ public static class UIPublicEvents
 
     public static Action<TMP_Text> SetNewTooltipTextObject;
 
+    public static Action<BaseScriptableObject> RequestTooltip;
+
+    public static Action CloseTooltip;
+
     #endregion
 
     #region SettingsMenu

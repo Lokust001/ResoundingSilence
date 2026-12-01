@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(GenericButtonAnimations))]
 public class GenericMenuButton : SelectableBase
 {
     protected GenericButtonAnimations animator { get; private set; }

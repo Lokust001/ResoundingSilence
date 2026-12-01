@@ -50,6 +50,8 @@ public class InputManager : BaseManager
 
     private InputAction submit;
 
+    private InputAction cancel;
+
     [SerializeField]
     private bool ShowControllerOptions = false;
 
@@ -273,6 +275,7 @@ public class InputManager : BaseManager
             return;
         }
 
+        cancel.performed -= Cancel_started;
         navigate.performed -= Navigate_started;
         navigate.canceled -= Navigate_canceled;
         submit.performed -= Submit_started;
@@ -328,11 +331,15 @@ public class InputManager : BaseManager
     {
         navigate = pInput.currentActionMap.FindAction("Navigate");
         submit = pInput.currentActionMap.FindAction("Submit");
+        cancel = pInput.currentActionMap.FindAction("Cancel");
 
+        cancel.performed += Cancel_started;
         navigate.performed += Navigate_started;
         navigate.canceled += Navigate_canceled;
         submit.performed += Submit_started;
     }
+
+    
 
     /// <summary>
     /// disables the mid run public events
@@ -612,7 +619,13 @@ public class InputManager : BaseManager
 
     private void Submit_started(InputAction.CallbackContext obj)
     {
+        
         InputPublicEvents.Submit?.Invoke();
+    }
+
+    private void Cancel_started(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.Cancel?.Invoke();
     }
 
 
