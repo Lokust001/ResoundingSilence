@@ -49,6 +49,20 @@ public class SideObjectiveManager : BaseService
         await Task.CompletedTask;
     }
 
+    public override async Awaitable DeconstructService() 
+    {
+        await base.DeconstructService();
+
+        GenericPublicEvents.EnemyDies -= AttemptHuntObjectivesProgression;
+
+        currentHuntObjectives.Clear();
+
+        completedObjectives.Clear();
+
+        await Task.CompletedTask;
+
+    }
+
     /// <summary>
     /// Removes listeners after manager is destroyed
     /// </summary>

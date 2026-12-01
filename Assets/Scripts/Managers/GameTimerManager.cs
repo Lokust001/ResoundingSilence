@@ -50,6 +50,19 @@ public class GameTimerManager : BaseManager
         await Task.CompletedTask;
     }
 
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        GenericPublicEvents.AllManagersInitialized -= StartOrResumeGameTime;
+
+        StopCoroutine(gameTimeCoroutine);
+
+        currentGameTime = 0;
+
+        await Task.CompletedTask;
+    }
+
 
     /// <summary>
     /// unsubscribes from public events
