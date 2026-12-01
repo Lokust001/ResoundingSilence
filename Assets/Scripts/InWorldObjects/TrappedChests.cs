@@ -1,8 +1,8 @@
 /*
 * Author: Brenden Burtz
 * Contributors: 
-* Last Modified: 11/20/2026
-* Summary: Brenden can you fill this out?
+* Last Modified: 11/30/2026
+* Summary: Brenden can you fill this out? no <3
 */
 
 using UnityEngine;
@@ -21,7 +21,6 @@ public class TrappedChests : MonoBehaviour
     private bool chestOpened;
     private bool encounterStarted;
     private bool encounterFinished;
-    private MidRunDataManager MRM;
 
     [SerializeField]
     private GameObject chestParticleVFX;
@@ -33,7 +32,6 @@ public class TrappedChests : MonoBehaviour
     {
         InputPublicEvents.InteractPressed += TryOpenChest;
         GenericPublicEvents.EnemyDies += CheckQuest;
-        MRM = MidRunDataManager.Instance;
         chestOpened = false;
         encounterStarted = false;
         encounterFinished = false;
@@ -90,10 +88,6 @@ public class TrappedChests : MonoBehaviour
     /// </summary>
     private void TryOpenChest()
     {
-        if (MRM == null)
-        {
-            MRM = MidRunDataManager.Instance;
-        }
         if (inChestRange && !encounterStarted)
         {
             AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Interact);
@@ -106,12 +100,12 @@ public class TrappedChests : MonoBehaviour
         {
             chestParticleVFX.SetActive(false);
             AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Interact);
-            MRM.Money += Random.Range(Goldmin, Goldmax + 1);
+            PlayerManager.Instance.Money += Random.Range(Goldmin, Goldmax + 1);
             int PinSpawn = Random.Range(PinMin, PinMax + 1);
             for (int i = 0; i < PinSpawn; i++)
             {
                 GameObject temp = Instantiate(emptyPinGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
-                temp.GetComponent<PinWorldObject>().pin = MRM.PickDroppedPin();
+                temp.GetComponent<PinWorldObject>().pin = MidRunDataManager.Instance.PickDroppedPin();
             }
             //GameObject emptyWeapon = Instantiate(emptyWeaponGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
             chestOpened = true;

@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
- * Contributors:
- * Last Modified: 11/24/2026
+ * Contributors: Brenden
+ * Last Modified: 11/30/2026
  * Brief: Handles projectile collision and lifetime
  * TODO:
  * ***************************************************************************/
@@ -124,7 +124,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
                 int healValue = Mathf.CeilToInt(myDamage * ConvertToPercentage(attackRef.WeaponLifeSteal.LifestealPercent));
 
                 //TODO Replace with heal player
-                FindAnyObjectByType<MidRunDataManager>().ChangePlayerHealth(healValue);
+                PlayerManager.Instance.ChangePlayerHealth(healValue);
             }
 
             //Don't want to destroy projectile if it pierces

@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
-* Contributors:
-* Last Modified: 10/7/2026
+* Contributors: Brenden
+* Last Modified: 11/30/2026
 * Summary: This service spawns in a new map when the level starts. 
 * NOTE: May be obsolete - the map generator may take this over but idk
 * To Do:   N/A
@@ -41,6 +41,15 @@ public class MapManager : BaseManager
         await SetUpPublicEvents();
     }
 
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        Destroy(spawnedMap.gameObject);
+
+        await Task.CompletedTask;
+    }
+
     /// <summary>
     /// subscribes to the needed public events
     /// </summary>
@@ -49,7 +58,7 @@ public class MapManager : BaseManager
     {
         if (!AppManager.Instance.EnableTestingMode)
         {
-            GenericPublicEvents.AllManagersInitialized += SpawnMapLayout;
+            GenericPublicEvents.LeavingMainMenu += SpawnMapLayout;
         }
         
 
@@ -61,7 +70,7 @@ public class MapManager : BaseManager
     /// </summary>
     private void OnDestroy()
     {
-        GenericPublicEvents.AllManagersInitialized -= SpawnMapLayout;
+        GenericPublicEvents.LeavingMainMenu -= SpawnMapLayout;
     }
 
     /// <summary>
