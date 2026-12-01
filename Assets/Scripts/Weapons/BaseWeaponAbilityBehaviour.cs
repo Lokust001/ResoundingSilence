@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 11/30/2026
+ * Last Modified: 12/01/2026
  * Brief: This script now controlls the ability functionality for weapons.
  * This way, abilities can have changes made to them while someone else changes weapon attacks.
  * TODO: Add ability functionality as needed.
@@ -736,7 +736,11 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                         StartCoroutine(t.GetComponent<EnemyWalk>().KnockbackEnemy(forceDir, ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback));
                         //t.GetComponent<Rigidbody>().AddForce(ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback * forceDir, ForceMode.Impulse);
                         enemyHit.EnemyTakeDamage(damage);
-                        enemyHit.InflictDecay(ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.AttackDecayEffect);
+
+                        if (ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.StatusEffects.Count > 0)
+                        {
+                            ApplyStatusEffect(enemyHit, abilityIndex);
+                        }
 
                         if (ThisWeaponData.editableAbilities[abilityIndex].AbilityLifeSteal > 0)
                         {
@@ -811,6 +815,20 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
 
         Destroy(tempAbility);
+    }
+
+    /// <summary>
+    /// Applies the appropriate status effects to the thing hit
+    /// </summary>
+    protected void ApplyStatusEffect(Enemy targetHit, int abilityIndex = 0)
+    {
+        foreach (BurstData.EffectType i in ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.StatusEffects)
+        {
+            if (i == BurstData.EffectType.Decay)
+            {
+                targetHit.InflictDecay(ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.AttackDecayEffect);
+            }
+        }
     }
 
     /// <summary>
