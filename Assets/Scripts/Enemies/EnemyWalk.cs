@@ -290,13 +290,28 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     }
 
     /// <summary>
-    /// Knocks the enemy back in a given direction
+    /// Knocks the enemy back in a given direction with a given force
+    /// force is calculated with the convergent geometric series
     /// </summary>
     /// <returns></returns>
     public IEnumerator KnockbackEnemy(Vector3 knockbackDir, float knockbackForce)
     {
-        Debug.Log("Dalsten will add the enemy knockback functionality.");
-        yield return null;
+
+        //Calculates first iteration of knockback force, x/2 and sets rb to not be kinematic so that it can be affected by forces
+        float scaleableKnockbackForce = knockbackForce / 2.0f;
+        rigidbody.isKinematic = false;
+
+        //Gradually changes the enemy's velocity on each physics step frames through a force addition
+        while (scaleableKnockbackForce > 0.01f) 
+        {
+            Vector3 kbDirectedForce = knockbackDir * scaleableKnockbackForce;
+            rigidbody.AddForce(kbDirectedForce, ForceMode.VelocityChange);
+            scaleableKnockbackForce /= 2.0f;
+            yield return new WaitForFixedUpdate();
+        }
+
+        //Re-enables rigidbody kinematic
+        rigidbody.isKinematic = true;
     }
 
     /// <summary>
