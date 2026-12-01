@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
-* Contributors:
-* Last Modified: 11/19/2026
+* Contributors: Brenden
+* Last Modified: 11/30/2026
 * Summary: temp death screen manager
 * To Do:   N/A
 */
@@ -24,7 +24,7 @@ public class TempDeathScreen : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
-        if (MidRunDataManager.Instance.CurrentPlayerHealth <= 0)
+        if (PlayerManager.Instance.CurrentPlayerHealth <= 0)
         {
             titleText.text = $"You Died";
         }
