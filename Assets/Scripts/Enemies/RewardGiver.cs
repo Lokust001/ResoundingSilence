@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
-* Contributors:
-* Last Modified: 10/20/2026
+* Contributors: Brenden
+* Last Modified: 11/30/2026
 * Summary: Makes the entity drop loot when it is destroyed
 */
 
@@ -94,11 +94,11 @@ public class RewardGiver : MonoBehaviour
             switch (reward.type)
             {
                 case Reward.RewardType.Gold:
-                    MidRunDataManager.Instance.Money += rewardedQuantity;
+                    PlayerManager.Instance.Money += rewardedQuantity;
                     AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Coin);
                     break;
                 case Reward.RewardType.XP:
-                    MidRunDataManager.Instance.GainXP(rewardedQuantity);
+                    PlayerManager.Instance.GainXP(rewardedQuantity);
                     break;
                 case Reward.RewardType.Weapon:
                 case Reward.RewardType.Pin:
