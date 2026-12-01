@@ -339,6 +339,8 @@ public class UIManager : BaseManager
             menu.gameObject.SetActive(true);
             menu.TurnOnMenu(true);
         }
+
+        UIPublicEvents.FullscreenUIMenuOpened?.Invoke(CurrentMenuType != UiMenuType.PlayerHUD);
     }
 
     /// <summary>

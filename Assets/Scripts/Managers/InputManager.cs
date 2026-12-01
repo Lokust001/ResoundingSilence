@@ -52,6 +52,8 @@ public class InputManager : BaseManager
 
     private InputAction cancel;
 
+    private InputAction UIInteract;
+
     [SerializeField]
     private bool ShowControllerOptions = false;
 
@@ -332,6 +334,7 @@ public class InputManager : BaseManager
         navigate = pInput.currentActionMap.FindAction("Navigate");
         submit = pInput.currentActionMap.FindAction("Submit");
         cancel = pInput.currentActionMap.FindAction("Cancel");
+
 
         cancel.performed += Cancel_started;
         navigate.performed += Navigate_started;
