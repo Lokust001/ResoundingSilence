@@ -50,6 +50,10 @@ public class GameTimerManager : BaseManager
         await Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Custom deconstruction behavior to reset game timer
+    /// </summary>
+    /// <returns></returns>
     public override async Awaitable DeconstructManager()
     {
         await base.DeconstructManager();

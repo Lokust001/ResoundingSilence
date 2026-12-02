@@ -44,6 +44,10 @@ public class SideObjectiveManager : BaseService
         await Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Deconstructs this service by clearing the current and completed objectives
+    /// </summary>
+    /// <returns></returns>
     public override async Awaitable DeconstructService() 
     {
         await base.DeconstructService();
