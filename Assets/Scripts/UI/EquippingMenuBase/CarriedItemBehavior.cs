@@ -1,7 +1,15 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: controls the visual effects of the item the players holding.
+* To Do:   N/A
+*/
+
 using UnityEngine;
 using UnityEngine.UI;
 
-public class NewCarriedItemBehavior : MonoBehaviour
+public class CarriedItemBehavior : MonoBehaviour
 {
     private Canvas canvas;
 
@@ -16,6 +24,9 @@ public class NewCarriedItemBehavior : MonoBehaviour
     [SerializeField]
     private bool CenterFollowingForController;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     private void Awake()
     {
         canvas = UIManager.Instance.GetMainCanvas();
@@ -34,21 +45,11 @@ public class NewCarriedItemBehavior : MonoBehaviour
         Hide();
     }
 
-    public void Show(ItemTransfer transfer, Vector2 screenPos)
-    {
-        if (!transfer.IsValid || itemIcon == null || visualRoot == null || transfer.scriptable == null)
-        {
-            return;
-        }
-
-        itemIcon.sprite = transfer.scriptable.UIIcon;
-        itemIcon.enabled = itemIcon != null;
-
-        visualRoot.gameObject.SetActive(true);
-
-        MoveTo(screenPos);
-    }
-
+    /// <summary>
+    /// shows the carried item
+    /// </summary>
+    /// <param name="transfer"></param>
+    /// <param name="target"></param>
     public void Show(ItemTransfer transfer, RectTransform target)
     {
         if (!transfer.IsValid || itemIcon == null || visualRoot == null || transfer.scriptable == null)
@@ -72,6 +73,10 @@ public class NewCarriedItemBehavior : MonoBehaviour
         
     }
 
+    /// <summary>
+    /// moves to the given position
+    /// </summary>
+    /// <param name="screenPos"></param>
     public void MoveTo(Vector2 screenPos)
     {
         if (canvasRect == null)
@@ -87,6 +92,10 @@ public class NewCarriedItemBehavior : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// moves to the rect trans. can be either center or top right
+    /// </summary>
+    /// <param name="target"></param>
     public void MoveTo(RectTransform target)
     {
         if (canvasRect == null)
@@ -108,6 +117,9 @@ public class NewCarriedItemBehavior : MonoBehaviour
         MoveTo(screenPos);
     }
 
+    /// <summary>
+    /// hides the carried item
+    /// </summary>
     public void Hide()
     {
         if (visualRoot != null)

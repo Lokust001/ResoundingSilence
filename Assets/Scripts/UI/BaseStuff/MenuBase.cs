@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors:
-* Last Modified: 11/18/2026
+* Last Modified: 12/2/2026
 * Summary: This is the base of all of the UI menus in the game.
 * To Do:   N/A
 */
@@ -30,22 +30,12 @@ public class MenuBase : MonoBehaviour
     private float SelectionConeAngle = 45f;
 
     /// <summary>
-    /// Initializes the menu. Can go anywhere in the overridden function.
-    /// </summary>
-    public virtual void InitMenu()
-    {
-    }
-
-    /// <summary>
     /// Tells the controller service that this menu opened
     /// </summary>
     protected virtual void MenuOpenedSucessfully()
     {
 
     }
-
-
-
 
     /// <summary>
     /// triggers when the menu actually closes
@@ -83,6 +73,10 @@ public class MenuBase : MonoBehaviour
         TearDownPublicEvents();
     }
 
+    /// <summary>
+    /// Registers a new selectable object to this menu
+    /// </summary>
+    /// <param name="selectable"></param>
     public void Register(ISelectable selectable)
     {
         if (selectable == null)
@@ -101,6 +95,10 @@ public class MenuBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// removes a selectable object from this menu
+    /// </summary>
+    /// <param name="selectable"></param>
     public void DeRegister(ISelectable selectable)
     {
         selectables.Remove(selectable);
@@ -116,6 +114,10 @@ public class MenuBase : MonoBehaviour
         SelectFirstAvailableSelectable();
     }
 
+    /// <summary>
+    /// Enables/disables the menu
+    /// </summary>
+    /// <param name="active"></param>
     public void TurnOnMenu(bool active)
     {
         IsActive = active;
@@ -136,6 +138,9 @@ public class MenuBase : MonoBehaviour
         RefreshSelection();
     }
 
+    /// <summary>
+    /// Refreshes the object this menu is selecting
+    /// </summary>
     public void RefreshSelection()
     {
         if (CurrentSelection == null || !CurrentSelection.CanSelectThis)
@@ -148,6 +153,10 @@ public class MenuBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// sets the currently selected object
+    /// </summary>
+    /// <param name="selectable"></param>
     public void SetSelection(ISelectable selectable)
     {
         if (!IsActive)
@@ -174,6 +183,9 @@ public class MenuBase : MonoBehaviour
         ScrollIfInScroll(selectable);
     }
 
+    /// <summary>
+    /// triggers submit on the selected button
+    /// </summary>
     public void Submit()
     {
         if (!IsActive || CurrentSelection == null)
@@ -187,6 +199,10 @@ public class MenuBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// moves the current selected object based on the given dir
+    /// </summary>
+    /// <param name="dir"></param>
     public void Navigate(Vector2 dir)
     {
         if (!IsActive || CurrentSelection == null)
@@ -226,6 +242,9 @@ public class MenuBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Selects the first selectable in the list
+    /// </summary>
     private void SelectFirstAvailableSelectable()
     {
         CleanUpSelList();
@@ -246,7 +265,11 @@ public class MenuBase : MonoBehaviour
         }
     }
 
-
+    /// <summary>
+    /// finds the next selectable in the selectable list with the given dir
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
     private ISelectable FindNextSelectable(Vector2 dir)
     {
         CleanUpSelList();
@@ -317,11 +340,20 @@ public class MenuBase : MonoBehaviour
         return retSel;
     }
 
+    /// <summary>
+    /// removes all nulls and unity destroyed objects from the selectables list
+    /// </summary>
     private void CleanUpSelList()
     {
         selectables.RemoveAll(x => x == null || !CheckIfUnityOBJDestroyed(x));
     }
 
+
+    /// <summary>
+    /// checks if the given object has been destroyed
+    /// </summary>
+    /// <param name="selectable"></param>
+    /// <returns></returns>
     private bool CheckIfUnityOBJDestroyed(ISelectable selectable)
     {
         if (selectable is Object unityObj)
@@ -331,11 +363,18 @@ public class MenuBase : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// closes the menu
+    /// </summary>
     public virtual void CloseMenu()
     {
         UIPublicEvents.CurrentMenuClosed?.Invoke();
     }
 
+    /// <summary>
+    /// if selectable is in a scroll view, ensure its visible
+    /// </summary>
+    /// <param name="selectable"></param>
     private void ScrollIfInScroll(ISelectable selectable)
     {
         if (selectable is not SelectableBase selBase)
@@ -360,6 +399,9 @@ public class MenuBase : MonoBehaviour
             );
     }
 
+    /// <summary>
+    /// Sends a cancel event if the selectable can cancel
+    /// </summary>
     private void Cancel()
     {
         if (!IsActive || CurrentSelection == null)

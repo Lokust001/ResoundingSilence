@@ -90,7 +90,6 @@ public class HuntBoardUIMenu : MenuBase
         ObjectiveText.text += $"\nComplete!";
         claimRewardButton.SetActive(true);
 
-        defaultSelectedGameobject = claimRewardButton;
         if (InputManager.Instance.ControllerIsEnabled)
         {
             ControllerSupportEnabled();
@@ -134,7 +133,6 @@ public class HuntBoardUIMenu : MenuBase
     {
         currentObj = null;
         currentRewardGiver = null;
-        defaultSelectedGameobject = null;
         UIPublicEvents.CurrentMenuClosed?.Invoke();
     }
 

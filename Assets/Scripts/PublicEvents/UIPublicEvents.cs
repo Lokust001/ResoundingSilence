@@ -15,13 +15,9 @@ public static class UIPublicEvents
 {
     public static Action HideOpenMenus;
 
-    public static Action NewMenuOpened;
-
     public static Action<UiMenuType> UpdateUIManagerStack;
 
     public static Action CurrentMenuClosed;
-
-    public static Action<ControllerSupportedClickable> SelectSpecificClickable;
 
     #region PlayerHUD
 
@@ -53,10 +49,6 @@ public static class UIPublicEvents
     public static Action<Vector2> UpdateCarriedItemPosition;
 
     public static Action NewPinPlacedInTile;
-
-    public static Action<ItemHolderSlot> SelectSpecificTile;
-
-    public static Action<CarriedItemBehavior> ItemPickedUp;
 
     public static Action<PinScriptable> PinChangedOnWeapon;
 

@@ -59,7 +59,9 @@ public class InputManager : BaseManager
     private InputAction UIDebugConsole;
 
     [SerializeField]
+#pragma warning disable CS0414
     private bool ShowControllerOptions = false;
+#pragma warning restore CS0414
 
     [HorizontalLine(4, EColor.Red)]
     [SerializeField]
@@ -355,7 +357,7 @@ public class InputManager : BaseManager
         submit.performed += Submit_started;
     }
 
-    
+
 
 
 
@@ -542,21 +544,14 @@ public class InputManager : BaseManager
     {
         InputPublicEvents.PausePressed?.Invoke();
     }
-
-    /// <summary>
-    /// Cancels the player aiming
-    /// </summary>
-    /// <param name="obj"></param>
-    /// <exception cref="System.NotImplementedException"></exception>
-    private void MoveSelectedObject_canceled(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.AimCancelled?.Invoke();
-    }
-
     #endregion
 
     #region UIInputFunctions
 
+    /// <summary>
+    /// Calls the menu to navigate
+    /// </summary>
+    /// <param name="obj"></param>
     private void Navigate_started(InputAction.CallbackContext obj)
     {
         Vector2 input = obj.ReadValue<Vector2>();
@@ -580,6 +575,10 @@ public class InputManager : BaseManager
         }
     }
 
+    /// <summary>
+    /// locks the menu navigation in one direction
+    /// </summary>
+    /// <param name="dir"></param>
     private void LockNav(Vector2 dir)
     {
         ResetNavigation();
@@ -592,6 +591,10 @@ public class InputManager : BaseManager
         navCoroutine = StartCoroutine(RepeatNav());
     }
 
+    /// <summary>
+    /// repeats the navigation
+    /// </summary>
+    /// <returns></returns>
     private IEnumerator RepeatNav()
     {
         yield return new WaitForSecondsRealtime(initialRepeatDelay);
@@ -603,11 +606,21 @@ public class InputManager : BaseManager
         while (navLocked);
     }
 
+    /// <summary>
+    /// cancels navigation
+    /// </summary>
+    /// <param name="obj"></param>
     private void Navigate_canceled(InputAction.CallbackContext obj)
     {
         ResetNavigation();
     }
 
+    /// <summary>
+    /// gets the direction that the direction is
+    /// checks for deadzone
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
     private Vector2 GetNavDir(Vector2 dir)
     {
         if (dir.magnitude < deadzone)
@@ -618,11 +631,17 @@ public class InputManager : BaseManager
         return dir.normalized;
     }
 
+    /// <summary>
+    /// sends the nav public event
+    /// </summary>
     private void BeginNav()
     {
         InputPublicEvents.Navigating?.Invoke(lockedDir);
     }
 
+    /// <summary>
+    /// Disables the navigation coroutine
+    /// </summary>
     private void ResetNavigation()
     {
         navLocked = false;
@@ -635,17 +654,29 @@ public class InputManager : BaseManager
         }
     }
 
+    /// <summary>
+    /// throws the submit public event
+    /// </summary>
+    /// <param name="obj"></param>
     private void Submit_started(InputAction.CallbackContext obj)
     {
-        
+
         InputPublicEvents.Submit?.Invoke();
     }
 
+    /// <summary>
+    /// throws the cancel event
+    /// </summary>
+    /// <param name="obj"></param>
     private void Cancel_started(InputAction.CallbackContext obj)
     {
         InputPublicEvents.Cancel?.Invoke();
     }
 
+    /// <summary>
+    /// throws the interact event
+    /// </summary>
+    /// <param name="obj"></param>
     private void UIInteract_performed(InputAction.CallbackContext obj)
     {
         InputPublicEvents.InteractPressed?.Invoke();

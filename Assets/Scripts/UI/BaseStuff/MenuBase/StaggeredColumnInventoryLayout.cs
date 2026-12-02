@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: controls the position of the recttransforms in it to force a staggered column layout.
+* To Do:   N/A
+*/
+
 using UnityEngine;
 using System.Collections.Generic;
 using NaughtyAttributes;
@@ -24,11 +32,18 @@ public class StaggeredColumnInventoryLayout : MonoBehaviour
     [SerializeField]
     private RectTransform testItem;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     private void Awake()
     {
         content = GetComponent<RectTransform>();
     }
 
+    /// <summary>
+    /// adds an item to the layout
+    /// </summary>
+    /// <param name="item"></param>
     [Button]
     public void AddItem(RectTransform item = null)
     {
@@ -44,6 +59,10 @@ public class StaggeredColumnInventoryLayout : MonoBehaviour
         RefreshLayout();
     }
 
+    /// <summary>
+    /// removes item from layout
+    /// </summary>
+    /// <param name="item"></param>
     public void RemoveItem(RectTransform item)
     {
         if (items.Remove(item))
@@ -52,6 +71,9 @@ public class StaggeredColumnInventoryLayout : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// refreshes the pos of the columns
+    /// </summary>
     [Button]
     public void RefreshLayout()
     {

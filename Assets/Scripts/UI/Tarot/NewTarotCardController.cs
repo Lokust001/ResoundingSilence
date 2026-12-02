@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: controls the tarot menu.
+* To Do:   N/A
+*/
+
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
@@ -16,6 +24,9 @@ public class NewTarotCardController : MenuBase
 
     bool initialized;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     protected override void MenuOpenedSucessfully()
     {
         base.MenuOpenedSucessfully();
@@ -28,6 +39,10 @@ public class NewTarotCardController : MenuBase
         UIPublicEvents.SetNewTooltipTextObject?.Invoke(tooltipText);
     }
 
+    /// <summary>
+    /// populates the inventory with the tarots in the static
+    /// </summary>
+    /// <exception cref="System.Exception"></exception>
     private void PopulateMenu()
     {
         
@@ -55,6 +70,9 @@ public class NewTarotCardController : MenuBase
         initialized = true;
     }
 
+    /// <summary>
+    /// when the player moves from tarot to play game
+    /// </summary>
     public void FinishedInTarotMenu()
     {
         SendTarotCardsToMidRun();
@@ -62,6 +80,9 @@ public class NewTarotCardController : MenuBase
         UIPublicEvents.UpdateUIManagerStack?.Invoke(UiMenuType.PlayerHUD);
     }
 
+    /// <summary>
+    /// tells the midrun what tarots the player equipped
+    /// </summary>
     private void SendTarotCardsToMidRun()
     {
         foreach (EquipItemSlot equip in equipment)

@@ -99,11 +99,6 @@ public abstract class SelectableBase : MonoBehaviour,
             return;
         }
 
-        if (!InputManager.Instance.ControllerIsEnabled)
-        {
-            return;
-        }
-
         if (MenuOwner.IsActive)
         {
             MenuOwner.SetSelection(this);

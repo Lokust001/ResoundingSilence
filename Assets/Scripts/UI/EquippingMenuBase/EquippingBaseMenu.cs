@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: handles behavior for equipping menus.
+* To Do:   N/A
+*/
+
 using System;
 using UnityEngine;
 
@@ -9,22 +17,32 @@ public class EquippingBaseMenu : MonoBehaviour
     public ItemTransfer carriedItem;
 
 
-    public NewCarriedItemBehavior CarriedVisual;
+    public CarriedItemBehavior CarriedVisual;
 
     public HolderSlot originSlot;
 
     bool mouseDragging;
 
+    /// <summary>
+    /// subscriptions
+    /// </summary>
     private void OnEnable()
     {
         InputPublicEvents.Cancel += HandleCancel;
     }
 
+    /// <summary>
+    /// unsubscribes
+    /// </summary>
     private void OnDisable()
     {
         InputPublicEvents.Cancel -= HandleCancel;
     }
 
+    /// <summary>
+    /// triggers submit on this slot
+    /// </summary>
+    /// <param name="target"></param>
     public void HandleSlotSubmit(HolderSlot target)
     {
         if (target == null)
@@ -51,6 +69,10 @@ public class EquippingBaseMenu : MonoBehaviour
         TryPlace(target);
     }
 
+    /// <summary>
+    /// selects a slot
+    /// </summary>
+    /// <param name="target"></param>
     public void HandleSlotSelection(HolderSlot target)
     {
         if (!IsHoldingItem || mouseDragging)
@@ -66,6 +88,10 @@ public class EquippingBaseMenu : MonoBehaviour
         CarriedVisual.MoveTo(target.rectTrans);
     }
 
+    /// <summary>
+    /// picks up the item on a slot
+    /// </summary>
+    /// <param name="target"></param>
     private void TryPickup(HolderSlot target)
     {
         //if we cant pick up anything
@@ -88,6 +114,10 @@ public class EquippingBaseMenu : MonoBehaviour
         OnItemPickedUp(transfer);
     }
 
+    /// <summary>
+    /// places an item in the slot
+    /// </summary>
+    /// <param name="target"></param>
     private void TryPlace(HolderSlot target)
     {
         if (!target.CanAcceptItem(carriedItem))
@@ -138,6 +168,9 @@ public class EquippingBaseMenu : MonoBehaviour
         FinishCarry();
     }
 
+    /// <summary>
+    /// cancels carrying an item
+    /// </summary>
     private void CancelCarry()
     {
         if (!IsHoldingItem)
@@ -152,6 +185,9 @@ public class EquippingBaseMenu : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// done holding an item
+    /// </summary>
     private void FinishCarry()
     {
         ItemTransfer prevItem = carriedItem;
@@ -163,6 +199,11 @@ public class EquippingBaseMenu : MonoBehaviour
         OnItemPlaced(prevItem);
     }
 
+    /// <summary>
+    /// start dragging the item
+    /// </summary>
+    /// <param name="source"></param>
+    /// <param name="mousePos"></param>
     public void BeginMouseDrag(HolderSlot source, Vector2 mousePos)
     {
         if (IsHoldingItem)
@@ -182,6 +223,10 @@ public class EquippingBaseMenu : MonoBehaviour
         CarriedVisual.MoveTo(mousePos);
     }
 
+    /// <summary>
+    /// update the mouse dragging
+    /// </summary>
+    /// <param name="mousePos"></param>
     public void UpdateMouseDrag(Vector2 mousePos)
     {
         if (!mouseDragging || !IsHoldingItem)
@@ -192,6 +237,10 @@ public class EquippingBaseMenu : MonoBehaviour
         CarriedVisual.MoveTo(mousePos);
     }
 
+    /// <summary>
+    /// drop the carried item in the slot
+    /// </summary>
+    /// <param name="target"></param>
     public void DropOnSlot(HolderSlot target)
     {
         if (!mouseDragging || !IsHoldingItem)
@@ -202,6 +251,9 @@ public class EquippingBaseMenu : MonoBehaviour
         TryPlace(target);
     }
 
+    /// <summary>
+    /// stop dragging the mouse
+    /// </summary>
     public void EndMouseDrag()
     {
         if (!mouseDragging)
@@ -217,6 +269,9 @@ public class EquippingBaseMenu : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// cancel holding the item
+    /// </summary>
     private void HandleCancel()
     {
         if (IsHoldingItem)
@@ -225,18 +280,22 @@ public class EquippingBaseMenu : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// when an item is picked up
+    /// </summary>
+    /// <param name="transfer"></param>
     protected virtual void OnItemPickedUp(ItemTransfer transfer)
     {
         CarriedVisual.Show(transfer, originSlot.rectTrans);
-
-        //add in animations here later
     }
 
-    protected virtual void OnItemPlaced(ItemTransfer item)
+    /// <summary>
+    /// when an item is placed
+    /// </summary>
+    /// <param name="transfer"></param>
+    protected virtual void OnItemPlaced(ItemTransfer transfer)
     {
         CarriedVisual.Hide();
-
-        //add in animations here later
     }
 }
 

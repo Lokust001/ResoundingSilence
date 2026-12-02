@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: Slider ui controls.
+* To Do:   N/A
+*/
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -17,6 +25,9 @@ public class GenericSliderBehavior : SelectableBase, INavigationHandler, ICancel
     [Range(0f, 1f)]
     private float SliderValueChangePerTick = 0.05f;
 
+    /// <summary>
+    /// sets refs
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
@@ -24,16 +35,25 @@ public class GenericSliderBehavior : SelectableBase, INavigationHandler, ICancel
         animator = GetComponent<GenericButtonAnimations>();
     }
 
+    /// <summary>
+    /// tells animator to select
+    /// </summary>
     public override void OnSelect()
     {
         animator.Select();
     }
 
+    /// <summary>
+    /// tells animator to deselect
+    /// </summary>
     public override void OnDeselect()
     {
         animator.DeSelect();
     }
 
+    /// <summary>
+    /// if we are editing the slider
+    /// </summary>
     public override void OnSubmit()
     {
         editingSlider = !editingSlider;
@@ -41,8 +61,15 @@ public class GenericSliderBehavior : SelectableBase, INavigationHandler, ICancel
         {
             originalValue = slider.value;
         }
+        animator.Submit();
     }
 
+    /// <summary>
+    /// if we are editing, move left and right
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
+    /// <exception cref="System.Exception"></exception>
     public bool HandleNavigation(Vector2 dir)
     {
         if (!editingSlider)
@@ -81,6 +108,11 @@ public class GenericSliderBehavior : SelectableBase, INavigationHandler, ICancel
         return true;
     }
 
+    /// <summary>
+    /// sets the current selection if the player clicks on this
+    /// override so we dont trigger the onsubmit
+    /// </summary>
+    /// <param name="eventData"></param>
     public override void OnPointerClick(PointerEventData eventData)
     {
         if (!CanSelectThis || MenuOwner == null)
@@ -94,6 +126,10 @@ public class GenericSliderBehavior : SelectableBase, INavigationHandler, ICancel
         }
     }
 
+    /// <summary>
+    /// cancels the editing of the slider
+    /// </summary>
+    /// <returns></returns>
     public bool HandleCancel()
     {
         if (slider == null && editingSlider)

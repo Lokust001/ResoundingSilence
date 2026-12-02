@@ -59,7 +59,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -227,7 +227,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09bfab782fd394d41a480e261b6011fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GenericMenuButton
+  upSelect: {fileID: 0}
+  downSelect: {fileID: 0}
+  leftSelect: {fileID: 0}
+  rightSelect: {fileID: 0}
   OnSubmitEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnSelectEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDeselectEvent:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &2849205890396632652
@@ -244,6 +254,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GenericButtonAnimations
   defaultSprite: {fileID: 21300000, guid: 7d1237a9811f86841b51fef1329f3053, type: 3}
   hoveredSprite: {fileID: 21300000, guid: 1ebd342d0ed7e584fb62d8b1ecd4f6b5, type: 3}
+  highlight: {fileID: 0}
   selectedScaleBonus: 1.08
   selectionDuration: 0.12
   highlightFadeDuration: 0.12

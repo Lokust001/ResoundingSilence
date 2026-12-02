@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: controls dropdowns within the menus.
+* To Do:   N/A
+*/
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,6 +20,9 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
 
     int originalValue;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
@@ -19,11 +30,17 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         animator = GetComponent<GenericButtonAnimations>();
     }
 
+    /// <summary>
+    /// tells anim to select
+    /// </summary>
     public override void OnSelect()
     {
         animator.Select();
     }
 
+    /// <summary>
+    /// deselects the menu
+    /// </summary>
     public override void OnDeselect()
     {
 
@@ -35,6 +52,9 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         animator.DeSelect();
     }
 
+    /// <summary>
+    /// either opens the dropdown or confirms a new choice
+    /// </summary>
     public override void OnSubmit()
     {
         if (!dropdown.IsExpanded)
@@ -61,6 +81,11 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         );
     }
 
+    /// <summary>
+    /// handles navigation within the dropdown
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
     public bool HandleNavigation(Vector2 dir)
     {
         if (!dropdown.IsExpanded)
@@ -108,6 +133,9 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         return true;
     }
 
+    /// <summary>
+    /// closes the dropdown
+    /// </summary>
     protected override void OnDisable()
     {
         if (dropdown != null && dropdown.IsExpanded)
@@ -118,6 +146,10 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         base.OnDisable();
     }
 
+    /// <summary>
+    /// doesnt trigger submit on click
+    /// </summary>
+    /// <param name="eventData"></param>
     public override void OnPointerClick(PointerEventData eventData)
     {
         if (!CanSelectThis || MenuOwner == null)
@@ -129,6 +161,9 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         }
     }
 
+    /// <summary>
+    /// keeps the option in the dropdown working
+    /// </summary>
     private void KeepSelOptionVisible()
     {
         ScrollRect dropScroll = dropdown.GetComponentInChildren<ScrollRect>();
@@ -148,6 +183,7 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
             return;
         }
 
+        //utilfuncs.updattescrollrectpos wasnt woorking for whatever reason. it kept going backwards. new scroll algo ;-;
         RectTransform selectedRect =
             selectedObject.transform as RectTransform;
 
@@ -157,7 +193,6 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         if (selectedRect == null || viewport == null || content == null)
             return;
 
-        // Update layout before calculating positions.
         Canvas.ForceUpdateCanvases();
 
         Bounds viewportBounds = new Bounds(
@@ -192,6 +227,10 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         }
     }
 
+    /// <summary>
+    /// closes the dropdown
+    /// </summary>
+    /// <returns></returns>
     public bool HandleCancel()
     {
         if (!dropdown.IsExpanded)
@@ -206,6 +245,9 @@ public class GenericDropdownBehavior : SelectableBase, INavigationHandler, ICanc
         return true;
     }
 
+    /// <summary>
+    /// opens the dropdown
+    /// </summary>
     private void OpenDropdown()
     {
         originalValue = dropdown.value;
