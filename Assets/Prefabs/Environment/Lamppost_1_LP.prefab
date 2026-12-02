@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 8935853320434875024}
   - component: {fileID: 8893977020132510630}
   - component: {fileID: 6137548460357178497}
-  - component: {fileID: 4006003107141204140}
   m_Layer: 0
   m_Name: Area Light
   m_TagString: Untagged
@@ -128,24 +127,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &4006003107141204140
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8819746002501948274}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 984ee82fbaa056449bfaa828f77e25ad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AwesomeCalebScript
-  pointLight: {fileID: 8893977020132510630}
-  maxIntensity: 48.4
-  maxOnTime: 5
-  maxOffTime: 0.1
-  minOnTime: 1
-  minOffTime: 0.2
 --- !u!1001 &8232053372093424819
 PrefabInstance:
   m_ObjectHideFlags: 0
