@@ -18,6 +18,7 @@ MonoBehaviour:
   enemyType: 2
   enemyName: Test
   enemyHealth: 3
+  enemyMaxHealth: 3
   enemyATKDmg: 0
   timeBetweenAttacks: 2.4
   reAggroCooldown: 3
@@ -32,12 +33,13 @@ MonoBehaviour:
   bulletLife: 5
   bulletPrefab: {fileID: 4365726781555918685, guid: 3e66196bf5b5c1840850f414ea65867e, type: 3}
   timeBetweenRangeChecks: 4
-  bulletsToFire: 12
-  bulletSpreadRadiusDegrees: 50
+  bulletsToFire: 5
+  bulletSpreadRadiusDegrees: 55
   attackChargeDuration: 0
   earlyChargeMaterial: {fileID: 0}
   endChargeMaterial: {fileID: 0}
   attackUptimeDuration: 0
+  meleeRangeSpeed: 0
   chargeSpeedForce: 0
   chargeDestinationAccuracy: 0
   playerHitKnockbackDuration: 0
@@ -52,20 +54,29 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 180
-      inSlope: 15
-      outSlope: 15
+      inSlope: 8
+      outSlope: 8
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 8
+      time: 15
       value: 300
-      inSlope: 15
-      outSlope: 15
-      tangentMode: 34
+      inSlope: 9.120344
+      outSlope: 9.120344
+      tangentMode: 0
       weightedMode: 0
       inWeight: 0.33333334
+      outWeight: 0.4091503
+    - serializedVersion: 3
+      time: 20
+      value: 280
+      inSlope: 7.7061567
+      outSlope: 7.7061567
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.72721446
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
