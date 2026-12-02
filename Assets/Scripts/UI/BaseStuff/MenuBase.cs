@@ -8,6 +8,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MenuBase : MonoBehaviour
 {
@@ -27,6 +28,16 @@ public class MenuBase : MonoBehaviour
 
     protected ISelectable defaultSelectable = null;
 
+    [SerializeField]
+    [Range(0f, 180f)]
+    private float SelectionConeAngle = 45f;
+
+    [SerializeField]
+    private bool UseAngularPenalty = true;
+
+    [SerializeField]
+    private float AngularPenaltyMult = 2f;
+
     /// <summary>
     /// Initializes the menu. Can go anywhere in the overridden function.
     /// </summary>
@@ -39,7 +50,7 @@ public class MenuBase : MonoBehaviour
     /// </summary>
     protected virtual void MenuOpenedSucessfully()
     {
-        
+
     }
 
 
@@ -60,6 +71,7 @@ public class MenuBase : MonoBehaviour
     {
         InputPublicEvents.Navigating += Navigate;
         InputPublicEvents.Submit += Submit;
+        InputPublicEvents.Cancel += Cancel;
     }
 
     /// <summary>
@@ -68,6 +80,7 @@ public class MenuBase : MonoBehaviour
     protected virtual void TearDownPublicEvents()
     {
         InputPublicEvents.Navigating -= Navigate;
+        InputPublicEvents.Cancel -= Cancel;
         InputPublicEvents.Submit -= Submit;
     }
 
@@ -166,6 +179,8 @@ public class MenuBase : MonoBehaviour
         CurrentSelection = selectable;
 
         CurrentSelection?.OnSelect();
+
+        ScrollIfInScroll(selectable);
     }
 
     public void Submit()
@@ -186,6 +201,30 @@ public class MenuBase : MonoBehaviour
         if (!IsActive || CurrentSelection == null)
         {
             return;
+        }
+
+        if (CurrentSelection is INavigationHandler navHandler)
+        {
+            if (navHandler.HandleNavigation(dir))
+            {
+                return;
+            }
+        }
+
+        if (CurrentSelection is SelectableBase selBase)
+        {
+            ISelectable overrideTarget = selBase.GetNavOverride(dir);
+
+            if (overrideTarget != null)
+            {
+
+                if (overrideTarget.CanSelectThis)
+                {
+                    SetSelection(overrideTarget);
+                    return;
+                }
+                
+            }
         }
 
         ISelectable target = FindNextSelectable(dir);
@@ -226,6 +265,9 @@ public class MenuBase : MonoBehaviour
 
         Vector2 startPos = CurrentSelection.rectTrans.position;
 
+        //unsure if needed
+        dir.Normalize();
+
         bool isLeaningHorizontal = Mathf.Abs(dir.x) > Mathf.Abs(dir.y);
 
         foreach (ISelectable selectable in selectables)
@@ -238,6 +280,18 @@ public class MenuBase : MonoBehaviour
             }
 
             Vector2 diff = (Vector2)selectable.rectTrans.position - startPos;
+
+            if (Vector2.Dot(dir, diff) <= 0)
+            {
+                continue;
+            }
+
+            float angle = Vector2.Angle(dir, diff);
+
+            if (angle > SelectionConeAngle)
+            {
+                continue;
+            }
 
             float primaryCalc;
             float secondaryCalc;
@@ -267,6 +321,7 @@ public class MenuBase : MonoBehaviour
                 retSel = selectable;
             }
         }
+    
 
         return retSel;
     }
@@ -284,9 +339,46 @@ public class MenuBase : MonoBehaviour
         }
         return true;
     }
-    
+
     public virtual void CloseMenu()
     {
         UIPublicEvents.CurrentMenuClosed?.Invoke();
+    }
+
+    private void ScrollIfInScroll(ISelectable selectable)
+    {
+        if (selectable is not SelectableBase selBase)
+        {
+            return;
+        }
+
+        ScrollRect selScrollRect = selBase.GetComponentInParent<ScrollRect>();
+
+        if (selScrollRect == null)
+        {
+            return;
+        }
+
+        RectTransform content = selScrollRect.content;
+        RectTransform scrollRectTrans = selScrollRect.transform as RectTransform;
+
+        content.anchoredPosition = UtilityFunctions.GetNewScrollRectAnchoredPos(
+            scrollRectTrans,
+            selBase.transform as RectTransform,
+            content
+            );
+    }
+
+    private void Cancel()
+    {
+        if (!IsActive || CurrentSelection == null)
+        {
+            return;
+        }
+
+        if (CurrentSelection is ICancelable cancelable)
+        {
+            cancelable.HandleCancel();
+        }
     }
 }

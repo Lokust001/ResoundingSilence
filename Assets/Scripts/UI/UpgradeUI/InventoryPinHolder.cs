@@ -43,7 +43,7 @@ public class InventoryPinHolder : ItemHolderSlot
     {
         if (heldItem.Parent != this)
         {
-            controller.GrabPlacedItem(heldItem);
+            //controller.GrabPlacedItem(heldItem);
             return;
         }
 
@@ -59,7 +59,7 @@ public class InventoryPinHolder : ItemHolderSlot
     {
         List<ControllerSupportedClickable> returnlist = new();
 
-        List<InventoryPinHolder> temp = UtilityFunctions.GetAdjacentTiles<InventoryPinHolder>(
+        /*List<InventoryPinHolder> temp = UtilityFunctions.GetAdjacentTiles<InventoryPinHolder>(
             controller.inventorySlots.IndexOf(this),
             controller.inventorySlots,
             controller.inventorySlots.Count,
@@ -68,7 +68,7 @@ public class InventoryPinHolder : ItemHolderSlot
         for (int i = 0; i < temp.Count; i++)
         {
             returnlist.Add(temp[i]);
-        }
+        }*/
 
         return returnlist;
 

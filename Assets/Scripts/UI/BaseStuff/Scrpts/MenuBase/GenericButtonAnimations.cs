@@ -64,7 +64,7 @@ public class GenericButtonAnimations : MonoBehaviour
         {
             img.sprite = hoveredSprite;
         }
-        else
+        if (highlight != null)
         {
             highlight.enabled = true;
         }
@@ -86,7 +86,7 @@ public class GenericButtonAnimations : MonoBehaviour
         {
             img.sprite = defaultSprite;
         }
-        else
+        if (highlight != null)
         {
             highlight.enabled = false;
         }
@@ -130,7 +130,7 @@ public class GenericButtonAnimations : MonoBehaviour
         {
             img.sprite = defaultSprite;
         }
-        else
+        if (highlight != null)
         {
             highlight.enabled = false;
         }

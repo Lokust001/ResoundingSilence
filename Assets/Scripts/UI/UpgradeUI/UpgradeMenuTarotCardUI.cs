@@ -38,16 +38,16 @@ public class UpgradeMenuTarotCardUI : ControllerSupportedClickable
     {
         if (adjacentTiles.Count <= 0)
         {
-            List<UpgradeMenuTarotCardUI> adjacentTarotTiles = UtilityFunctions.GetAdjacentTiles(
+            /*List<UpgradeMenuTarotCardUI> adjacentTarotTiles = UtilityFunctions.GetAdjacentTiles(
                 menu.tarotSlots.IndexOf(this),
                 menu.tarotSlots,
                 1,
-                menu.tarotSlots.Count);
+                menu.tarotSlots.Count);*/
 
-            for (int i = 0; i < adjacentTarotTiles.Count; i++)
+           /* for (int i = 0; i < adjacentTarotTiles.Count; i++)
             {
                 adjacentTiles.Add(adjacentTarotTiles[i]);
-            }
+            }*/
         }
         return adjacentTiles;
     }

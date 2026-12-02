@@ -54,6 +54,10 @@ public class InputManager : BaseManager
 
     private InputAction UIInteract;
 
+    private InputAction UIToggleUpgrade;
+
+    private InputAction UIDebugConsole;
+
     [SerializeField]
     private bool ShowControllerOptions = false;
 
@@ -282,6 +286,9 @@ public class InputManager : BaseManager
         navigate.performed -= Navigate_started;
         navigate.canceled -= Navigate_canceled;
         submit.performed -= Submit_started;
+
+        UIToggleUpgrade.performed -= ToggleUpgradeMenu_started;
+        UIDebugConsole.performed -= ToggleDebugConsole_started;
     }
 
     /// <summary>
@@ -336,7 +343,11 @@ public class InputManager : BaseManager
         submit = pInput.currentActionMap.FindAction("Submit");
         cancel = pInput.currentActionMap.FindAction("Cancel");
         UIInteract = pInput.currentActionMap.FindAction("Interact");
+        UIToggleUpgrade = pInput.currentActionMap.FindAction("ToggleUpgradeMenu");
+        UIDebugConsole = pInput.currentActionMap.FindAction("OpenDebugConsole");
 
+        UIToggleUpgrade.performed += ToggleUpgradeMenu_started;
+        UIDebugConsole.performed += ToggleDebugConsole_started;
         UIInteract.performed += UIInteract_performed;
         cancel.performed += Cancel_started;
         navigate.performed += Navigate_started;

@@ -9,13 +9,20 @@ public abstract class SelectableBase : MonoBehaviour,
     IPointerEnterHandler,
     IPointerClickHandler
 {
+
+    [Header("Nav Overrides")]
+    [SerializeField] private SelectableBase upSelect;
+    [SerializeField] private SelectableBase downSelect;
+    [SerializeField] private SelectableBase leftSelect;
+    [SerializeField] private SelectableBase rightSelect;
+
     public RectTransform rectTrans => transform as RectTransform;
 
-    public bool CanSelectThis => isActiveAndEnabled;
+    public bool CanSelectThis => isActiveAndEnabled && !ForceTurnOffSelection;
 
     protected MenuBase MenuOwner {get; private set;}
 
-    
+    protected bool ForceTurnOffSelection = false;
 
     public abstract void OnDeselect();
 
@@ -61,7 +68,7 @@ public abstract class SelectableBase : MonoBehaviour,
         }
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public virtual void OnPointerClick(PointerEventData eventData)
     {
         if (!CanSelectThis || MenuOwner == null)
         {
@@ -70,10 +77,19 @@ public abstract class SelectableBase : MonoBehaviour,
 
         if (MenuOwner.IsActive)
         {
-            InputHandler.SetCurrentControlMode(CurrentControlMode.Mouse);
             MenuOwner.SetSelection(this);
             OnSubmit();
         }
+    }
+
+    public ISelectable GetNavOverride(Vector2 dir)
+    {
+        if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
+        {
+            return dir.x > 0 ? rightSelect : leftSelect;
+        }
+
+        return dir.y > 0 ? upSelect : downSelect;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -83,7 +99,7 @@ public abstract class SelectableBase : MonoBehaviour,
             return;
         }
 
-        if (InputHandler.CurrentMode != CurrentControlMode.Mouse)
+        if (!InputManager.Instance.ControllerIsEnabled)
         {
             return;
         }
@@ -97,5 +113,25 @@ public abstract class SelectableBase : MonoBehaviour,
     private void FindNewOwner()
     {
         MenuOwner = GetComponentInParent<MenuBase>();
+    }
+
+    public virtual void SetDownTarget(SelectableBase baseSel)
+    {
+        downSelect = baseSel;
+    }
+
+    public virtual void SetUpTarget(SelectableBase baseSel)
+    {
+        upSelect = baseSel;
+    }
+
+    public virtual void SetLeftTarget(SelectableBase baseSel)
+    {
+        leftSelect = baseSel;
+    }
+
+    public virtual void SetRightTarget(SelectableBase baseSel)
+    {
+        rightSelect = baseSel;
     }
 }

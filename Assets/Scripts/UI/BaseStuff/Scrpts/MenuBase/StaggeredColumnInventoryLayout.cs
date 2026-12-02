@@ -16,6 +16,7 @@ public class StaggeredColumnInventoryLayout : MonoBehaviour
 
     [SerializeField] private float bottomPadding = 20f;
 
+    [SerializeField]
     private RectTransform content;
 
     private readonly List<RectTransform> items = new();
