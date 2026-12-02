@@ -70,7 +70,7 @@ public class TriggerObjects : MonoBehaviour
         }
         else if (other.TryGetComponent<SphereCollider>(out _) && GetComponentInParent<EnemySpawner>())
         {
-            Debug.Log(other.name + " entered: ", gameObject);
+            //Debug.Log(other.name + " entered: ", gameObject);
             SpawningSphereEnterOrExit?.Invoke(false);
         }
     }
