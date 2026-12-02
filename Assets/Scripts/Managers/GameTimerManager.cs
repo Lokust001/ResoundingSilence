@@ -54,8 +54,6 @@ public class GameTimerManager : BaseManager
     {
         await base.DeconstructManager();
 
-        GenericPublicEvents.AllManagersInitialized -= StartOrResumeGameTime;
-
         StopCoroutine(gameTimeCoroutine);
 
         currentGameTime = 0;

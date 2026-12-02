@@ -40,11 +40,6 @@ public class SideObjectiveManager : BaseService
         GenericPublicEvents.EnemyDies += AttemptHuntObjectivesProgression;
         completedObjectives = new();
 
-        for (int i = 0; i < currentHuntObjectives.Count; i++)
-        {
-            currentHuntObjectives[i] = currentHuntObjectives[i].CreateNonRefCopy<SideObjective>();
-        }
-
         await base.InitService();
         await Task.CompletedTask;
     }
@@ -52,8 +47,6 @@ public class SideObjectiveManager : BaseService
     public override async Awaitable DeconstructService() 
     {
         await base.DeconstructService();
-
-        GenericPublicEvents.EnemyDies -= AttemptHuntObjectivesProgression;
 
         currentHuntObjectives.Clear();
 
