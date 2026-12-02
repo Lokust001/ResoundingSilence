@@ -55,8 +55,6 @@ public class PlayerHUDController : MenuBase
 
     private Coroutine healthAnimCoroutine;
 
-    private bool mapIsCurrentlyMini;
-
     [SerializeField, ShowIf(nameof(settings), Settings.HuntBoard)]
     private GameObject prefabHuntText;
 
@@ -65,7 +63,7 @@ public class PlayerHUDController : MenuBase
 
     [SerializeField, ShowIf(nameof(settings), Settings.HuntBoard)]
     private GameObject huntBoardContainer;
-    private Dictionary<SideObjective, GameObject> huntTexts = new();
+    private readonly Dictionary<SideObjective, GameObject> huntTexts = new();
 
     [SerializeField]
     private TMP_Text timerText;
@@ -78,6 +76,8 @@ public class PlayerHUDController : MenuBase
     private Image tarotPrefab;
 
     private List<Image> tarots;
+
+    private bool hasInitializedTarots;
 
     /// <summary>
     /// debug command to force the ui to take one damage
@@ -95,6 +95,19 @@ public class PlayerHUDController : MenuBase
     private void GainOneExp()
     {
         PlayerManager.Instance.GainXP(1);
+    }
+
+    protected override void MenuOpenedSucessfully()
+    {
+        base.MenuOpenedSucessfully();
+
+        if (mapCam == null)
+        {
+            mapCam = Instantiate(mapCamPrefab, MainCameraManager.Instance.transform);
+            mapCam.InitMinimapCamera();
+        }
+        
+        SetUpTarots();
     }
 
     /// <summary>
@@ -123,17 +136,6 @@ public class PlayerHUDController : MenuBase
         UIPublicEvents.RewardsForObjectiveClaimed -= RemoveHuntObjective;
         GenericPublicEvents.SetCurrentWeapon -= NewWeaponEnabled;
         UIPublicEvents.UpdateGameTimerUI -= UpdateGameTimerText;
-    }
-
-    /// <summary>
-    /// makes the map camera
-    /// </summary>
-    public override void InitMenu()
-    {
-        base.InitMenu();
-        mapCam = Instantiate(mapCamPrefab, MainCameraManager.Instance.transform);
-        mapCam.InitMinimapCamera();
-        SetUpTarots();
     }
 
     /// <summary>
@@ -199,8 +201,6 @@ public class PlayerHUDController : MenuBase
     {
         float timer = 0.0f;
         float currentHealthPercentage = healthBarSlider.fillAmount;
-        float targetHealthPercentage = PlayerManager.Instance.CurrentPlayerHealth / PlayerManager.Instance.MaxPlayerHealth;
-
 
         while (timer < AnimationTime)
         {
@@ -330,6 +330,12 @@ public class PlayerHUDController : MenuBase
     /// </summary>
     private void SetUpTarots()
     {
+        if (hasInitializedTarots)
+        {
+            return;
+        }
+
+        hasInitializedTarots = true;
         List<TarotCardType> enabledCards = MidRunDataManager.Instance.GetEnabledTarotCards();
         List<TarotScriptable> scriptables = StaticDataManager.Instance.tarotCards.Where(x => enabledCards.Contains(x.heldTarot)).ToList();
         

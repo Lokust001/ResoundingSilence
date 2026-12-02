@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(GenericButtonAnimations))]
+[RequireComponent(typeof(SlotVisual))]
 public abstract class HolderSlot : SelectableBase, IDragHandler, IBeginDragHandler, IEndDragHandler, IDropHandler
 {
     protected EquippingBaseMenu menu;
@@ -55,8 +56,6 @@ public abstract class HolderSlot : SelectableBase, IDragHandler, IBeginDragHandl
         {
             return;
         }
-
-        InputHandler.SetCurrentControlMode(CurrentControlMode.Mouse);
 
         if (menu == null)
         {

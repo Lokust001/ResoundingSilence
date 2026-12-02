@@ -17,9 +17,6 @@ public class MenuBase : MonoBehaviour
 
     public UiMenuType GetThisMenuType => menuType;
 
-    [SerializeField]
-    protected GameObject defaultSelectedGameobject;
-
     private readonly List<ISelectable> selectables = new();
 
     public ISelectable CurrentSelection { get; private set; }
@@ -31,12 +28,6 @@ public class MenuBase : MonoBehaviour
     [SerializeField]
     [Range(0f, 180f)]
     private float SelectionConeAngle = 45f;
-
-    [SerializeField]
-    private bool UseAngularPenalty = true;
-
-    [SerializeField]
-    private float AngularPenaltyMult = 2f;
 
     /// <summary>
     /// Initializes the menu. Can go anywhere in the overridden function.

@@ -24,7 +24,7 @@ public class UIManager : BaseManager
     private Canvas mainCanvasPrefab;
 
     [SerializeField]
-    private List<MenuBase> menuPrefabs = new List<MenuBase>();
+    private List<MenuBase> menuPrefabs = new();
 
     [SerializeField]
     private bool EnableDebugConsole;
@@ -36,19 +36,17 @@ public class UIManager : BaseManager
     #endregion
 
     #region Private
-    public Canvas mainCanvas { get; private set; }
-
-    //private List<MenuBase> instantiatedMenus = new List<MenuBase>();
-    private List<MenuBase> unInstantiatedMenus = new List<MenuBase>();
+    public Canvas MainCanvas { get; private set; }
+    private readonly List<MenuBase> unInstantiatedMenus = new();
 
     public static UIManager Instance;
 
 
-    private Stack<UiMenuType> menuStack = new Stack<UiMenuType>();
+    private Stack<UiMenuType> menuStack = new();
 
     public UiMenuType CurrentMenuType => menuStack.Count > 0 ? menuStack.Peek() : UiMenuType.None;
 
-    private Dictionary<UiMenuType, List<MenuBase>> instantiatedMenus = new();
+    private readonly Dictionary<UiMenuType, List<MenuBase>> instantiatedMenus = new();
 
     private List<MenuBase> currentlyOpenedMenus = new();
 
@@ -92,7 +90,7 @@ public class UIManager : BaseManager
     /// <returns></returns>
     private async Awaitable SetUpCanvas()
     {
-        mainCanvas = Instantiate(mainCanvasPrefab, transform);
+        MainCanvas = Instantiate(mainCanvasPrefab, transform);
 
         await Task.CompletedTask;
     }
@@ -214,7 +212,7 @@ public class UIManager : BaseManager
 
         if (debugConsole == null)
         {
-            debugConsole = Instantiate(DebugConsolePrefab, mainCanvas.transform).gameObject;
+            debugConsole = Instantiate(DebugConsolePrefab, MainCanvas.transform).gameObject;
         }
         else
         {
@@ -295,7 +293,7 @@ public class UIManager : BaseManager
         }
 
         //just a temporary list to move the needed menuprefabs from uninstantiatedMenus to instantiatedMenus
-        List<MenuBase> tempSwapList = new List<MenuBase>();
+        List<MenuBase> tempSwapList = new();
 
         //grabs all menus with the right type from the menu prefabs
         foreach (MenuBase unInstantiatedMenu in unInstantiatedMenus)
@@ -311,7 +309,7 @@ public class UIManager : BaseManager
         foreach (MenuBase menuPrefab in tempSwapList)
         {
             unInstantiatedMenus.Remove(menuPrefab);
-            MenuBase instantiatedMenu = Instantiate(menuPrefab, mainCanvas.transform);
+            MenuBase instantiatedMenu = Instantiate(menuPrefab, MainCanvas.transform);
 
             if (!instantiatedMenus.ContainsKey(CurrentMenuType))
             {
@@ -319,10 +317,7 @@ public class UIManager : BaseManager
             }
             instantiatedMenus[CurrentMenuType].Add(instantiatedMenu);
             currentlyOpenedMenus.Add(instantiatedMenu);
-
-            //sets up the menu
-            instantiatedMenu.InitMenu();
-            instantiatedMenu.gameObject.SetActive(false);
+            //instantiatedMenu.gameObject.SetActive(false);
         }
 
         if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
@@ -369,7 +364,7 @@ public class UIManager : BaseManager
     /// <returns></returns>
     public Canvas GetMainCanvas()
     {
-        return mainCanvas;
+        return MainCanvas;
     }
 
     /// <summary>
