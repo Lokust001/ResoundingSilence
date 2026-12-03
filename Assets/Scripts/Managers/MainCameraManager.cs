@@ -22,7 +22,7 @@ public class MainCameraManager : BaseManager
     [HideInInspector] public Camera camInstance;
     [HideInInspector] public CinemachineCamera followPlayerCinemachineInstance;
     
-    [HideInInspector] public Vector3 CamOffset;
+    /*[HideInInspector]*/ public Vector3 CamOffset;
 
     private Transform player;
     private bool FollowPlayer;
