@@ -35,6 +35,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Tooltip("this is in % of max health")] float BaseRegenAmount;
     float regenAmount;
 
+    public GameObject weaponSpawnLoaction;
+
     [Header("LayerMasks")]
     [Tooltip("What layers the player shouldn't collide with while they are invinvible.")]
     [SerializeField] LayerMask ignoreWhileInvincible;

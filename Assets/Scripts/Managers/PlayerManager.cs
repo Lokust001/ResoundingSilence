@@ -202,7 +202,8 @@ public class PlayerManager : BaseManager
                 }
                 break;
             case BuffObject.PermStatBuff.AbilityCooldown:
-                AbilityCooldown = Mathf.CeilToInt(AbilityCooldown * ((100 - value) / 100f)); foreach (BaseWeaponAbilityBehaviour i in WeaponsGameObjects)
+                AbilityCooldown = Mathf.CeilToInt(AbilityCooldown * ((100 - value) / 100f)); 
+                foreach (BaseWeaponAbilityBehaviour i in WeaponsGameObjects)
                 {
                     if (i != null)
                     {
@@ -348,7 +349,7 @@ public class PlayerManager : BaseManager
     public void spawnNewWeapon(int index, BaseWeaponScriptable scriptable)
     {
         Destroy(WeaponsGameObjects[index]);
-        GameObject weapon = Instantiate(scriptable.weaponBehavPrefab, new Vector3(player.transform.position.x, player.transform.position.y + 0.5f, player.transform.position.z)/*<-temp*/, player.transform.rotation, player.transform);
+        GameObject weapon = Instantiate(scriptable.weaponBehavPrefab, player.weaponSpawnLoaction.transform.position, player.transform.rotation, player.transform);
         weapon.GetComponent<BaseWeaponBehaviour>().ThisWeaponData = scriptable;
         WeaponsGameObjects[index] = weapon.GetComponent<BaseWeaponAbilityBehaviour>();
         WeaponsGameObjects[index].weaponStats.GetBIchange(AbilityCooldown, BuffObject.PermStatBuff.AbilityCooldown);
@@ -371,6 +372,7 @@ public class PlayerManager : BaseManager
         else
         {
             weapon.GetComponent<BaseWeaponAbilityBehaviour>().activeWeapon = true;
+            GenericPublicEvents.SetCurrentWeapon?.Invoke(WeaponsGameObjects[index]);
         }
     }
 

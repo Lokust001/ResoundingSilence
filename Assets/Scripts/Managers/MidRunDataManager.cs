@@ -158,11 +158,11 @@ public class MidRunDataManager : BaseManager
     {
         foreach (var statbuff in GameObject.FindObjectsByType<WeaponStatBuffs>())
         {
-            if (equippedWeapons[0] = statbuff.weaponScriptable)
+            if (equippedWeapons[0] == statbuff.weaponScriptable)
             {
                 WeaponStats[0] = statbuff;
             }
-            if (equippedWeapons[1] = statbuff.weaponScriptable)
+            if (equippedWeapons[1] == statbuff.weaponScriptable)
             {
                 WeaponStats[1] = statbuff;
             }
