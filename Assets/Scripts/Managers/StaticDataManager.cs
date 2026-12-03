@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
-* Contributors:
-* Last Modified: 09/21/2026
+* Contributors: Brenden
+* Last Modified: 12/3/2026
 * Summary: This is a database that will hold all of the static data for the game.
 *          Everything here is designed to be read-only.
 * To Do:   N/A
