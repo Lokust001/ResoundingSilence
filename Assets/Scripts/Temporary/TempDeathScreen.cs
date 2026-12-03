@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 11/30/2026
+* Last Modified: 12/2/2026
 * Summary: temp death screen manager
 * To Do:   N/A
 */
@@ -61,8 +61,6 @@ public class TempDeathScreen : MonoBehaviour
         GameTimerManager.Instance = null;
         MainCameraManager.Instance = null;
         MapManager.Instance = null;
-        ControllerUIService.Instance = null;
-        MouseUIService.Instance = null;
         TooltipUIService.Instance = null;
         SideObjectiveManager.Instance = null;
         PlayerManager.Instance = null;
