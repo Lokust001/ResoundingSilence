@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 11/30/2026
+* Last Modified: 12/03/2026
 * Summary: This service stores all the player's data. May be merged with the midrundatamanager if we feel its redundant
 * To Do:   N/A
 */
@@ -126,6 +126,123 @@ public class PlayerManager : BaseManager
     private int AbilityCooldown;
     #endregion
 
+    #region Temp Buff Variables
+    int tempDamageBuff = 0;
+    float damageBuffElapsedTime = 0;
+    int tempFirerateBuff = 0;
+    float firerateBuffElapsedTime = 0;
+    int tempMoveSpeedBuff = 0;
+    float moveSpeedBuffElapsedTime = 0;
+    #endregion
+
+    #region Temp Buff Coroutines
+
+    /// <summary>
+    /// Keeps track of how long the temp damage buff should be applied
+    /// </summary>
+    /// <param name="buffDuration"></param>
+    /// <returns></returns>
+    IEnumerator DamageBuffDuration(float buffDuration)
+    {
+        while(damageBuffElapsedTime < buffDuration)
+        {
+            yield return new WaitForFixedUpdate();
+            damageBuffElapsedTime += Time.fixedDeltaTime;
+        }
+
+        tempDamageBuff = 0;
+    }
+
+    /// <summary>
+    /// Keeps track of how long the temp fire rate buff should be applied
+    /// </summary>
+    /// <param name="buffDuration"></param>
+    /// <returns></returns>
+    IEnumerator FirerateBuffDuration(float buffDuration)
+    {
+        while (firerateBuffElapsedTime < buffDuration)
+        {
+            yield return new WaitForFixedUpdate();
+            firerateBuffElapsedTime += Time.fixedDeltaTime;
+        }
+
+        tempFirerateBuff = 0;
+    }
+
+    /// <summary>
+    /// Keeps track of how long the temp move speed buff should be applied
+    /// </summary>
+    /// <param name="buffDuration"></param>
+    /// <returns></returns>
+    IEnumerator MoveSpeedBuffDuration(float buffDuration)
+    {
+        while (moveSpeedBuffElapsedTime < buffDuration)
+        {
+            yield return new WaitForFixedUpdate();
+            moveSpeedBuffElapsedTime += Time.fixedDeltaTime;
+        }
+
+        tempMoveSpeedBuff = 0;
+    }
+
+    #endregion
+
+    /// <summary>
+    /// When earning a buff, determines which buff
+    /// </summary>
+    /// <param name="mRef"></param>
+    public void GiveBuff(BuffData bRef)
+    {
+        switch(bRef.BuffType)
+        {
+            case BuffData.Buffs.Damage:
+                if(bRef.InfiniteBuffDuration)
+                {
+                    DamageBuff += Mathf.CeilToInt(DamageBuff * ConvertToPercentage(bRef.BuffValuePercentage));
+                }
+                else
+                {
+                    tempDamageBuff = Mathf.CeilToInt(DamageBuff * ConvertToPercentage(bRef.BuffValuePercentage));
+                    if(damageBuffElapsedTime == 0)
+                    {
+                        StartCoroutine(DamageBuffDuration(bRef.BuffDuration));
+                    }
+                    damageBuffElapsedTime = 0;
+                }
+                break;
+            case BuffData.Buffs.AttackSpeed:
+                if (bRef.InfiniteBuffDuration)
+                {
+                    Firerate += Mathf.CeilToInt(Firerate * ConvertToPercentage(bRef.BuffValuePercentage));
+                }
+                else
+                {
+                    tempFirerateBuff = Mathf.CeilToInt(Firerate * ConvertToPercentage(bRef.BuffValuePercentage));
+                    if(firerateBuffElapsedTime == 0)
+                    {
+                        StartCoroutine(FirerateBuffDuration(bRef.BuffDuration));
+                    }
+                    firerateBuffElapsedTime = 0;
+                }
+                break;
+            case BuffData.Buffs.MoveSpeed:
+                if (bRef.InfiniteBuffDuration)
+                {
+                    MoveSpeed += Mathf.CeilToInt(MoveSpeed * ConvertToPercentage(bRef.BuffValuePercentage));
+                }
+                else
+                {
+                    tempMoveSpeedBuff = Mathf.CeilToInt(MoveSpeed * ConvertToPercentage(bRef.BuffValuePercentage));
+                    if(moveSpeedBuffElapsedTime == 0)
+                    {
+                        StartCoroutine(MoveSpeedBuffDuration(bRef.BuffDuration));
+                    }
+                    moveSpeedBuffElapsedTime = 0;
+                }
+                break;
+        }
+    }
+
     /// <summary>
     /// Stores the data that the player gets from the buff object and then sends it to the weapons
     /// </summary>
@@ -143,7 +260,7 @@ public class PlayerManager : BaseManager
                 {
                     if (i != null)
                     {
-                        i.weaponStats.GetBIchange(DamageBuff, StatChange);
+                        i.weaponStats.GetBIchange(DamageBuff + tempDamageBuff, StatChange);
                     }
                 }
                 break;
@@ -153,7 +270,7 @@ public class PlayerManager : BaseManager
                 {
                     if (i != null)
                     {
-                        i.weaponStats.GetBIchange(Firerate, StatChange);
+                        i.weaponStats.GetBIchange(Firerate - tempFirerateBuff, StatChange);
                     }
                 }
                 break;
@@ -177,7 +294,7 @@ public class PlayerManager : BaseManager
                 {
                     if (i != null)
                     {
-                        i.weaponStats.GetBIchange(MoveSpeed, StatChange);
+                        i.weaponStats.GetBIchange(MoveSpeed + tempMoveSpeedBuff, StatChange);
                     }
                 }
                 break;

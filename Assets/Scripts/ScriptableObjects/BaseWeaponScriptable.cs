@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brad Dixon, Brenden
-* Last Modified: 11/24/2026
+* Last Modified: 12/01/2026
 * Summary: This is the base scriptable object for all weapon scriptable objects.
 *          Handles the data for the weapons. Acts as a tool to make any kind of weapon.
 * To Do:   Add more variables as needed. Change status effects as needed. 
@@ -312,6 +312,9 @@ public class BaseWeaponScriptable : BaseScriptableObject
 
 #region Structs
 
+/// <summary>
+/// Contains data for the weapon damage, cooldown, and how many times it attacks
+/// </summary>
 [System.Serializable]
 public class AttackData
 {
@@ -328,6 +331,9 @@ public class AttackData
     public float ComboTime;
 }
 
+/// <summary>
+/// Contains data for what each attack in a burst does
+/// </summary>
 [System.Serializable]
 public class BurstData
 {
@@ -362,6 +368,9 @@ public class BurstData
     [ShowIf(nameof(HasDecay)), AllowNesting]
     public DecayData AttackDecayEffect;
 
+    [ShowIf(nameof(HasMarked)), AllowNesting]
+    public MarkedData AttackMarkedEffect;
+
     /// <summary>
     /// Determines if there is a decay effect
     /// </summary>
@@ -381,8 +390,31 @@ public class BurstData
 
         return false;
     }
+
+    /// <summary>
+    /// Determines if there is a marked effect
+    /// </summary>
+    /// <returns></returns>
+    private bool HasMarked()
+    {
+        if (StatusEffects != null)
+        {
+            foreach (EffectType i in StatusEffects)
+            {
+                if (i == EffectType.Marked)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 }
 
+/// <summary>
+/// Contains data for how much lifesteal an attack does
+/// </summary>
 [System.Serializable]
 public class LifestealData
 {
@@ -390,6 +422,9 @@ public class LifestealData
     [HideInInspector] public float BaseLifestealPercent;
 }
 
+/// <summary>
+/// Contains data for what kind of aoe an attack causes
+/// </summary>
 [System.Serializable]
 public class AoeData
 {
@@ -427,6 +462,9 @@ public class AoeData
     }
 }
 
+/// <summary>
+/// Contains data for if an attack is a ranged attack
+/// </summary>
 [System.Serializable]
 public class RangedData
 {
@@ -465,6 +503,9 @@ public class RangedData
     }
 }
 
+/// <summary>
+/// Contains data for how a ranged attack's projectile should work
+/// </summary>
 [System.Serializable]
 public class ProjectileData
 {
@@ -508,6 +549,9 @@ public class ProjectileData
     }
 }
 
+/// <summary>
+/// Contains data for how a ranged attack should pierce a target
+/// </summary>
 [System.Serializable]
 public class PierceData
 {
@@ -544,6 +588,9 @@ public class PierceData
     }
 }
 
+/// <summary>
+/// Contains data for how a ranged attack should ricochet between targets
+/// </summary>
 [System.Serializable]
 public class RicochetData
 {
@@ -554,6 +601,9 @@ public class RicochetData
     [HideInInspector] public float BaseRicochetRange;
 }
 
+/// <summary>
+/// Contains data for how a projectile's size changes while traveling
+/// </summary>
 [System.Serializable]
 public class SizeChangeData
 {
@@ -609,6 +659,9 @@ public class SizeChangeData
     }
 }
 
+/// <summary>
+/// Contains data for how the decay status effect works
+/// </summary>
 [System.Serializable]
 public class DecayData
 {
@@ -618,9 +671,58 @@ public class DecayData
     public int MaxDecayStacks;
 }
 
+/// <summary>
+/// Contains data for how the marked status effect works
+/// </summary>
 [System.Serializable]
 public class MarkedData
 {
+    [Range(1, 10000)]
+    public int MaxNumberOfMarkedEnemies;
+    public float MarkDuration;
+    public List<BuffData> ListOfBuffs;
+    public bool AutoMarkTarget;
 
+    public enum MarkType
+    {
+        Closest,
+        Furthest,
+        MostHealth,
+        LeastHealth,
+        Random
+    }
+
+    [Tooltip("Let's you set how the ability determines which enemy it automatically marks.")]
+    [ShowIf(nameof(AutoMarkTarget)), AllowNesting]
+    public MarkType AutoMarkType;
+
+    [Tooltip("The distance enemies have to be within in order to be considered for marking.")]
+    [ShowIf(nameof(AutoMarkTarget)), AllowNesting]
+    public float AutoMarkRange;
+
+    [Tooltip("If true, you can mark an already marked enemy to reset the timer.")]
+    [ShowIf(nameof(AutoMarkTarget)), AllowNesting]
+    public bool CanResetMarkDuration;
+}
+
+/// <summary>
+/// Contains data for the different types of buffs the player can get
+/// </summary>
+[System.Serializable]
+public struct BuffData
+{
+    public enum Buffs
+    {
+        Damage,
+        AttackSpeed,
+        MoveSpeed
+       //TODO Add more buffs as needed
+    }
+
+    public Buffs BuffType;
+    public float BuffValuePercentage;
+    public bool InfiniteBuffDuration;
+    [HideIf(nameof(InfiniteBuffDuration)), AllowNesting]
+    public float BuffDuration;
 }
 #endregion
