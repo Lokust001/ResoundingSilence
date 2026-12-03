@@ -348,7 +348,8 @@ public class PlayerManager : BaseManager
     /// </summary>
     public void spawnNewWeapon(int index, BaseWeaponScriptable scriptable)
     {
-        Destroy(WeaponsGameObjects[index]);
+        if (WeaponsGameObjects[index] != null)
+            Destroy(WeaponsGameObjects[index].gameObject);
         GameObject weapon = Instantiate(scriptable.weaponBehavPrefab, player.weaponSpawnLoaction.transform.position, player.transform.rotation, player.transform);
         weapon.GetComponent<BaseWeaponBehaviour>().ThisWeaponData = scriptable;
         WeaponsGameObjects[index] = weapon.GetComponent<BaseWeaponAbilityBehaviour>();

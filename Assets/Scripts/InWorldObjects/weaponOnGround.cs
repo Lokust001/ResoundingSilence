@@ -10,7 +10,6 @@ using UnityEngine;
 public class weaponOnGround : MonoBehaviour
 {
     public BaseWeaponScriptable weapon;
-    public GameObject DroppedWeaponPrefab;
 
     private bool inRange;
     private bool inPickup;
@@ -21,7 +20,10 @@ public class weaponOnGround : MonoBehaviour
     /// </summary>
     private void Start()
     {
-        weapon = StaticDataManager.Instance.GetRandomWeapon();
+        if(weapon == null)
+        {
+            weapon = StaticDataManager.Instance.GetRandomWeapon();
+        }
         Instantiate(weapon.weaponModel, this.transform).transform.localScale = new Vector3(20, 20, 20);
     }
 
@@ -111,7 +113,7 @@ public class weaponOnGround : MonoBehaviour
     {
         if (inPickup && i != -1)
         {
-            Instantiate(DroppedWeaponPrefab, transform.position, transform.rotation).GetComponent<weaponOnGround>().weapon = MRM.equippedWeapons[i];
+            Instantiate(StaticDataManager.Instance.WeaponOnGround, transform.position, transform.rotation).GetComponent<weaponOnGround>().weapon = MRM.equippedWeapons[i];
             GenericPublicEvents.EquipWeaponInSlot?.Invoke(i, weapon);
             Destroy(this.gameObject);
         }

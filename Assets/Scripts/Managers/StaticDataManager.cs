@@ -27,6 +27,8 @@ public class StaticDataManager : BaseManager
     [HideInInspector]
     public List<TarotScriptable> tarotCards;
 
+    public GameObject WeaponOnGround;
+
     public List<PinScriptable> Pins;
 
     public float playerAimSpeed;
