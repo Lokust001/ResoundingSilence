@@ -352,6 +352,7 @@ public class PlayerManager : BaseManager
             Destroy(WeaponsGameObjects[index].gameObject);
         GameObject weapon = Instantiate(scriptable.weaponBehavPrefab, player.weaponSpawnLoaction.transform.position, player.transform.rotation, player.transform);
         weapon.GetComponent<BaseWeaponBehaviour>().ThisWeaponData = scriptable;
+        MidRunDataManager.Instance.equippedWeapons[index] = scriptable;
         WeaponsGameObjects[index] = weapon.GetComponent<BaseWeaponAbilityBehaviour>();
         WeaponsGameObjects[index].weaponStats.GetBIchange(AbilityCooldown, BuffObject.PermStatBuff.AbilityCooldown);
         WeaponsGameObjects[index].weaponStats.GetBIchange(AttackSize, BuffObject.PermStatBuff.AttackSize);
