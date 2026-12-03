@@ -92,18 +92,18 @@ public class EquippingBaseMenu : MonoBehaviour
     /// picks up the item on a slot
     /// </summary>
     /// <param name="target"></param>
-    private void TryPickup(HolderSlot target)
+    private bool TryPickup(HolderSlot target)
     {
         //if we cant pick up anything
         if (!target.TryTake(out ItemTransfer transfer))
         {
-            return;
+            return false;
         }
 
         //if what we pick up is bad
         if (!transfer.IsValid)
         {
-            return;
+            return false;
         }
 
         //pick it up
@@ -112,6 +112,7 @@ public class EquippingBaseMenu : MonoBehaviour
         IsHoldingItem = true;
 
         OnItemPickedUp(transfer);
+        return true;
     }
 
     /// <summary>
@@ -131,11 +132,11 @@ public class EquippingBaseMenu : MonoBehaviour
         //if we displaced a scr and it cant go back to owner, place it back and return
         if (hasDisplacedScr)
         {
-            if (!displacedScr.IsValid || 
+            if (!displacedScr.IsValid ||
                 displacedScr.Owner == null ||
                 !displacedScr.Owner.CanAcceptItem(displacedScr))
             {
-                
+
                 target.TryPlace(displacedScr);
                 return;
             }
@@ -211,12 +212,11 @@ public class EquippingBaseMenu : MonoBehaviour
             return;
         }
 
-        TryPickup(source);
-
-        if (!IsHoldingItem)
+        if (!TryPickup(source))
         {
             return;
         }
+
 
         mouseDragging = true;
 
@@ -304,6 +304,11 @@ public struct ItemTransfer
     public BaseUIMovableScriptable scriptable { get; private set; }
     public HolderSlot Owner { get; private set; }
 
+    /// <summary>
+    /// constructor
+    /// </summary>
+    /// <param name="scriptable"></param>
+    /// <param name="owner"></param>
     public ItemTransfer(BaseUIMovableScriptable scriptable, HolderSlot owner)
     {
         this.scriptable = scriptable;

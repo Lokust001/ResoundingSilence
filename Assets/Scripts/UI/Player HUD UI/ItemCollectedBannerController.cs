@@ -38,6 +38,9 @@ public class ItemCollectedBannerController : MenuBase
 
     private float animSpeed;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     private void Awake()
     {
         anim = GetComponent<Animator>();

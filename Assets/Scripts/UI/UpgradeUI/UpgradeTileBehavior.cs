@@ -18,7 +18,9 @@ public class UpgradeTileBehavior : EquipItemSlot
 
     public UpgradeTileData tileData;
 
-
+    /// <summary>
+    /// selection and tooltips
+    /// </summary>
     public override void OnSelect()
     {
         base.OnSelect();

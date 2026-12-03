@@ -1,4 +1,11 @@
-using Unity.VisualScripting;
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: base monobehavior for every type of button in the game.
+* To Do:   N/A
+*/
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -20,7 +27,7 @@ public abstract class SelectableBase : MonoBehaviour,
 
     public bool CanSelectThis => isActiveAndEnabled && !ForceTurnOffSelection;
 
-    protected MenuBase MenuOwner {get; private set;}
+    protected MenuBase MenuOwner { get; private set; }
 
     protected bool ForceTurnOffSelection = false;
 
@@ -30,12 +37,19 @@ public abstract class SelectableBase : MonoBehaviour,
 
     public abstract void OnSubmit();
 
+    /// <summary>
+    /// initializes
+    /// </summary>
+
     protected virtual void Awake()
     {
-        
+
         FindNewOwner();
     }
 
+    /// <summary>
+    /// when if it leaves the menu, reregister
+    /// </summary>
     protected virtual void OnTransformParentChanged()
     {
         if (!isActiveAndEnabled)
@@ -50,6 +64,9 @@ public abstract class SelectableBase : MonoBehaviour,
         MenuOwner?.Register(this);
     }
 
+    /// <summary>
+    /// registers
+    /// </summary>
     protected virtual void OnEnable()
     {
         FindNewOwner();
@@ -60,6 +77,9 @@ public abstract class SelectableBase : MonoBehaviour,
         }
     }
 
+    /// <summary>
+    /// deregisters
+    /// </summary>
     protected virtual void OnDisable()
     {
         if (MenuOwner != null)
@@ -68,6 +88,10 @@ public abstract class SelectableBase : MonoBehaviour,
         }
     }
 
+    /// <summary>
+    /// handle clicking on
+    /// </summary>
+    /// <param name="eventData"></param>
     public virtual void OnPointerClick(PointerEventData eventData)
     {
         if (!CanSelectThis || MenuOwner == null)
@@ -82,6 +106,11 @@ public abstract class SelectableBase : MonoBehaviour,
         }
     }
 
+    /// <summary>
+    /// if it has an override, override
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <returns></returns>
     public ISelectable GetNavOverride(Vector2 dir)
     {
         if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y))
@@ -92,6 +121,10 @@ public abstract class SelectableBase : MonoBehaviour,
         return dir.y > 0 ? upSelect : downSelect;
     }
 
+    /// <summary>
+    /// handle pointer enter
+    /// </summary>
+    /// <param name="eventData"></param>
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (!CanSelectThis || MenuOwner == null)
@@ -105,26 +138,46 @@ public abstract class SelectableBase : MonoBehaviour,
         }
     }
 
+    /// <summary>
+    /// finds the menu this is in
+    /// </summary>
     private void FindNewOwner()
     {
         MenuOwner = GetComponentInParent<MenuBase>();
     }
 
+
+    /// <summary>
+    /// sets the down override
+    /// </summary>
+    /// <param name="baseSel"></param>
     public virtual void SetDownTarget(SelectableBase baseSel)
     {
         downSelect = baseSel;
     }
 
+    /// <summary>
+    /// sets the up override
+    /// </summary>
+    /// <param name="baseSel"></param>
     public virtual void SetUpTarget(SelectableBase baseSel)
     {
         upSelect = baseSel;
     }
 
+    /// <summary>
+    /// sets the left override
+    /// </summary>
+    /// <param name="baseSel"></param>
     public virtual void SetLeftTarget(SelectableBase baseSel)
     {
         leftSelect = baseSel;
     }
 
+    /// <summary>
+    /// sets the right override
+    /// </summary>
+    /// <param name="baseSel"></param>
     public virtual void SetRightTarget(SelectableBase baseSel)
     {
         rightSelect = baseSel;

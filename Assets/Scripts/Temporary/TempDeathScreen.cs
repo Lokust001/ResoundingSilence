@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 11/30/2026
+* Last Modified: 12/2/2026
 * Summary: temp death screen manager
 * To Do:   N/A
 */

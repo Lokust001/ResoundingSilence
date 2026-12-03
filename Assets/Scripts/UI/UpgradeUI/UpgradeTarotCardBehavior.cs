@@ -1,3 +1,11 @@
+/*
+* Author: Tyler
+* Contributors:
+* Last Modified: 12/2/2026
+* Summary: controls the tarot cards that live in the upgrade menu.
+* To Do:   N/A
+*/
+
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +18,9 @@ public class UpgradeTarotCardBehavior : SelectableBase
 
     private Image visualRoot;
 
+    /// <summary>
+    /// refs
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
@@ -17,6 +28,10 @@ public class UpgradeTarotCardBehavior : SelectableBase
         visualRoot = GetComponent<Image>();
     }
 
+    /// <summary>
+    /// sets the data in this tarot card
+    /// </summary>
+    /// <param name="tarotData"></param>
     public void SetTarotData(TarotScriptable tarotData)
     {
         this.tarotData = tarotData;
@@ -27,17 +42,26 @@ public class UpgradeTarotCardBehavior : SelectableBase
         ForceTurnOffSelection = tarotData == null;
     }
 
+    /// <summary>
+    /// deselects the animator
+    /// </summary>
     public override void OnDeselect()
     {
         animator.DeSelect();
     }
 
+    /// <summary>
+    /// selects the animator
+    /// </summary>
     public override void OnSelect()
     {
         animator.Select();
         UIPublicEvents.RequestTooltip?.Invoke(tarotData);
     }
 
+    /// <summary>
+    /// no feedback for submitting, cus submitting does nothing
+    /// </summary>
     public override void OnSubmit()
     {
         

@@ -50,6 +50,10 @@ public class WeaponSwappingManager : MenuBase
         }
     }
 
+    /// <summary>
+    /// moves the middle bar
+    /// </summary>
+    /// <param name="select"></param>
     public void SelectableSelected(SelectableBase select)
     {
         weaponSelectionSlider.transform.position = new Vector2(select.transform.position.x, defaultWeaponSelectPos.y);

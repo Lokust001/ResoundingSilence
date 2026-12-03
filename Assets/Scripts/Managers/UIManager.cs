@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors:
-* Last Modified: 11/6/2026
+* Last Modified: 12/2/2026
 * Summary: Manages which UI menus are open at any given time. 
 *          If there's anything that pertains to the UI as a whole, it's here.
 * To Do:   N/A
@@ -276,22 +276,53 @@ public class UIManager : BaseManager
     /// </summary>
     private void OpenMenus()
     {
+        TurnOffMenus();
+
+        TurnOnCurrentMenus();
+
+        if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
+        {
+            Time.timeScale = 0.0f;
+        }
+        else
+        {
+            Time.timeScale = 1.0f;
+        }
+        
+        foreach (MenuBase menu in currentlyOpenedMenus)
+        {
+            menu.gameObject.SetActive(true);
+            menu.TurnOnMenu(true);
+        }
+
+        UIPublicEvents.FullscreenUIMenuOpened?.Invoke(CurrentMenuType != UiMenuType.PlayerHUD);
+    }
+
+    /// <summary>
+    /// turns off all the menus in currentlyopenedmenus
+    /// </summary>
+    private void TurnOffMenus()
+    {
         if (currentlyOpenedMenus.Count > 0 && !IsCurrentMenuFullscreenPopup())
         {
             foreach (MenuBase menu in currentlyOpenedMenus)
             {
-                menu.TurnOnMenu(false);
-                menu.gameObject.SetActive(false);
+                if (menu.IsActive)
+                {
+                    menu.TurnOnMenu(false);
+                    menu.gameObject.SetActive(false);
+                }
             }
         }
 
-        currentlyOpenedMenus = new();
+        currentlyOpenedMenus = instantiatedMenus.ContainsKey(CurrentMenuType) ? currentlyOpenedMenus = instantiatedMenus[CurrentMenuType].ToList() : new();
+    }
 
-        if (instantiatedMenus.ContainsKey(CurrentMenuType))
-        {
-            currentlyOpenedMenus = instantiatedMenus[CurrentMenuType].ToList();
-        }
-
+    /// <summary>
+    /// enables the menus that are of the current menu
+    /// </summary>
+    private void TurnOnCurrentMenus()
+    {
         //just a temporary list to move the needed menuprefabs from uninstantiatedMenus to instantiatedMenus
         List<MenuBase> tempSwapList = new();
 
@@ -319,23 +350,6 @@ public class UIManager : BaseManager
             currentlyOpenedMenus.Add(instantiatedMenu);
             //instantiatedMenu.gameObject.SetActive(false);
         }
-
-        if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
-        {
-            Time.timeScale = 0.0f;
-        }
-        else
-        {
-            Time.timeScale = 1.0f;
-        }
-        
-        foreach (MenuBase menu in currentlyOpenedMenus)
-        {
-            menu.gameObject.SetActive(true);
-            menu.TurnOnMenu(true);
-        }
-
-        UIPublicEvents.FullscreenUIMenuOpened?.Invoke(CurrentMenuType != UiMenuType.PlayerHUD);
     }
 
     /// <summary>

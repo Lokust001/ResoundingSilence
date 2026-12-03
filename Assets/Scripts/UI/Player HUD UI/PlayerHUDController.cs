@@ -97,6 +97,9 @@ public class PlayerHUDController : MenuBase
         PlayerManager.Instance.GainXP(1);
     }
 
+    /// <summary>
+    /// opens up menu
+    /// </summary>
     protected override void MenuOpenedSucessfully()
     {
         base.MenuOpenedSucessfully();

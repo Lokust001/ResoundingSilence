@@ -6,10 +6,10 @@
 * To Do:   N/A
 */
 
-using TMPro;
-using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
+using UnityEngine;
 
 public class NewTarotCardController : MenuBase
 {
@@ -45,7 +45,7 @@ public class NewTarotCardController : MenuBase
     /// <exception cref="System.Exception"></exception>
     private void PopulateMenu()
     {
-        
+
         int count = 0;
         foreach (TarotScriptable tarot in StaticDataManager.Instance.tarotCards)
         {
@@ -87,12 +87,11 @@ public class NewTarotCardController : MenuBase
     {
         foreach (EquipItemSlot equip in equipment)
         {
-            if (equip.equippedScriptable != null)
+            if (equip.equippedScriptable != null && equip.equippedScriptable is TarotScriptable tarot)
             {
-                if (equip.equippedScriptable is TarotScriptable tarot)
-                {
-                    MidRunDataManager.Instance.EnableTarotCard(tarot.heldTarot);
-                }
+
+                MidRunDataManager.Instance.EnableTarotCard(tarot.heldTarot);
+
             }
         }
     }

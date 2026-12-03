@@ -76,12 +76,7 @@ public abstract class HolderSlot : SelectableBase, IDragHandler, IBeginDragHandl
     /// <param name="eventData"></param>
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (MenuOwner == null || !MenuOwner.IsActive)
-        {
-            return;
-        }
-
-        if (menu == null)
+        if (MenuOwner == null || !MenuOwner.IsActive || menu == null)
         {
             return;
         }
