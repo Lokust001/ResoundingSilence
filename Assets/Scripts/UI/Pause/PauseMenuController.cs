@@ -17,9 +17,9 @@ public class PauseMenuController : MenuBase
     private GameObject QuitConfirmPopup;
 
     [SerializeField]
-    private Button QuitConfirmCancelButton;
+    private SelectableBase QuitConfirmCancelButton;
 
-    private GameObject lastSel;
+    private ISelectable lastSel;
 
     /// <summary>
     /// triggers when the menu opens sucessfully
@@ -58,16 +58,15 @@ public class PauseMenuController : MenuBase
 
         if (temp)
         {
-            lastSel = EventSystem.current.currentSelectedGameObject;
-            EventSystem.current.SetSelectedGameObject(QuitConfirmCancelButton.gameObject);
+            lastSel = CurrentSelection;
+            SetSelection(QuitConfirmCancelButton);
         }
         else
         {
-            if (lastSel == null)
+            if (lastSel != null)
             {
-                lastSel = defaultSelectedGameobject;
+                SetSelection(lastSel);
             }
-            EventSystem.current.SetSelectedGameObject(lastSel);
         }
 
         
@@ -87,8 +86,8 @@ public class PauseMenuController : MenuBase
         MainCameraManager.Instance = null;
         MapManager.Instance = null;
         PlayerManager.Instance = null;
-        ControllerUIService.Instance = null;
-        MouseUIService.Instance = null;
+        //ControllerUIService.Instance = null;
+        //MouseUIService.Instance = null;
         TooltipUIService.Instance = null;
         SideObjectiveManager.Instance = null;
 
