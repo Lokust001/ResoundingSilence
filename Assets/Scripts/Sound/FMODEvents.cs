@@ -15,12 +15,7 @@ public class FMODEvents : MonoBehaviour
             Destroy(this.gameObject);
         }
     }
-
-    public void Start()
-    {
-        Debug.Log("penis");
-    }
-
+    
     [field: Header("BGM")]
     [field: SerializeField] public EventReference BGM { get; private set; }
 
