@@ -292,13 +292,13 @@ public class PlayerManager : BaseManager
 
         weaponOnePulledOut = true;
         canSwap = true;
-        DamageBuff = 0;
-        Firerate = 0;
-        ProjectileSpeed = 0;
-        MaxHealth = 0;
-        MoveSpeed = 0;
-        DashDistance = 0;
-        AttackSize = 0;
+        DamageBuff = 100;
+        Firerate = 100;
+        ProjectileSpeed = 100;
+        MaxHealth = 100;
+        MoveSpeed = 100;
+        DashDistance = 100;
+        AttackSize = 100;
         AbilityCooldown = 100;
 
         if (MidRunDataManager.Instance.IsTarotEnabled(TarotCardType.Magician))
