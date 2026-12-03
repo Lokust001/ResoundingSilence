@@ -67,8 +67,7 @@ public class MainCameraManager : BaseManager
     private async Awaitable SpawnCamera()
     {
         camInstance = Instantiate(mainCam, transform);
-        followPlayerCinemachineInstance = Instantiate(FollowPlayercinemachine, transform).GetComponent<CinemachineCamera>(); ;
-        followPlayerCinemachineInstance.Follow = PlayerManager.Instance.player.transform;
+        followPlayerCinemachineInstance = Instantiate(FollowPlayercinemachine, transform).GetComponent<CinemachineCamera>();
         CamOffset = followPlayerCinemachineInstance.transform.localPosition;
 
         if (AppManager.Instance.EnableTestingMode && FindAnyObjectByType<PlayerController>() != null)
@@ -111,6 +110,8 @@ public class MainCameraManager : BaseManager
         }
 
         this.player = player.transform;
+
+        followPlayerCinemachineInstance.Follow = this.player;
 
         if (followingCoroutine == null)
         {

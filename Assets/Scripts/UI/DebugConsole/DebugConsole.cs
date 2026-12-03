@@ -150,7 +150,7 @@ public class DebugConsole : MonoBehaviour
             AppendConsoleLine($"Change Players Speed: speed <Speed Value>");
             AppendConsoleLine($"Change Map Section: ChangeIsland <island index (or current)> <layout index>");
             AppendConsoleLine($"Reset Map: MapReset");
-            AppendConsoleLine($"Change to Pivot Camera Mode: PivotCam or PC");
+            //AppendConsoleLine($"Change to Pivot Camera Mode: PivotCam or PC");
             AppendConsoleLine($"Change to Free Camera Mode: FreeCam or FC");
             AppendConsoleLine($"Change to Detatch Camera Mode: DetachCam or DC");
             AppendConsoleLine($"Add a specific pin to inventory: AddPin or AP <index of pin (int) or name of pin (string).");
@@ -326,7 +326,7 @@ public class DebugConsole : MonoBehaviour
             return;
         }
 
-        if (Command.StartsWith("pivotcam") || Command.StartsWith("pc"))
+/*        if (Command.StartsWith("pivotcam") || Command.StartsWith("pc"))
         {
             pivotToggle = !pivotToggle;
             playerInstance.MoveActive = !pivotToggle;
@@ -347,7 +347,7 @@ public class DebugConsole : MonoBehaviour
             AppendConsoleLine($"Pivot command: {pivotToggle}", commandCompletedColor);
             FinishCommand();
             return;
-        }
+        }*/
 
         if (Command.StartsWith("detachcam") || Command.StartsWith("dc"))
         {
