@@ -68,6 +68,7 @@ public class MainCameraManager : BaseManager
     {
         camInstance = Instantiate(mainCam, transform);
         followPlayerCinemachineInstance = Instantiate(FollowPlayercinemachine, transform).GetComponent<CinemachineCamera>(); ;
+        followPlayerCinemachineInstance.Follow = PlayerManager.Instance.player.transform;
         CamOffset = followPlayerCinemachineInstance.transform.localPosition;
 
         if (AppManager.Instance.EnableTestingMode && FindAnyObjectByType<PlayerController>() != null)
@@ -123,12 +124,13 @@ public class MainCameraManager : BaseManager
     /// <returns></returns>
     private IEnumerator CamFollowPlayer()
     {
-        FollowPlayer = true;
-        while (FollowPlayer)
-        {
-            followPlayerCinemachineInstance.transform.position = player.position + CamOffset;
-            yield return null;
-        }
+        //FollowPlayer = true;
+        //while (FollowPlayer)
+        //{
+        //    followPlayerCinemachineInstance.transform.position = player.position + CamOffset;
+        //    yield return null;
+        //}
+        yield return null;
     }
 
     /// <summary>
