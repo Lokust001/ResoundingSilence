@@ -134,6 +134,7 @@ public class MidRunDataManager : BaseManager
         {
             RemovePinFromInventory(pin);
         }
+        SetUpTarotDict();
 
         await Task.CompletedTask;
     }
