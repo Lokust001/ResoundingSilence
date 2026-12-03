@@ -33,6 +33,37 @@ Transform:
   - {fileID: 4597244977887869256}
   m_Father: {fileID: 2480801942194616687}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2749126799702684976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5215105322868239099}
+  m_Layer: 0
+  m_Name: WeaponSpawnLocation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5215105322868239099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2749126799702684976}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.24, y: 0.111, z: 0.708}
+  m_LocalScale: {x: 1.21171, y: 1.2243799, z: 1.21171}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2480801942194616687}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3476786653578307866
 GameObject:
   m_ObjectHideFlags: 0
@@ -69,6 +100,7 @@ Transform:
   - {fileID: 3858024539220417401}
   - {fileID: 5687362824341122504}
   - {fileID: 4536795594365591932}
+  - {fileID: 5215105322868239099}
   - {fileID: 6477140550018961112}
   - {fileID: 300272283828838546}
   - {fileID: 8014143671039578180}
@@ -108,6 +140,7 @@ MonoBehaviour:
   TimeToStartRegen: 3
   RegenTickRate: 5
   BaseRegenAmount: 0
+  weaponSpawnLoaction: {fileID: 2749126799702684976}
   ignoreWhileInvincible:
     serializedVersion: 2
     m_Bits: 7296
