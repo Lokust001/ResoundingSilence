@@ -9,11 +9,10 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class HuntBoardUIMenu : MenuBase
 {
-    
+
     private SideObjective currentObj;
     private RewardGiver currentRewardGiver;
 
@@ -28,10 +27,6 @@ public class HuntBoardUIMenu : MenuBase
 
     [SerializeField]
     private TMP_Text rewardText;
-
-    [SerializeField]
-    private GameObject acceptQuestButton;
-
 
     /// <summary>
     /// enables public events
@@ -52,7 +47,7 @@ public class HuntBoardUIMenu : MenuBase
         base.TearDownPublicEvents();
         UIPublicEvents.UpdateHuntBoardData -= UpdateHuntBoardData;
         InputPublicEvents.InteractPressed -= CloseMenu;
-        InputPublicEvents.ControllerEnabled -= ControllerSupportEnabled; 
+        InputPublicEvents.ControllerEnabled -= ControllerSupportEnabled;
         InputPublicEvents.KeyboardMouseEnabled -= KBMEnabled;
     }
 
@@ -69,7 +64,7 @@ public class HuntBoardUIMenu : MenuBase
         currentRewardGiver = rewarder;
         ObjectiveText.text = obj.GetSideObjectiveTooltipText();
 
-        if (SideObjectiveManager.Instance.currentHuntObjectives.Contains(obj)) 
+        if (SideObjectiveManager.Instance.currentHuntObjectives.Contains(obj))
         {
             ObjectiveText.text += $"\nProgress: {obj.huntEnemiesProgress} / {obj.huntedEnemiesGoal}";
             InputPublicEvents.InteractPressed += CloseMenu;
@@ -79,7 +74,6 @@ public class HuntBoardUIMenu : MenuBase
         if (!SideObjectiveManager.Instance.completedObjectives.Contains(obj))
         {
             acceptButtons.SetActive(true);
-            defaultSelectedGameobject = acceptQuestButton;
             if (InputManager.Instance.ControllerIsEnabled)
             {
                 ControllerSupportEnabled();
@@ -91,12 +85,11 @@ public class HuntBoardUIMenu : MenuBase
 
             return;
         }
-        
+
         //at this point, we know the quest is complete
         ObjectiveText.text += $"\nComplete!";
         claimRewardButton.SetActive(true);
 
-        defaultSelectedGameobject = claimRewardButton;
         if (InputManager.Instance.ControllerIsEnabled)
         {
             ControllerSupportEnabled();
@@ -136,11 +129,10 @@ public class HuntBoardUIMenu : MenuBase
     /// <summary>
     /// the player rejects the side objective
     /// </summary>
-    public void CloseMenu()
+    public override void CloseMenu()
     {
         currentObj = null;
         currentRewardGiver = null;
-        defaultSelectedGameobject = null;
         UIPublicEvents.CurrentMenuClosed?.Invoke();
     }
 
@@ -160,7 +152,6 @@ public class HuntBoardUIMenu : MenuBase
     private void ControllerSupportEnabled()
     {
         InputPublicEvents.InteractPressed -= CloseMenu;
-        EventSystem.current.SetSelectedGameObject(defaultSelectedGameobject);
     }
 
     /// <summary>

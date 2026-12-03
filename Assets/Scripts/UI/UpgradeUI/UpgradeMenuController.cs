@@ -10,12 +10,10 @@ using NaughtyAttributes;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class UpgradeMenuController : MenuControllerSupportBase
+public class UpgradeMenuController : MenuBase
 {
     #region vars
 
@@ -45,27 +43,12 @@ public class UpgradeMenuController : MenuControllerSupportBase
 
     [SerializeField]
     [ShowIf(nameof(settings), ShownSettings.References)]
-    private InventoryPinHolder inventoryPinSlot;
-
-    [SerializeField]
-    [ShowIf(nameof(settings), ShownSettings.References)]
-    private PinItemBehavior pinItemPrefab;
+    private InventoryItemSlot inventoryPinSlot;
 
 
     [ShowIf(nameof(settings), ShownSettings.References)]
-    public Transform inventory;
+    public StaggeredColumnInventoryLayout inventory;
 
-
-    [ShowIf(nameof(settings), ShownSettings.References)]
-    public ScrollRect inventoryScrollRect;
-
-    [SerializeField]
-    [ShowIf(nameof(settings), ShownSettings.References)]
-    private Transform draggingParent;
-
-    [SerializeField]
-    [ShowIf(nameof(settings), ShownSettings.References)]
-    private Transform pinsOnOtherGridsParent;
 
     [SerializeField]
     [ShowIf(nameof(settings), ShownSettings.References)]
@@ -79,7 +62,9 @@ public class UpgradeMenuController : MenuControllerSupportBase
     public UpgradeTileGrid currentlyEnabledGrid;
 
     [ShowIf(nameof(settings), ShownSettings.References)]
-    public List<UpgradeMenuTarotCardUI> tarotSlots = new();
+    public List<UpgradeTarotCardBehavior> tarotSlots = new();
+
+    private Dictionary<UpgradeTileGrid, List<UpgradeTileBehavior>> grids = new();
 
     #endregion
 
@@ -103,38 +88,13 @@ public class UpgradeMenuController : MenuControllerSupportBase
     #region private
     public List<UpgradeTileBehavior> tilesInGrid { get; private set; } = new();
 
-    private List<PinItemBehavior> inventoryPins = new();
-    public List<InventoryPinHolder> inventorySlots = new();
+    public List<InventoryItemSlot> inventorySlots = new();
 
     private int gridHeight;
     private int gridWidth;
-    private UpgradeTileBehavior pinsTile;
-
-    private List<PinItemBehavior> pinsOnNonEnabledGrids = new();
-
     #endregion
 
-    #region Controller
-    private enum FocusType
-    {
-        None,
-        Inventory,
-        Grid,
-        Tarot
-    }
-
-    private FocusType currentFocus;
-
-    private ControllerSupportedClickable prevSelectedInventorySlot;
-
-    private ControllerSupportedClickable prevSelectedGridSlot;
-
-    private ControllerSupportedClickable prevSelectedTarotCard;
-
-    private RectTransform inventoryContentRect;
-
-    private RectTransform inventoryScrollRectTransform;
-    #endregion
+    
 
     #endregion
 
@@ -145,9 +105,19 @@ public class UpgradeMenuController : MenuControllerSupportBase
     /// </summary>
     protected override void MenuOpenedSucessfully()
     {
-        foreach (UpgradeMenuTarotCardUI tarotUI in tarotSlots)
+        List<TarotCardType> enabledTarots = MidRunDataManager.Instance.GetEnabledTarotCards();
+
+        for (int i = 0; i < tarotSlots.Count; i++)
         {
-            tarotUI.InitCardUI();
+            if (enabledTarots.Count <= i)
+            {
+                tarotSlots[i].SetTarotData(null);
+            }
+            else
+            {
+                tarotSlots[i].SetTarotData(StaticDataManager.Instance.tarotCards.FirstOrDefault(x => x.heldTarot == enabledTarots[i]));
+            }
+            
         }
 
         PopulateInventory();
@@ -161,7 +131,6 @@ public class UpgradeMenuController : MenuControllerSupportBase
             OpenGrid(MidRunDataManager.Instance.equippedWeapons.First(x => x != null).upgradeGrid);
         }
 
-        swapGridsButton.interactable = !DisableSwappingGrid;
         UIPublicEvents.UpgradeMenuOpened?.Invoke();
         UIPublicEvents.SetNewTooltipTextObject?.Invoke(tooltipTextObject);
 
@@ -175,7 +144,7 @@ public class UpgradeMenuController : MenuControllerSupportBase
     {
         base.MenuClosedSucessfully();
         UIPublicEvents.UpgradeMenuClosed?.Invoke();
-        
+
     }
 
     /// <summary>
@@ -186,10 +155,6 @@ public class UpgradeMenuController : MenuControllerSupportBase
         base.SetUpPublicEvents();
 
         UIPublicEvents.InventoryUpdated += PopulateInventory;
-        InputPublicEvents.SwapFocusToInventory += MoveFocusToInventory;
-        InputPublicEvents.SwapFocusToGrid += MoveFocusToGrid;
-        InputPublicEvents.SwapFocusToTarot += MoveFocusToTarot;
-        UIPublicEvents.SelectSpecificTile += SelectSpecificTile;
     }
 
     /// <summary>
@@ -198,11 +163,6 @@ public class UpgradeMenuController : MenuControllerSupportBase
     protected override void TearDownPublicEvents()
     {
         base.TearDownPublicEvents();
-
-        InputPublicEvents.SwapFocusToInventory -= MoveFocusToInventory;
-        InputPublicEvents.SwapFocusToGrid -= MoveFocusToGrid;
-        UIPublicEvents.SelectSpecificTile -= SelectSpecificTile;
-        InputPublicEvents.SwapFocusToTarot -= MoveFocusToTarot;
         UIPublicEvents.InventoryUpdated -= PopulateInventory;
     }
 
@@ -213,18 +173,13 @@ public class UpgradeMenuController : MenuControllerSupportBase
     {
         foreach (PinScriptable pin in MidRunDataManager.Instance.pinInventory)
         {
-            if (inventoryPins.Find(x => x.pinData == pin) == null)
+            if (inventorySlots.Find(x => x.OwnedScriptable == pin) == null)
             {
-                InventoryPinHolder tempSlot = Instantiate(inventoryPinSlot, inventory);
-
-                PinItemBehavior temp = Instantiate(pinItemPrefab, tempSlot.transform);
-
-                tempSlot.InitSlot(temp);
-                temp.InitItem(tempSlot);
-                temp.InitSetPinData(pin);
-                inventoryPins.Add(temp);
-                inventorySlots.Add(tempSlot);
-                temp.transform.position = tempSlot.transform.position;
+                InventoryItemSlot newSlot = Instantiate(inventoryPinSlot, transform as RectTransform);
+                 
+                newSlot.SetOwnedItem(pin);
+                inventorySlots.Add(newSlot);
+                inventory.AddItem(newSlot.rectTrans);
             }
         }
     }
@@ -251,143 +206,40 @@ public class UpgradeMenuController : MenuControllerSupportBase
         layoutG.constraintCount = gridWidth;
         gridToInit.InitGrid();
 
-        for (int i = 0; i < gridToInit.grid.Count; i++)
-        {
-            if (tilesInGrid.Count > i)
-            {
-                //use the tile i have
-                tilesInGrid[i].gameObject.SetActive(true);
-                tilesInGrid[i].SetTileData(gridToInit.grid[i]);
 
-            }
-            else
+
+        if (grids.Count > 0 && grids.TryGetValue(gridToInit, out List<UpgradeTileBehavior> initializedGrid))
+        {
+            foreach (UpgradeTileBehavior slot in initializedGrid)
             {
-                UpgradeTileBehavior tempTile = Instantiate(tilePrefab, gridContainer);
-                tempTile.InitTile();
-                tilesInGrid.Add(tempTile);
-                tempTile.SetTileData(gridToInit.grid[i]);
+                slot.gameObject.SetActive(true);
             }
         }
-
-        if (gridToInit.grid.Count < tilesInGrid.Count)
+        else
         {
-            for (int i = gridToInit.grid.Count; i < tilesInGrid.Count; i++)
+            List<UpgradeTileBehavior> newSlotList = new();
+
+            foreach (UpgradeTileData data in gridToInit.grid)
             {
-                tilesInGrid[i].SetTileData(null);
-                tilesInGrid[i].gameObject.SetActive(false);
+                UpgradeTileBehavior newTile = Instantiate(tilePrefab, gridContainer);
+                newSlotList.Add(newTile);
+                newTile.SetTileData(data);
             }
+
+            grids.Add(gridToInit, newSlotList);
         }
 
         currentlyEnabledGrid = gridToInit;
         UIPublicEvents.UpgradeGridInitialized?.Invoke();
-        UpdatePinVisibility();
     }
 
     #endregion
 
-    #region ButtonFuncs
-
-    /// <summary>
-    /// Changes which grid is active. 
-    /// </summary>
-    public void SwapGrid()
-    {
-
-        if (carriedItem != null)
-        {
-            carriedItem.StopMoving();
-            ReturnCarriedItemToInventory();
-        }
-
-        if (enableTestMode)
-        {
-            int enabledGrid = testingGrids.IndexOf(currentlyEnabledGrid);
-            if (enabledGrid == testingGrids.Count - 1)
-            {
-                OpenGrid(testingGrids[0]);
-            }
-            else
-            {
-                OpenGrid(testingGrids[enabledGrid + 1]);
-            }
-        }
-    }
-
-    #endregion
-
-    #region Misc
-
-    /// <summary>
-    /// sets the item as the new carried pin
-    /// </summary>
-    /// <param name="item"></param>
-    protected override void PickUpItem(CarriedItemBehavior item)
-    {
-        base.PickUpItem(item);
-        ToggleInventoryScrollability(false);
-    }
-
-    /// <summary>
-    /// Turns on and off the pins on the other grid
-    /// </summary>
-    /// <exception cref="System.Exception"></exception>
-    private void UpdatePinVisibility()
-    {
-        pinsOnNonEnabledGrids.Clear();
-
-        //replace testingGrids with the list of equipped weapons
-        foreach (UpgradeTileGrid GridImLookingAt in testingGrids)
-        {
-            //grabs all of the tiledatas that have a pin.
-            List<UpgradeTileData> tilesWithPins = GridImLookingAt.grid.Where(x => x.pin != null).ToList();
-            foreach (UpgradeTileData tileData in tilesWithPins)
-            {
-                PinItemBehavior pinItem = inventoryPins.Find(x => x.pinData == tileData.pin);
-
-                if (pinItem == null)
-                {
-                    throw new System.Exception("Tried to find a pin thats not in the players inventory");
-                }
-
-                //turns on the pins on the current grid and turns off the pins on the other grid(s)
-                if (GridImLookingAt == currentlyEnabledGrid)
-                {
-                    pinItem.transform.SetParent(pinItem.Parent.transform);
-                    pinItem.transform.position = pinItem.Parent.transform.position;
-                    pinItem.gameObject.SetActive(true);
-                }
-                else
-                {
-                    pinItem.transform.SetParent(pinsOnOtherGridsParent);
-                    pinsOnNonEnabledGrids.Add(pinItem);
-                    pinItem.gameObject.SetActive(false);
-                }
-            }
-        }
-    }
-
-    public override void PlaceItemInTile(CarriedItemBehavior item, ItemHolderSlot tile = null)
-    {
-        base.PlaceItemInTile(item, tile);
-        ToggleInventoryScrollability(true);
-    }
-
-    /// <summary>
-    /// enables and disables the inventory scrollability
-    /// </summary>
-    /// <param name="canScroll"></param>
-    private void ToggleInventoryScrollability(bool canScroll = true)
-    {
-        inventoryScrollRect.StopMovement();
-        inventoryScrollRect.enabled = canScroll;
-    }
-
-    #endregion
 
     #region ControllerSupport
 
 
-    #region movement
+  /*  #region movement
 
 
     /// <summary>
@@ -673,7 +525,7 @@ public class UpgradeMenuController : MenuControllerSupportBase
         UIPublicEvents.SelectSpecificClickable?.Invoke(tarotCard);
     }
 
-    #endregion
+    #endregion*/
 
     #endregion
 }

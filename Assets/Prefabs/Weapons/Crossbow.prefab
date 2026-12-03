@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.21171, y: 1.2243799, z: 1.21171}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 243315561870744174}
@@ -75,17 +75,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseWeaponAbilityBehaviour
   ThisWeaponData: {fileID: 0}
   weaponDataID: 0
-  groundLayerMask:
-    serializedVersion: 2
-    m_Bits: 512
   weaponAnimator: {fileID: 4470947134498793366}
   attackAnimations:
   - AnimClip: {fileID: 7400000, guid: e90138978acc5f241830b30f92ca801f, type: 2}
     LayerIndex: 0
     AnimatorUsed: {fileID: 0}
-  comboIndex: 0
   meleeHitboxes: []
-  weaponModel: {fileID: 0}
+  weaponModel: {fileID: 588773747000934612}
   activeWeapon: 0
   weaponStats: {fileID: -8341526626343487920}
   abilityAOEs:
@@ -93,8 +89,6 @@ MonoBehaviour:
   - {fileID: 7347509225486067769}
   - {fileID: 5277897699482532973}
   - {fileID: 417958859510438225}
-  activePreview: {fileID: 0}
-  currentAbilityIndex: 0
   abilityOneIndex: 1
   abilityTwoIndex: 0
   abilityOneReady: 1
@@ -117,6 +111,13 @@ MonoBehaviour:
   TowerDamageBuff: 1
   TowerDamageResistance: 1
   HermitDamageBuff: 1
+  BIDamage: 0
+  BIFirerate: 0
+  BIProjectileSpeed: 0
+  BIMovementSpeed: 0
+  BIDashDistance: 0
+  BIAttacksize: 0
+  BIAbilityCooldown: 0
 --- !u!1001 &283149000665934029
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -280,6 +281,11 @@ PrefabInstance:
 --- !u!4 &243315561870744174 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6f97a7485d19a404c8c8773002453ead, type: 3}
+  m_PrefabInstance: {fileID: 354332240493952389}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &588773747000934612 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 6f97a7485d19a404c8c8773002453ead, type: 3}
   m_PrefabInstance: {fileID: 354332240493952389}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &561622831242840664

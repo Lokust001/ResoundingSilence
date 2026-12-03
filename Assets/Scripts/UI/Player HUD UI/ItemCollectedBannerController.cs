@@ -14,11 +14,12 @@ using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
+[RequireComponent(typeof(Animator))]
 public class ItemCollectedBannerController : MenuBase
 {
     [SerializeField]
     private string item = string.Empty;
-    private Queue<string> BannerQueue = new();
+    private readonly Queue<string> BannerQueue = new();
 
     [SerializeField]
     private TMP_Text bannerText;
@@ -38,11 +39,10 @@ public class ItemCollectedBannerController : MenuBase
     private float animSpeed;
 
     /// <summary>
-    /// sets the right refs
+    /// refs
     /// </summary>
-    public override void InitMenu()
+    private void Awake()
     {
-        base.InitMenu();
         anim = GetComponent<Animator>();
         trans = GetComponent<RectTransform>();
     }
@@ -80,7 +80,7 @@ public class ItemCollectedBannerController : MenuBase
     /// <summary>
     /// triggers when the animation is done playing
     /// </summary>
-    private void bannerAnimDonePlaying()
+    private void BannerAnimDonePlaying()
     {
         if (BannerQueue.Count > 0)
         {
