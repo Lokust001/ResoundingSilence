@@ -6,6 +6,7 @@
 * To Do:   N/A
 */
 
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -18,20 +19,12 @@ public class WeaponSwappingManager : MenuBase
     private Image weaponSelectionSlider;
 
     [SerializeField]
-    private List<Button> weaponSelectButtons;
+    private List<SelectableBase> weaponSelectButtons;
 
     private bool firstWeaponSelect = true;
     private Vector2 defaultWeaponSelectPos;
 
-    /// <summary>
-    /// initializes the menu
-    /// </summary>
-    public override void InitMenu()
-    {
-        base.InitMenu();
-        firstWeaponSelect = true;
-        defaultWeaponSelectPos = weaponSelectionSlider.transform.position;
-    }
+    private bool initialized;
 
     /// <summary>
     /// sets the text on the buttons when the menu opens
@@ -40,9 +33,14 @@ public class WeaponSwappingManager : MenuBase
     {
         base.MenuOpenedSucessfully();
 
-        InputPublicEvents.MovePressed += MoveFirstFocus;
-        InputPublicEvents.InteractPressed += CloseMenu;
-        EventSystem.current.SetSelectedGameObject(null);
+        if (!initialized)
+        {
+            initialized = true;
+            firstWeaponSelect = true;
+            defaultWeaponSelectPos = weaponSelectionSlider.transform.position;
+            weaponSelectionSlider.gameObject.SetActive(false);
+        }
+        
         for (int i = 0; i < MidRunDataManager.Instance.equippedWeapons.Count; i++)
         {
             if (MidRunDataManager.Instance.equippedWeapons[i] != null)
@@ -53,35 +51,12 @@ public class WeaponSwappingManager : MenuBase
     }
 
     /// <summary>
-    /// waits for players input then sets it properly
+    /// moves the middle bar
     /// </summary>
-    /// <param name="aim"></param>
-    private void MoveFirstFocus(Vector2 aim)
+    /// <param name="select"></param>
+    public void SelectableSelected(SelectableBase select)
     {
-        int aimDir = Mathf.RoundToInt(aim.x);
-
-        if (Mathf.Abs(aimDir) >= 1)
-        {
-            InputPublicEvents.MovePressed -= MoveFirstFocus;
-
-            EventSystem.current.SetSelectedGameObject(
-                weaponSelectButtons[aimDir < 0 ? 0 : weaponSelectButtons.Count - 1].gameObject);
-
-        }
-    }
-
-    /// <summary>
-    /// moves the slider of the new weapon
-    /// </summary>
-    /// <param name="index"></param>
-    public void MoveWeaponSelectionSlider(int index)
-    {
-        if (!weaponSelectionSlider.gameObject.activeInHierarchy)
-        {
-            return;
-        }
-
-        weaponSelectionSlider.transform.position = new Vector2(weaponSelectButtons[index].transform.position.x, defaultWeaponSelectPos.y);
+        weaponSelectionSlider.transform.position = new Vector2(select.transform.position.x, defaultWeaponSelectPos.y);
     }
 
     /// <summary>
@@ -96,8 +71,6 @@ public class WeaponSwappingManager : MenuBase
             weaponSelectionSlider.gameObject.SetActive(true);
         }
         MidRunDataManager.Instance.weaponSwappingContainer = null;
-        InputPublicEvents.MovePressed -= MoveFirstFocus;
-        InputPublicEvents.InteractPressed -= CloseMenu;
         weaponSelectionSlider.transform.position = defaultWeaponSelectPos;
     }
 
@@ -109,13 +82,5 @@ public class WeaponSwappingManager : MenuBase
     {
         MidRunDataManager.Instance.weaponSwappingContainer.ReplaceDroppedWeapon(i);
         CloseMenu();
-    }
-
-    /// <summary>
-    /// closes the menu
-    /// </summary>
-    private void CloseMenu()
-    {
-        UIPublicEvents.CurrentMenuClosed?.Invoke();
     }
 }

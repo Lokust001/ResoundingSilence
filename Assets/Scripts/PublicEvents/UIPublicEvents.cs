@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors:
-* Last Modified: 09/22/2026
+* Last Modified: 12/2/2026
 * Summary: Public events for the Ui system.
 * To Do:   N/A
 */
@@ -15,13 +15,9 @@ public static class UIPublicEvents
 {
     public static Action HideOpenMenus;
 
-    public static Action NewMenuOpened;
-
     public static Action<UiMenuType> UpdateUIManagerStack;
 
     public static Action CurrentMenuClosed;
-
-    public static Action<ControllerSupportedClickable> SelectSpecificClickable;
 
     #region PlayerHUD
 
@@ -42,6 +38,8 @@ public static class UIPublicEvents
 
     #endregion
 
+    public static Action<bool> FullscreenUIMenuOpened;
+
     #region UpgradeMenu
 
     public static Action UpgradeMenuOpened;
@@ -52,10 +50,6 @@ public static class UIPublicEvents
 
     public static Action NewPinPlacedInTile;
 
-    public static Action<ItemHolderSlot> SelectSpecificTile;
-
-    public static Action<CarriedItemBehavior> ItemPickedUp;
-
     public static Action<PinScriptable> PinChangedOnWeapon;
 
     public static Action InventoryUpdated;
@@ -65,6 +59,10 @@ public static class UIPublicEvents
     #region Tooltips
 
     public static Action<TMP_Text> SetNewTooltipTextObject;
+
+    public static Action<BaseScriptableObject> RequestTooltip;
+
+    public static Action CloseTooltip;
 
     #endregion
 
