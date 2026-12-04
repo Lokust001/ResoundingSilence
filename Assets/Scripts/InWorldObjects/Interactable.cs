@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
-* Contributors:
-* Last Modified: 11/6/2026
+* Contributors: Tyler
+* Last Modified: 12/3/2026
 * Summary: Allows an object to be interacted with via a UnityEvent
 */
 using UnityEngine;
@@ -44,8 +44,13 @@ public class Interactable : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<PlayerController>())
+        if (other.TryGetComponent<PlayerController>(out var controller))
+        {
             inRange = true;
+            controller.InteractableNowInRange(gameObject);
+        }
+            
+
     }
 
     /// <summary>
@@ -54,8 +59,11 @@ public class Interactable : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerExit(Collider other)
     {
-        if (other.GetComponent<PlayerController>())
+        if (other.TryGetComponent<PlayerController>(out var controller))
+        {
             inRange = false;
+            controller.InteractableOutOfRange(gameObject);
+        }
     }
 
 
