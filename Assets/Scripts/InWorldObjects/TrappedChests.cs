@@ -1,7 +1,7 @@
 /*
 * Author: Brenden Burtz
 * Contributors: 
-* Last Modified: 11/30/2026
+* Last Modified: 12/4/2026
 * Summary: Brenden can you fill this out? no <3
 */
 
@@ -107,7 +107,7 @@ public class TrappedChests : MonoBehaviour
                 GameObject temp = Instantiate(emptyPinGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
                 temp.GetComponent<PinWorldObject>().pin = MidRunDataManager.Instance.PickDroppedPin();
             }
-            //GameObject emptyWeapon = Instantiate(emptyWeaponGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
+            GameObject emptyWeapon = Instantiate(emptyWeaponGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
             chestOpened = true;
         }
     }
