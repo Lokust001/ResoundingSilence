@@ -668,6 +668,8 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
             Instantiate(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityVFX, transform.position, transform.rotation);
         }
 
+        Debug.Log("WTF");
+
         if (ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.HasRangeAttack)
         {
             activePreview.SetActive(false);
@@ -682,8 +684,10 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
         else
         {
+            Debug.Log("Work");
             if (HasMarkedData(currentAbilityIndex) && ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect.AutoMarkTarget)
             {
+                Debug.Log("dammit");
                 DetermineAutoMark(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect, currentAbilityIndex);
 
                 StartCoroutine(AbilityEndLag(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityEndLag));
@@ -956,15 +960,16 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                 break;
         }
 
-        if (markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !mData.CanResetMarkDuration && !markedTargets.Contains(target))
+        if ((markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !markedTargets.Contains(target)) || (markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !mData.CanResetMarkDuration))
         {
             markedTargets.RemoveAt(0);
         }
         target.GetComponent<Enemy>().MarkTarget(mData);
 
+
         if(!markedTargets.Contains(target))
         {
-            markedTargets.Add(target.gameObject);
+            markedTargets.Add(target);
         }
     }
 
