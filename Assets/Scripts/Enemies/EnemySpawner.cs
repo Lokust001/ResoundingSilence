@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
 * Contributors:
-* Last Modified: 11/20/2026
+* Last Modified: 12/04/2026
 * Summary: Spawns and caches enemies when player is nearby
 * To Do:   
 */
@@ -56,6 +56,7 @@ public class EnemySpawner : BaseSpawner
         if(spawnDespawnTrigger != null)
             spawnDespawnTrigger.SpawningSphereEnterOrExit += SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit += DeAggroHandler;
+        GenericPublicEvents.RestartGame += DespawnEnemies;
     }
 
     /// <summary>
@@ -66,6 +67,7 @@ public class EnemySpawner : BaseSpawner
         if (spawnDespawnTrigger != null)
             spawnDespawnTrigger.SpawningSphereEnterOrExit -= SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit-= DeAggroHandler;
+        GenericPublicEvents.RestartGame -= DespawnEnemies;
     }
 
     /// <summary>
