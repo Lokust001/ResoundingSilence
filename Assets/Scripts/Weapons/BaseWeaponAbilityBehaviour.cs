@@ -115,6 +115,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     {
         InputPublicEvents.AbilityOnePressed += AimingAbilityOne;
         InputPublicEvents.AbilityTwoPressed += AimingAbilityTwo;
+        GenericPublicEvents.RemoveMarkedTarget += RemoveFromMarkedTargets;
         base.OnEnable();
     }
 
@@ -125,6 +126,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     {
         InputPublicEvents.AbilityOnePressed -= AimingAbilityOne;
         InputPublicEvents.AbilityTwoPressed -= AimingAbilityTwo;
+        GenericPublicEvents.RemoveMarkedTarget -= RemoveFromMarkedTargets;
         base.OnDisable();
     }
 
@@ -459,9 +461,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
             //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
             //But the return that gets called should only happen if both if statements are true
-
-            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
-            if((markedTargets.Count + 1 > abilityOne.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityOne.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            if(targetsInMarkedRange.Count < 1)
             {
                 return;
             }
@@ -534,9 +534,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
             //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
             //But the return that gets called should only happen if both if statements are true
-
-            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
-            if((markedTargets.Count + 1 > abilityTwo.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityTwo.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            if (targetsInMarkedRange.Count < 1)
             {
                 return;
             }
@@ -906,6 +904,17 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                     }
                     targetHit.MarkTarget(abilityAttack.AttackMarkedEffect);
                     markedTargets.Add(targetHit.gameObject);
+
+                    if (markedTargets.Count + 1 > abilityAttack.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityAttack.AttackMarkedEffect.CanResetMarkDuration && !markedTargets.Contains(targetHit.gameObject))
+                    {
+                        markedTargets.RemoveAt(0);
+                    }
+                    targetHit.GetComponent<Enemy>().MarkTarget(abilityAttack.AttackMarkedEffect);
+
+                    if (!markedTargets.Contains(targetHit.gameObject))
+                    {
+                        markedTargets.Add(targetHit.gameObject);
+                    }
                     break;
             }
         }
@@ -947,12 +956,16 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                 break;
         }
 
-        if (markedTargets.Count + 1 > ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies)
+        if (markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !mData.CanResetMarkDuration && !markedTargets.Contains(target))
         {
             markedTargets.RemoveAt(0);
         }
-        target.GetComponent<Enemy>().MarkTarget(ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect);
-        markedTargets.Add(target.gameObject);
+        target.GetComponent<Enemy>().MarkTarget(mData);
+
+        if(!markedTargets.Contains(target))
+        {
+            markedTargets.Add(target.gameObject);
+        }
     }
 
     /// <summary>
