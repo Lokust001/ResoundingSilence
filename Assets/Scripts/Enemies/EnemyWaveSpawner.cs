@@ -89,7 +89,6 @@ public class EnemyWaveSpawner : BaseSpawner
             Destroy(enemy.gameObject);
             return true;
         });
-        enemyWavesStack = new Stack<EnemyGroup>(enemyWaves);
 
     }
 
@@ -147,6 +146,7 @@ public class EnemyWaveSpawner : BaseSpawner
         displayCanvas.enabled = true;
         GenericPublicEvents.EnemyDies += MonitorEnemyWaves;
         player?.InteractableOutOfRange(gameObject);
+        enemyWavesStack = new Stack<EnemyGroup>(enemyWaves);
         endEncounterRef = StartCoroutine(SpawnNextWave());
     }
 
