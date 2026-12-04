@@ -151,6 +151,7 @@ public class PlayerManager : BaseManager
         }
 
         tempDamageBuff = 0;
+        damageBuffElapsedTime = 0;
     }
 
     /// <summary>
@@ -167,6 +168,7 @@ public class PlayerManager : BaseManager
         }
 
         tempFirerateBuff = 0;
+        firerateBuffElapsedTime = 0;
     }
 
     /// <summary>
@@ -183,6 +185,7 @@ public class PlayerManager : BaseManager
         }
 
         tempMoveSpeedBuff = 0;
+        moveSpeedBuffElapsedTime = 0;
     }
 
     #endregion

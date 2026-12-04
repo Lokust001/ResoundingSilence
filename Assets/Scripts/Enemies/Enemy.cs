@@ -20,6 +20,10 @@ public class Enemy : StatusBehaviour
 
     [SerializeField]
     private BaseEnemyScriptable enemyData;
+    public float EnemyHealth
+    {
+        get => enemyData.enemyHealth;
+    }
 
     private EnemyAttack attackBehavior;
     private EnemyWalk movementBeahvior;

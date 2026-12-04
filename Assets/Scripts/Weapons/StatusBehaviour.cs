@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors:
- * Last Modified: 12/01/2026
+ * Last Modified: 12/04/2026
  * Brief: Executes status effect code for as long as they persist.
  * TODO: Add status effect functinality as needed.
  * ***************************************************************************/
