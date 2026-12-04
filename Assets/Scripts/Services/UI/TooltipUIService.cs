@@ -128,6 +128,10 @@ public class TooltipUIService : BaseService
         return outputStr;
     }
 
+    /// <summary>
+    /// deconstructs
+    /// </summary>
+    /// <returns></returns>
     public override async Awaitable DeconstructService()
     {
         await base.DeconstructService();

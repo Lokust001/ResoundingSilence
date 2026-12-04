@@ -164,6 +164,10 @@ public class UIManager : BaseManager
         GenericPublicEvents.ReturnToMainMenu -= GoToMainMenu;
     }
 
+    /// <summary>
+    /// deconstructs
+    /// </summary>
+    /// <returns></returns>
     public override async Awaitable DeconstructManager()
     {
         await base.DeconstructManager();

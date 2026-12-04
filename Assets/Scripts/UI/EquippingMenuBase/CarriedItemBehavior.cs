@@ -35,6 +35,9 @@ public class CarriedItemBehavior : MonoBehaviour
         Hide();
     }
 
+    /// <summary>
+    /// sets the canvas properly
+    /// </summary>
     private void SetCanvasRefs()
     {
         if (UIManager.Instance == null)
