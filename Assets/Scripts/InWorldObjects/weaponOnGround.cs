@@ -15,6 +15,8 @@ public class weaponOnGround : MonoBehaviour
     private bool inPickup;
     private MidRunDataManager MRM;
 
+    private PlayerController player;
+
     /// <summary>
     /// spawns in the model of the weapon
     /// </summary>
@@ -51,9 +53,17 @@ public class weaponOnGround : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = true;
+
+            if (player == null)
+            {
+                player = controller;
+            }
+
+            player.InteractableNowInRange(gameObject);
+
         }
     }
 
@@ -63,10 +73,14 @@ public class weaponOnGround : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerExit(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = false;
             inPickup = false;
+           
+
+            player.InteractableOutOfRange(gameObject);
+
         }
     }
 
@@ -115,6 +129,8 @@ public class weaponOnGround : MonoBehaviour
         {
             Instantiate(StaticDataManager.Instance.WeaponOnGround, transform.position, transform.rotation).GetComponent<weaponOnGround>().weapon = MRM.equippedWeapons[i];
             GenericPublicEvents.EquipWeaponInSlot?.Invoke(i, weapon);
+            if (player != null)
+                player.InteractableOutOfRange(gameObject);
             Destroy(this.gameObject);
         }
     }
