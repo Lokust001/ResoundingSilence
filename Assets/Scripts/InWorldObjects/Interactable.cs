@@ -61,7 +61,7 @@ public class Interactable : MonoBehaviour
     {
         if (other.TryGetComponent<PlayerController>(out var controller))
         {
-            inRange = true;
+            inRange = false;
             controller.InteractableOutOfRange(gameObject);
         }
     }
