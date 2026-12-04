@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
-* Contributors:
-* Last Modified: 11/19/2026
+* Contributors: Brad Dixon
+* Last Modified: 12/04/2026
 * Summary: Stores the public events that don't fit in other public 
 *          event scripts.
 * To Do:   Add more events as needed.
@@ -24,6 +24,8 @@ public static class GenericPublicEvents
     public static Action ReturnToMainMenu;
 
     public static Action<BaseEnemyScriptable> EnemyDies;
+
+    public static Action<GameObject> RemoveMarkedTarget;
 
     public static Action RestartGame;
 

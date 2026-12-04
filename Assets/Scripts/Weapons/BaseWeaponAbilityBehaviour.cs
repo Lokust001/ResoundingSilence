@@ -39,7 +39,9 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     protected float AbilityOneCD;
     protected float AbilityTwoCD;
 
+    [SerializeField]
     protected List<GameObject> markedTargets = new List<GameObject>();
+    [SerializeField]
     protected List<GameObject> targetsInMarkedRange = new List<GameObject>();
 
     /// <summary>
@@ -945,7 +947,12 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                 break;
         }
 
-        target.GetComponent<Enemy>().MarkTarget(mData);
+        if (markedTargets.Count + 1 > ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies)
+        {
+            markedTargets.RemoveAt(0);
+        }
+        target.GetComponent<Enemy>().MarkTarget(ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect);
+        markedTargets.Add(target.gameObject);
     }
 
     /// <summary>
@@ -1045,6 +1052,12 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         {
             if(i.GetComponent<Enemy>())
             {
+                //If a mark can't be reapplied, don't consider currently marked targets as viable
+                if(!ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect.CanResetMarkDuration && markedTargets.Contains(i.gameObject))
+                {
+                    continue;
+                }
+
                 targets.Add(i.gameObject);
             }
         }
