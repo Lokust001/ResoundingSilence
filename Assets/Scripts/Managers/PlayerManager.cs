@@ -618,8 +618,6 @@ public class PlayerManager : BaseManager
     public void KillPlayer()
     {
         UIPublicEvents.UpdateUIManagerStack?.Invoke(UiMenuType.WinLoseScreen);
-
-        Time.timeScale = 0f;
     }
 
     /// <summary>
