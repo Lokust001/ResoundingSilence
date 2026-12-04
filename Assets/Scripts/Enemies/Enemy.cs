@@ -1,6 +1,6 @@
 /* Author: Dalsten Yan
  * Contributors: Brad Dixon
- * Last Modified: 11/24/26
+ * Last Modified: 12/04/26
  * Summary: Supervising enemy script that decides non-physics behaviors & shares enemyData among other scripts
  * TODO: More as needed
  */
