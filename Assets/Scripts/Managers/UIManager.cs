@@ -164,6 +164,15 @@ public class UIManager : BaseManager
         GenericPublicEvents.ReturnToMainMenu -= GoToMainMenu;
     }
 
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        menuStack.Clear();
+        await InitMenus();
+        UpdateUiManagerStack(UiMenuType.MainMenu);
+    }
+
     #endregion
 
     #region Wrappers
@@ -173,11 +182,8 @@ public class UIManager : BaseManager
     /// </summary>
     private void GoToMainMenu()
     {
-
         if (menuStack.Count > 0)
         {
-            //hide the menus that are open rn
-            UIPublicEvents.HideOpenMenus?.Invoke();
             menuStack.Clear();
         }
 
@@ -474,5 +480,6 @@ public enum UiMenuType
     WeaponSwapping,
     HuntBoard,
     FirstWeaponMenu,
-    Testing
+    Testing,
+    WinLoseScreen
 }

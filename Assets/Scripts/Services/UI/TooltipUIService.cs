@@ -127,4 +127,11 @@ public class TooltipUIService : BaseService
 
         return outputStr;
     }
+
+    public override async Awaitable DeconstructService()
+    {
+        await base.DeconstructService();
+
+        currentToolTipTextObject = null;
+    }
 }

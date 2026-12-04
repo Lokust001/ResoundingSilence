@@ -617,7 +617,7 @@ public class PlayerManager : BaseManager
     /// </summary>
     public void KillPlayer()
     {
-        Instantiate(tempDeathMenu, UIManager.Instance.GetMainCanvas().transform);
+        UIPublicEvents.UpdateUIManagerStack?.Invoke(UiMenuType.WinLoseScreen);
 
         Time.timeScale = 0f;
     }

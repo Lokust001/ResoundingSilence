@@ -77,20 +77,6 @@ public class PauseMenuController : MenuBase
     /// </summary>
     public void ConfirmQuit()
     {
-        AppManager.Instance = null;
-        InputManager.Instance = null;
-        UIManager.Instance = null;
-        StaticDataManager.Instance = null;
-        MidRunDataManager.Instance = null;
-        GameTimerManager.Instance = null;
-        MainCameraManager.Instance = null;
-        MapManager.Instance = null;
-        PlayerManager.Instance = null;
-        //ControllerUIService.Instance = null;
-        //MouseUIService.Instance = null;
-        TooltipUIService.Instance = null;
-        SideObjectiveManager.Instance = null;
-
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        GenericPublicEvents.RestartGame?.Invoke();
     }
 }
