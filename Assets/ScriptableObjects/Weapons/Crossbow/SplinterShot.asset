@@ -7,7 +7,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5399adb905a54ae4f96d6359baa3df5c, type: 3}
   m_Name: SplinterShot
@@ -22,7 +22,7 @@ MonoBehaviour:
   - StatType: 0
     StatValue: 100
   - StatType: 1
-    StatValue: 5
+    StatValue: 4
   - StatType: 2
     StatValue: 4
   SecondaryStats:
@@ -50,11 +50,11 @@ MonoBehaviour:
   BaseAbilityEnemyKnockback: 0
   AbilityPlayerKnockback: 0
   BaseAbilityPlayerKnockback: 0
-  AbilityCooldown: 5
+  AbilityCooldown: 7
+  BaseAbilityCooldown: 5
   AbilityEndLag: 0.5
   AbilityRange: 8
-  HasProjectile: 0
-  AbilityProjectile:
+  AbilityBurst:
     BurstDamagePercent: 0
     TimeTillNextBurst: 0
     BaseTimeTillNextBurst: 0
@@ -100,6 +100,12 @@ MonoBehaviour:
         BaseRicochetCount: 0
         RicochetRange: 0
         BaseRicochetRange: 0
+    StatusEffects: 
+    AttackDecayEffect:
+      DecayDamagePerStack: 0
+      DecayDuration: 0
+      DecayTicks: 0
+      MaxDecayStacks: 0
   AbilityVFX: {fileID: 2300883093466152841, guid: 178ca163f3df332409fbad1879ce0ca1, type: 3}
   HasPreview: 1
   PreviewData:

@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors:
-* Last Modified: 11/6/2026
+* Last Modified: 12/2/2026
 * Summary: Manages which UI menus are open at any given time. 
 *          If there's anything that pertains to the UI as a whole, it's here.
 * To Do:   N/A
@@ -9,7 +9,9 @@
 
 using NaughtyAttributes;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class UIManager : BaseManager
@@ -22,7 +24,7 @@ public class UIManager : BaseManager
     private Canvas mainCanvasPrefab;
 
     [SerializeField]
-    private List<MenuBase> menuPrefabs = new List<MenuBase>();
+    private List<MenuBase> menuPrefabs = new();
 
     [SerializeField]
     private bool EnableDebugConsole;
@@ -34,15 +36,19 @@ public class UIManager : BaseManager
     #endregion
 
     #region Private
-    private Canvas mainCanvas;
-
-    private List<MenuBase> instantiatedMenus = new List<MenuBase>();
-    private List<MenuBase> unInstantiatedMenus = new List<MenuBase>();
+    public Canvas MainCanvas { get; private set; }
+    private readonly List<MenuBase> unInstantiatedMenus = new();
 
     public static UIManager Instance;
 
 
-    private Stack<UiMenuType> currentlyOpenedMenus = new Stack<UiMenuType>();
+    private Stack<UiMenuType> menuStack = new();
+
+    public UiMenuType CurrentMenuType => menuStack.Count > 0 ? menuStack.Peek() : UiMenuType.None;
+
+    private readonly Dictionary<UiMenuType, List<MenuBase>> instantiatedMenus = new();
+
+    private List<MenuBase> currentlyOpenedMenus = new();
 
     private GameObject debugConsole;
 
@@ -71,7 +77,7 @@ public class UIManager : BaseManager
 
 
         await SetUpCanvas();
-        await SetUpMenus();
+        await InitMenus();
         await SetupPublicEvents();
 
 
@@ -84,7 +90,7 @@ public class UIManager : BaseManager
     /// <returns></returns>
     private async Awaitable SetUpCanvas()
     {
-        mainCanvas = Instantiate(mainCanvasPrefab, transform);
+        MainCanvas = Instantiate(mainCanvasPrefab, transform);
 
         await Task.CompletedTask;
     }
@@ -94,16 +100,20 @@ public class UIManager : BaseManager
     /// the instantiation load throughout the game
     /// </summary>
     /// <returns></returns>
-    private async Awaitable SetUpMenus()
+    private async Awaitable InitMenus()
     {
         //ensures there aren't any menus open at base (this statement should always return false)
-        if (instantiatedMenus.Count > 0)
+        if (instantiatedMenus.Keys.Count > 0)
         {
-            foreach (MenuBase menu in instantiatedMenus)
+            foreach (UiMenuType key in instantiatedMenus.Keys)
             {
-                Destroy(menu.gameObject);
-            }
+                List<MenuBase> menus = instantiatedMenus[key];
 
+                foreach (MenuBase menu in menus)
+                {
+                    Destroy(menu.gameObject);
+                }
+            }
             instantiatedMenus.Clear();
         }
 
@@ -112,6 +122,8 @@ public class UIManager : BaseManager
         {
             unInstantiatedMenus.Add(menuPrefab);
         }
+
+        menuStack = new();
 
         await Task.CompletedTask;
     }
@@ -162,11 +174,11 @@ public class UIManager : BaseManager
     private void GoToMainMenu()
     {
 
-        if (currentlyOpenedMenus.Count > 0)
+        if (menuStack.Count > 0)
         {
             //hide the menus that are open rn
             UIPublicEvents.HideOpenMenus?.Invoke();
-            currentlyOpenedMenus.Clear();
+            menuStack.Clear();
         }
 
         UpdateUiManagerStack(UiMenuType.MainMenu);
@@ -178,11 +190,11 @@ public class UIManager : BaseManager
     private void TogglePauseMenu()
     {
         //can only open pause menu from in game
-        if (currentlyOpenedMenus.Peek() == UiMenuType.PlayerHUD)
+        if (menuStack.Peek() == UiMenuType.PlayerHUD)
         {
             UpdateUiManagerStack(UiMenuType.Pause);
         }
-        else if (currentlyOpenedMenus.Peek() == UiMenuType.Pause)
+        else if (menuStack.Peek() == UiMenuType.Pause)
         {
             CloseCurrentMenus();
         }
@@ -200,7 +212,7 @@ public class UIManager : BaseManager
 
         if (debugConsole == null)
         {
-            debugConsole = Instantiate(DebugConsolePrefab, mainCanvas.transform).gameObject;
+            debugConsole = Instantiate(DebugConsolePrefab, MainCanvas.transform).gameObject;
         }
         else
         {
@@ -221,14 +233,14 @@ public class UIManager : BaseManager
     private void ToggleUpgradeMenu()
     {
         //Close upgrade menu
-        if (currentlyOpenedMenus.Peek() == UiMenuType.UpgradeMenu)
+        if (menuStack.Peek() == UiMenuType.UpgradeMenu)
         {
             CloseCurrentMenus();
             return;
         }
 
         //can open upgrade menu from hud
-        if (currentlyOpenedMenus.Peek() == UiMenuType.PlayerHUD)
+        if (menuStack.Peek() == UiMenuType.PlayerHUD)
         {
             UIPublicEvents.UpdateUIManagerStack(UiMenuType.UpgradeMenu);
             return;
@@ -253,7 +265,7 @@ public class UIManager : BaseManager
         }
 
         //updates the stack with the newest menu type
-        currentlyOpenedMenus.Push(menuType);
+        menuStack.Push(menuType);
 
         //opens all of the new menus
         OpenMenus();
@@ -264,22 +276,60 @@ public class UIManager : BaseManager
     /// </summary>
     private void OpenMenus()
     {
-        //opens all existing menus
-        foreach (MenuBase menu in instantiatedMenus)
+        TurnOffMenus();
+
+        TurnOnCurrentMenus();
+
+        if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
         {
-            if (menu.GetMenuType() == currentlyOpenedMenus.Peek())
+            Time.timeScale = 0.0f;
+        }
+        else
+        {
+            Time.timeScale = 1.0f;
+        }
+        
+        foreach (MenuBase menu in currentlyOpenedMenus)
+        {
+            menu.gameObject.SetActive(true);
+            menu.TurnOnMenu(true);
+        }
+
+        UIPublicEvents.FullscreenUIMenuOpened?.Invoke(CurrentMenuType != UiMenuType.PlayerHUD);
+    }
+
+    /// <summary>
+    /// turns off all the menus in currentlyopenedmenus
+    /// </summary>
+    private void TurnOffMenus()
+    {
+        if (currentlyOpenedMenus.Count > 0 && !IsCurrentMenuFullscreenPopup())
+        {
+            foreach (MenuBase menu in currentlyOpenedMenus)
             {
-                menu.gameObject.SetActive(true);
+                if (menu.IsActive)
+                {
+                    menu.TurnOnMenu(false);
+                    menu.gameObject.SetActive(false);
+                }
             }
         }
 
+        currentlyOpenedMenus = instantiatedMenus.ContainsKey(CurrentMenuType) ? currentlyOpenedMenus = instantiatedMenus[CurrentMenuType].ToList() : new();
+    }
+
+    /// <summary>
+    /// enables the menus that are of the current menu
+    /// </summary>
+    private void TurnOnCurrentMenus()
+    {
         //just a temporary list to move the needed menuprefabs from uninstantiatedMenus to instantiatedMenus
-        List<MenuBase> tempSwapList = new List<MenuBase>();
+        List<MenuBase> tempSwapList = new();
 
         //grabs all menus with the right type from the menu prefabs
         foreach (MenuBase unInstantiatedMenu in unInstantiatedMenus)
         {
-            if (unInstantiatedMenu.GetMenuType() == currentlyOpenedMenus.Peek())
+            if (unInstantiatedMenu.GetThisMenuType == menuStack.Peek())
             {
                 tempSwapList.Add(unInstantiatedMenu);
 
@@ -290,24 +340,16 @@ public class UIManager : BaseManager
         foreach (MenuBase menuPrefab in tempSwapList)
         {
             unInstantiatedMenus.Remove(menuPrefab);
-            MenuBase instantiatedMenu = Instantiate(menuPrefab, mainCanvas.transform);
-            instantiatedMenus.Add(instantiatedMenu);
+            MenuBase instantiatedMenu = Instantiate(menuPrefab, MainCanvas.transform);
 
-            //sets up the menu
-            instantiatedMenu.InitMenu();
+            if (!instantiatedMenus.ContainsKey(CurrentMenuType))
+            {
+                instantiatedMenus.Add(CurrentMenuType, new());
+            }
+            instantiatedMenus[CurrentMenuType].Add(instantiatedMenu);
+            currentlyOpenedMenus.Add(instantiatedMenu);
+            //instantiatedMenu.gameObject.SetActive(false);
         }
-
-        if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
-        {
-            Time.timeScale = 0.0f;
-        }
-        else
-        {
-            Time.timeScale = 1.0f;
-        }
-
-        //tells all the menus that theyve been opened
-        UIPublicEvents.NewMenuOpened?.Invoke();
     }
 
     /// <summary>
@@ -315,16 +357,16 @@ public class UIManager : BaseManager
     /// </summary>
     public void CloseCurrentMenus()
     {
-        if (currentlyOpenedMenus.Count <= 1)
+        if (menuStack.Count <= 1)
         {
             throw new System.Exception("Tried to close the menu thats the last menu in the stack");
         }
 
-        //hide the menus that are open rn
-        UIPublicEvents.HideOpenMenus?.Invoke();
-        currentlyOpenedMenus.Pop();
+        menuStack.Pop();
         OpenMenus();
     }
+
+    
 
     #endregion
 
@@ -336,7 +378,7 @@ public class UIManager : BaseManager
     /// <returns></returns>
     public Canvas GetMainCanvas()
     {
-        return mainCanvas;
+        return MainCanvas;
     }
 
     /// <summary>
@@ -345,12 +387,12 @@ public class UIManager : BaseManager
     /// <returns></returns>
     public UiMenuType GetCurrentMenu()
     {
-        if (currentlyOpenedMenus == null || currentlyOpenedMenus.Count <= 0)
+        if (menuStack == null || menuStack.Count <= 0)
         {
             return UiMenuType.None;
         }
 
-        return currentlyOpenedMenus.Peek();
+        return menuStack.Peek();
     }
 
     /// <summary>
@@ -359,7 +401,7 @@ public class UIManager : BaseManager
     /// <returns></returns>
     public bool CurrentlyInFullscreenMenu()
     {
-        if (currentlyOpenedMenus.Count <= 0)
+        if (menuStack.Count <= 0)
         {
             if (AppManager.Instance.EnableTestingMode)
             {
@@ -369,11 +411,11 @@ public class UIManager : BaseManager
             throw new System.Exception("No menus opened");
         }
 
-        return (currentlyOpenedMenus.Peek() == UiMenuType.MainMenu ||
-                currentlyOpenedMenus.Peek() == UiMenuType.UpgradeMenu ||
-                currentlyOpenedMenus.Peek() == UiMenuType.Settings ||
-                currentlyOpenedMenus.Peek() == UiMenuType.Pause ||
-                currentlyOpenedMenus.Peek() == UiMenuType.Tarot);
+        return (menuStack.Peek() == UiMenuType.MainMenu ||
+                menuStack.Peek() == UiMenuType.UpgradeMenu ||
+                menuStack.Peek() == UiMenuType.Settings ||
+                menuStack.Peek() == UiMenuType.Pause ||
+                menuStack.Peek() == UiMenuType.Tarot);
     }
 
     /// <summary>
@@ -383,7 +425,7 @@ public class UIManager : BaseManager
     /// <exception cref="System.Exception"></exception>
     public bool IsCurrentMenuFullscreenPopup()
     {
-        if (currentlyOpenedMenus.Count <= 0)
+        if (menuStack.Count <= 0)
         {
             if (AppManager.Instance.EnableTestingMode)
             {
@@ -393,8 +435,8 @@ public class UIManager : BaseManager
             throw new System.Exception("No menus opened");
         }
 
-        return (currentlyOpenedMenus.Peek() == UiMenuType.WeaponSwapping || 
-                currentlyOpenedMenus.Peek() == UiMenuType.HuntBoard);
+        return (menuStack.Peek() == UiMenuType.WeaponSwapping || 
+                menuStack.Peek() == UiMenuType.HuntBoard);
     }
 
     /// <summary>
@@ -404,7 +446,7 @@ public class UIManager : BaseManager
     /// <exception cref="System.Exception"></exception>
     public bool IsPlayerInMenuThatBlocksMovement()
     {
-        if (currentlyOpenedMenus.Count <= 0)
+        if (menuStack.Count <= 0)
         {
             if (AppManager.Instance.EnableTestingMode)
             {
@@ -414,7 +456,7 @@ public class UIManager : BaseManager
             throw new System.Exception("No menus opened");
         }
 
-        return (currentlyOpenedMenus.Peek() == UiMenuType.PlayerHUD);
+        return (menuStack.Peek() == UiMenuType.PlayerHUD);
     }
 
     #endregion
@@ -431,5 +473,6 @@ public enum UiMenuType
     Tarot,
     WeaponSwapping,
     HuntBoard,
-    FirstWeaponMenu
+    FirstWeaponMenu,
+    Testing
 }

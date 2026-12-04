@@ -9,7 +9,6 @@
 using NaughtyAttributes;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class SettingsMenuController : MenuBase
@@ -31,10 +30,14 @@ public class SettingsMenuController : MenuBase
 
     private GameObject previousSettingsPage;
 
+    [SerializeField]
+    private List<SelectableBase> navTabs;
 
     [ShowIf(nameof(inspectorSettings), shownSettings.MenuRefs)]
     [SerializeField]
-    private List<Button> topOfSettingsPages;
+    private List<SelectableBase> defaultSel;
+
+    
 
     private int currentlySelectedTab;
     #endregion
@@ -53,6 +56,7 @@ public class SettingsMenuController : MenuBase
             page.SetActive(false);
         }
         SwitchTab(0);
+        SetSelection(defaultSel[0]);
     }
 
 
@@ -88,20 +92,12 @@ public class SettingsMenuController : MenuBase
     }
 
     /// <summary>
-    /// Closes the menu
-    /// </summary>
-    public void TriggerCloseMenu()
-    {
-        UIPublicEvents.CurrentMenuClosed?.Invoke();
-    }
-
-    /// <summary>
     /// Changes the currently showing settings tab
     /// </summary>
     /// <param name="i"></param>
     public void SwitchTab(int i)
     {
-        if (i < 0 || i >= settingsPages.Count || i >= topOfSettingsPages.Count)
+        if (i < 0 || i >= settingsPages.Count)
         {
             return;
         }
@@ -113,11 +109,16 @@ public class SettingsMenuController : MenuBase
         {
             previousSettingsPage.SetActive(false);
         }
-        
+
         previousSettingsPage = settingsPages[i];
         currentlySelectedTab = i;
+
+        foreach (var tab in navTabs)
+        {
+            tab.SetDownTarget(defaultSel[i]);
+        }
     }
-    
+
     /// <summary>
     /// Switches the current showing settings tab one to the left
     /// </summary>

@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors:
- * Last Modified: 11/23/2026
+ * Last Modified: 12/01/2026
  * Brief: Executes status effect code for as long as they persist.
  * TODO: Add status effect functinality as needed.
  * ***************************************************************************/
@@ -16,6 +16,9 @@ public class StatusBehaviour : MonoBehaviour
     int decayDamage;
     int maxDecayDamage;
     float decayTimeElapsed = 0;
+    MarkedData markedRef;
+    bool isMarked = false;
+    float markedTimeElasped = 0;
 
     /// <summary>
     /// Causes the entity to start taking decay damage
@@ -60,5 +63,54 @@ public class StatusBehaviour : MonoBehaviour
         } while (decayTimeElapsed < decayRef.DecayDuration);
 
         decayApplied = false;
+    }
+
+    /// <summary>
+    /// Marks an
+    /// </summary>
+    /// <param name="mRef"></param>
+    public void MarkTarget(MarkedData mRef)
+    {
+        markedTimeElasped = 0;
+        markedRef = mRef;
+
+        if (isMarked)
+        {
+            return;
+        }
+
+        isMarked = true;
+        StartCoroutine(TimeMarked());
+    }
+
+    /// <summary>
+    /// Keeps track of when the enemy's marked status should run out
+    /// </summary>
+    /// <returns></returns>
+    protected IEnumerator TimeMarked()
+    {
+        while (markedTimeElasped < markedRef.MarkDuration)
+        {
+            yield return new WaitForFixedUpdate();
+            markedTimeElasped += Time.fixedDeltaTime;
+        }
+
+        isMarked = false;
+    }
+
+    /// <summary>
+    /// When an enemy dies, give the player a buff
+    /// </summary>
+    protected void OnDestroy()
+    {
+        if(!isMarked)
+        {
+            return;
+        }
+
+        int randomBuffIndex = Random.Range(0, markedRef.ListOfBuffs.Count);
+        BuffData chosenBuff = markedRef.ListOfBuffs[randomBuffIndex];
+
+        PlayerManager.Instance.GiveBuff(chosenBuff);
     }
 }

@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors:
-* Last Modified: 10/2/2026
+* Last Modified: 12/2/2026
 * Summary: Manages *nearly* everything related to tooltips
 * To Do:   add functionality for auto generated tooltips for more than just the pins
 */
@@ -43,6 +43,8 @@ public class TooltipUIService : BaseService
     private async Awaitable SetUpPublicEvents()
     {
         UIPublicEvents.SetNewTooltipTextObject += SetNewTooltipTextObject;
+        UIPublicEvents.RequestTooltip += RequestTooltip;
+        UIPublicEvents.CloseTooltip += ClearTooltip;
         await Task.CompletedTask;
     }
 
@@ -52,6 +54,8 @@ public class TooltipUIService : BaseService
     private void OnDestroy()
     {
         UIPublicEvents.SetNewTooltipTextObject -= SetNewTooltipTextObject;
+        UIPublicEvents.RequestTooltip -= RequestTooltip;
+        UIPublicEvents.CloseTooltip -= ClearTooltip;
     }
 
     /// <summary>
@@ -77,6 +81,11 @@ public class TooltipUIService : BaseService
     /// <param name="scriptableObject"></param>
     public void RequestTooltip(BaseScriptableObject scriptableObject)
     {
+        if (currentToolTipTextObject == null || scriptableObject == null)
+        {
+            return;
+        }
+
         string outputStr = $"";
 
         //request auto tooltip based on what derivative of scriptableobject it is

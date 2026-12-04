@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brad Dixon
-* Last Modified: 09/18/2026
+* Last Modified: 12/2/2026
 * Summary: Stores the public events for the player's inputs
 * To Do:   Add more player inputs as needed.
 */
@@ -75,6 +75,16 @@ public static class InputPublicEvents
     public static Action SettingsMoveTabLeft;
 
     public static Action SettingsMoveTabRight;
+
+    #endregion
+
+    #region ui inputs
+
+    public static Action<Vector2> Navigating;
+
+    public static Action Submit;
+
+    public static Action Cancel;
 
     #endregion
 }
