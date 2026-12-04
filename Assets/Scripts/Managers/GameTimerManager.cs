@@ -27,6 +27,8 @@ public class GameTimerManager : BaseManager
             _ = InitManager();
             StartOrResumeGameTime();
         }
+
+        GenericPublicEvents.StartGamePressed += StartOrResumeGameTime;
     }
 
 
@@ -41,11 +43,6 @@ public class GameTimerManager : BaseManager
             Instance = this;
         }
         else { Destroy(this); }
-
-        if (!AppManager.Instance.EnableTestingMode)
-        {
-            GenericPublicEvents.AllManagersInitialized += StartOrResumeGameTime;
-        }
 
         await Task.CompletedTask;
     }
@@ -71,7 +68,7 @@ public class GameTimerManager : BaseManager
     /// </summary>
     private void OnDestroy()
     {
-        GenericPublicEvents.AllManagersInitialized -= StartOrResumeGameTime;
+        GenericPublicEvents.StartGamePressed -= StartOrResumeGameTime;
     }
 
 

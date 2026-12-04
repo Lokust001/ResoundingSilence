@@ -47,7 +47,6 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     private void InitializeVariables() 
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
-        playerReference = FindAnyObjectByType<PlayerController>();
         enemyAttack = GetComponentInChildren<EnemyAttack>();
         capsuleCollider = GetComponent<CapsuleCollider>();
 
@@ -401,6 +400,7 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// </summary>
     public void EnableEntity()
     {
+        playerReference = FindAnyObjectByType<PlayerController>();
         if (enemyModel != null)
         {
             enemyModel.SetActive(true);
@@ -410,6 +410,7 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
             GetComponent<MeshRenderer>().enabled = true;
         }
         capsuleCollider.enabled = true;
+        StartCoroutine(EnemyFacingPlayer());
     }
 
     /// <summary>
@@ -442,11 +443,12 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// <summary>
     /// Lets the enemy know if they should look at the player.
     /// </summary>
-    private void FixedUpdate()
+    private IEnumerator EnemyFacingPlayer()
     {
-        if(LookAtPlayer)
+        while (LookAtPlayer) 
         {
             transform.LookAt(playerReference.transform);
+            yield return new WaitForFixedUpdate();
         }
     }
 }

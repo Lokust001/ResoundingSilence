@@ -55,6 +55,7 @@ public class EnemySpawner : BaseSpawner
     {
         spawnDespawnTrigger.SpawningSphereEnterOrExit += SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit += DeAggroHandler;
+        GenericPublicEvents.RestartGame += DespawnEnemies;
     }
 
     /// <summary>
@@ -64,6 +65,7 @@ public class EnemySpawner : BaseSpawner
     {
         spawnDespawnTrigger.SpawningSphereEnterOrExit -= SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit-= DeAggroHandler;
+        GenericPublicEvents.RestartGame -= DespawnEnemies;
     }
 
     /// <summary>

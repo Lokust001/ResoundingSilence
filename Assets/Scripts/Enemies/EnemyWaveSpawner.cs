@@ -5,9 +5,11 @@
 * Summary: Spawner for spawning enemies in waves
 */
 using NaughtyAttributes;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class EnemyWaveSpawner : BaseSpawner
@@ -52,9 +54,42 @@ public class EnemyWaveSpawner : BaseSpawner
 
         //For stack functionality
         enemyWaves.Reverse();
-        enemyWavesStack = new Stack<EnemyGroup>(enemyWaves);
 
         InputPublicEvents.InteractPressed += AttemptEndEncounterInteraction;
+        GenericPublicEvents.RestartGame += RestartEndEncounter;
+    }
+
+    /// <summary>
+    /// Listens to enemy death to know when to progress enemies left
+    /// </summary>
+    /// <param name="enemy"></param>
+    private void MonitorEnemyWaves(BaseEnemyScriptable enemy)
+    {
+        activeEnemies.RemoveAt(activeEnemies.Count - 1);
+        enemiesLeftText.text = "Enemies Left:\n" + activeEnemies.Count;
+
+        if (activeEnemies.Count <= 0 && endEncounterRef != null)
+        {
+            endEncounterRef = StartCoroutine(CurrentWaveFinished());
+        }
+    }
+
+    /// <summary>
+    /// Handles logic for resetting the end encounter if the player dies mid-encounter
+    /// </summary>
+    private void RestartEndEncounter()
+    {
+        if (endEncounterRef == null)
+            return;
+        GenericPublicEvents.EnemyDies -= MonitorEnemyWaves;
+        StopCoroutine(endEncounterRef);
+        endEncounterRef = null;
+        activeEnemies.RemoveAll(enemy =>
+        {
+            Destroy(enemy.gameObject);
+            return true;
+        });
+        enemyWavesStack = new Stack<EnemyGroup>(enemyWaves);
 
     }
 
@@ -110,6 +145,7 @@ public class EnemyWaveSpawner : BaseSpawner
         if (finalEncounterWalls)
             finalEncounterWalls.SetActive(true);
         displayCanvas.enabled = true;
+        GenericPublicEvents.EnemyDies += MonitorEnemyWaves;
         player?.InteractableOutOfRange(gameObject);
         endEncounterRef = StartCoroutine(SpawnNextWave());
     }
@@ -131,16 +167,6 @@ public class EnemyWaveSpawner : BaseSpawner
             if (debugEnemyHealth)
                 currentEnemy.debuggingBehavior.enabled = true;
             currentEnemy.ScaleEnemy(enemyScaleValue);
-            currentEnemy.destroyCancellationToken.Register(() =>
-            {
-                activeEnemies.Remove(currentEnemy);
-                enemiesLeftText.text = "Enemies Left:\n" + activeEnemies.Count;
-
-                if (activeEnemies.Count <= 0 && this != null)
-                {
-                    StartCoroutine(CurrentWaveFinished());
-                }
-            });
             currentEnemy.EnableEnemy();
 
             yield return new WaitForSeconds(timeBetweenEnemySpawns);
@@ -160,7 +186,7 @@ public class EnemyWaveSpawner : BaseSpawner
         }
 
         yield return new WaitForSeconds(timeBetweenWaves);
-        StartCoroutine(SpawnNextWave());
+        endEncounterRef = StartCoroutine(SpawnNextWave());
     }
 
     /// <summary>
