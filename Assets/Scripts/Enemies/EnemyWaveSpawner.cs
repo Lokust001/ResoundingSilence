@@ -39,6 +39,8 @@ public class EnemyWaveSpawner : BaseSpawner
 
     private Coroutine endEncounterRef;
 
+    private PlayerController player;
+
     //[SerializeField, Header("[Debug] Current Wave Enemies")]
     //private List<GameObject> waveEnemies;
 
@@ -62,9 +64,14 @@ public class EnemyWaveSpawner : BaseSpawner
     /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<PlayerController>())
+        if (other.TryGetComponent<PlayerController>(out var player))
         {
             playerInInteractRange = true;
+            if (endEncounterRef == null)
+            {
+                this.player = player;
+                player.InteractableNowInRange(gameObject);
+            }
         }
     }
 
@@ -74,8 +81,9 @@ public class EnemyWaveSpawner : BaseSpawner
     /// <param name="other"></param>
     private void OnTriggerExit(Collider other)
     {
-        if (other.GetComponent<PlayerController>())
+        if (other.TryGetComponent<PlayerController>(out var player))
         {
+            player.InteractableOutOfRange(gameObject);
             playerInInteractRange = false;
         }
     }
@@ -102,6 +110,7 @@ public class EnemyWaveSpawner : BaseSpawner
         if (finalEncounterWalls)
             finalEncounterWalls.SetActive(true);
         displayCanvas.enabled = true;
+        player?.InteractableOutOfRange(gameObject);
         endEncounterRef = StartCoroutine(SpawnNextWave());
     }
 
