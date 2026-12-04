@@ -1,15 +1,13 @@
 /*
 * Author: Dalsten Yan
 * Contributors: Brenden
-* Last Modified: 11/30/2026
+* Last Modified: 12/04/2026
 * Summary: Spawner for spawning enemies in waves
 */
 using NaughtyAttributes;
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class EnemyWaveSpawner : BaseSpawner
@@ -65,7 +63,7 @@ public class EnemyWaveSpawner : BaseSpawner
     /// <param name="enemy"></param>
     private void MonitorEnemyWaves(BaseEnemyScriptable enemy)
     {
-        activeEnemies.RemoveAt(activeEnemies.Count - 1);
+        activeEnemies.RemoveAll(x => x.IsDead);
         enemiesLeftText.text = "Enemies Left:\n" + activeEnemies.Count;
 
         if (activeEnemies.Count <= 0 && endEncounterRef != null)

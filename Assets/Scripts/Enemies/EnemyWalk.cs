@@ -1,6 +1,6 @@
 /* Author: Dalsten Yan
  * Contributors: Brad Dixon
- * Last Modified: 11/24/26
+ * Last Modified: 12/04/26
  * Summary: Script that simulates enemy movement, seeking, charing down, and retreating
  * TODO: Dalsten is going to add functionality for the enemy getting knocked back
  */
