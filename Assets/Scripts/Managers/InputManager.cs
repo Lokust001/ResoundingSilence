@@ -165,6 +165,17 @@ public class InputManager : BaseManager
         DisablePlayerInputs();
     }
 
+    /// <summary>
+    /// deconstructs when restarting
+    /// </summary>
+    /// <returns></returns>
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        ToggleActionMap(true);
+    }
+
     #endregion
 
     #region Control Scheme Changing

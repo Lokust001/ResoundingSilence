@@ -1,7 +1,7 @@
 /*
 * Author: Brenden
-* Contributors:
-* Last Modified: 11/30/2026
+* Contributors: Tyler
+* Last Modified: 12/3/2026
 * Summary: Chest Objects around the world that the player can interact with
 * To Do:   N/A
 */
@@ -22,6 +22,8 @@ public class Chests : MonoBehaviour
 
     [SerializeField]
     private GameObject chestParticleVFX;
+
+    private PlayerController player;
 
     /// <summary>
     /// makes the chest listen to the public events for interaction
@@ -46,9 +48,20 @@ public class Chests : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inChestRange = true;
+
+            if (!chestOpened)
+            {
+                if (player == null)
+                {
+                    player = controller;
+                }
+
+                player.InteractableNowInRange(gameObject);
+            }
+            
         }
     }
 
@@ -58,9 +71,15 @@ public class Chests : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerExit(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inChestRange = false;
+
+            if (!chestOpened)
+            {
+                controller.InteractableOutOfRange(gameObject);
+            }
+
         }
     }
 
@@ -85,6 +104,8 @@ public class Chests : MonoBehaviour
                 GameObject emptyWeapon = Instantiate(emptyWeaponGameObject, transform.position + new Vector3(1, 0, 1), transform.rotation, transform);
             }
             chestOpened = true;
+
+            player.InteractableOutOfRange(gameObject);
         }
     }
 }

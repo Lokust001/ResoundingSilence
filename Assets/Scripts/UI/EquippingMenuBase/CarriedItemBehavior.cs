@@ -29,6 +29,22 @@ public class CarriedItemBehavior : MonoBehaviour
     /// </summary>
     private void Awake()
     {
+        SetCanvasRefs();
+
+
+        Hide();
+    }
+
+    /// <summary>
+    /// sets the canvas properly
+    /// </summary>
+    private void SetCanvasRefs()
+    {
+        if (UIManager.Instance == null)
+        {
+            return;
+        }
+
         canvas = UIManager.Instance.GetMainCanvas();
 
         if (canvas != null)
@@ -40,10 +56,8 @@ public class CarriedItemBehavior : MonoBehaviour
         {
             itemIcon.raycastTarget = false;
         }
-        
-
-        Hide();
     }
+
 
     /// <summary>
     /// shows the carried item
