@@ -1,7 +1,7 @@
 /*
 * Author: Brenden
 * Contributors: Tyler
-* Last Modified: 11/6/2026
+* Last Modified: 12/3/2026
 * Summary: Weapon Pickups on the ground
 * To Do:   N/A
 */
@@ -10,18 +10,22 @@ using UnityEngine;
 public class weaponOnGround : MonoBehaviour
 {
     public BaseWeaponScriptable weapon;
-    public GameObject DroppedWeaponPrefab;
 
     private bool inRange;
     private bool inPickup;
     private MidRunDataManager MRM;
+
+    private PlayerController player;
 
     /// <summary>
     /// spawns in the model of the weapon
     /// </summary>
     private void Start()
     {
-        weapon = StaticDataManager.Instance.GetRandomWeapon();
+        if(weapon == null)
+        {
+            weapon = StaticDataManager.Instance.GetRandomWeapon();
+        }
         Instantiate(weapon.weaponModel, this.transform).transform.localScale = new Vector3(20, 20, 20);
     }
 
@@ -49,9 +53,17 @@ public class weaponOnGround : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = true;
+
+            if (player == null)
+            {
+                player = controller;
+            }
+
+            player.InteractableNowInRange(gameObject);
+
         }
     }
 
@@ -61,10 +73,14 @@ public class weaponOnGround : MonoBehaviour
     /// <param name="other"></param>
     private void OnTriggerExit(Collider other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = false;
             inPickup = false;
+           
+
+            player.InteractableOutOfRange(gameObject);
+
         }
     }
 
@@ -111,8 +127,10 @@ public class weaponOnGround : MonoBehaviour
     {
         if (inPickup && i != -1)
         {
-            Instantiate(DroppedWeaponPrefab, transform.position, transform.rotation).GetComponent<weaponOnGround>().weapon = MRM.equippedWeapons[i];
+            Instantiate(StaticDataManager.Instance.WeaponOnGround, transform.position, transform.rotation).GetComponent<weaponOnGround>().weapon = MRM.equippedWeapons[i];
             GenericPublicEvents.EquipWeaponInSlot?.Invoke(i, weapon);
+            if (player != null)
+                player.InteractableOutOfRange(gameObject);
             Destroy(this.gameObject);
         }
     }

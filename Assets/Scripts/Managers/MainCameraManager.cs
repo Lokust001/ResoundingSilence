@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 11/30/2026
+* Last Modified: 12/3/2026
 * Summary: This service controls the main camera
 * To Do:   N/A
 */
@@ -22,7 +22,7 @@ public class MainCameraManager : BaseManager
     [HideInInspector] public Camera camInstance;
     [HideInInspector] public CinemachineCamera followPlayerCinemachineInstance;
     
-    [HideInInspector] public Vector3 CamOffset;
+    /*[HideInInspector]*/ public Vector3 CamOffset;
 
     private Transform player;
     private bool FollowPlayer;
@@ -67,7 +67,7 @@ public class MainCameraManager : BaseManager
     private async Awaitable SpawnCamera()
     {
         camInstance = Instantiate(mainCam, transform);
-        followPlayerCinemachineInstance = Instantiate(FollowPlayercinemachine, transform).GetComponent<CinemachineCamera>(); ;
+        followPlayerCinemachineInstance = Instantiate(FollowPlayercinemachine, transform).GetComponent<CinemachineCamera>();
         CamOffset = followPlayerCinemachineInstance.transform.localPosition;
 
         if (AppManager.Instance.EnableTestingMode && FindAnyObjectByType<PlayerController>() != null)
@@ -111,6 +111,8 @@ public class MainCameraManager : BaseManager
 
         this.player = player.transform;
 
+        followPlayerCinemachineInstance.Follow = this.player;
+
         if (followingCoroutine == null)
         {
             followingCoroutine = StartCoroutine(CamFollowPlayer());
@@ -123,12 +125,13 @@ public class MainCameraManager : BaseManager
     /// <returns></returns>
     private IEnumerator CamFollowPlayer()
     {
-        FollowPlayer = true;
-        while (FollowPlayer)
-        {
-            followPlayerCinemachineInstance.transform.position = player.position + CamOffset;
-            yield return null;
-        }
+        //FollowPlayer = true;
+        //while (FollowPlayer)
+        //{
+        //    followPlayerCinemachineInstance.transform.position = player.position + CamOffset;
+        //    yield return null;
+        //}
+        yield return null;
     }
 
     /// <summary>

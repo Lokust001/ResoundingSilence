@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden, Brad Dixon
-* Last Modified: 11/30/2026
+* Last Modified: 12/3/2026
 * Summary: This is a database that will hold all of the data needed mid run.
 * To Do:   N/A
 */
@@ -134,6 +134,7 @@ public class MidRunDataManager : BaseManager
         {
             RemovePinFromInventory(pin);
         }
+        SetUpTarotDict();
 
         await Task.CompletedTask;
     }
@@ -158,11 +159,11 @@ public class MidRunDataManager : BaseManager
     {
         foreach (var statbuff in GameObject.FindObjectsByType<WeaponStatBuffs>())
         {
-            if (equippedWeapons[0] = statbuff.weaponScriptable)
+            if (equippedWeapons[0] == statbuff.weaponScriptable)
             {
                 WeaponStats[0] = statbuff;
             }
-            if (equippedWeapons[1] = statbuff.weaponScriptable)
+            if (equippedWeapons[1] == statbuff.weaponScriptable)
             {
                 WeaponStats[1] = statbuff;
             }

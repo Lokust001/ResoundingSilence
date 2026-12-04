@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
-* Contributors: Brad Dixon, Brenden Burtz
-* Last Modified: 11/30/2026
+* Contributors: Brad Dixon, Brenden Burtz, Tyler Hayes
+* Last Modified: 12/3/2026
 * Summary: Player input, stats, and damage are handled here
 * To Do:   Add more variables as needed.
 */
@@ -34,6 +34,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float RegenTickRate;
     [SerializeField, Tooltip("this is in % of max health")] float BaseRegenAmount;
     float regenAmount;
+
+    public GameObject weaponSpawnLoaction;
 
     [Header("LayerMasks")]
     [Tooltip("What layers the player shouldn't collide with while they are invinvible.")]
@@ -84,8 +86,10 @@ public class PlayerController : MonoBehaviour
     Vector3 dashDir;
 
     //Serialized so you can test more easily right now. Once the game has feedback for when a dash is ready, these shouldn't be serialized
+#pragma warning disable CS0414
     [SerializeField] bool canDash;
     [SerializeField] bool chainDashing;
+#pragma warning restore CS0414
 
     int currentDash;
 
@@ -93,6 +97,11 @@ public class PlayerController : MonoBehaviour
     private TriggerObjects meleeRangeTrigger;
     [SerializeField]
     private TriggerObjects rangedRangeTrigger;
+
+    [SerializeField]
+    private GameObject InteractPopup;
+
+    private List<GameObject> interactablesInRange = new();
 
     float healingPotency = 1.0f;
     float damageResistance = 1.0f;
@@ -754,6 +763,31 @@ public class PlayerController : MonoBehaviour
         foreach (var skinnedMeshRenderer in inkMeshRenderers)
         {
             skinnedMeshRenderer.SetPropertyBlock(null);
+        }
+    }
+
+    public void InteractableNowInRange(GameObject interactable)
+    {
+        if (interactablesInRange.Contains(interactable))
+        {
+            return;
+        }
+
+        interactablesInRange.Add(interactable);
+
+        InteractPopup.SetActive(true);
+    }
+
+    public void InteractableOutOfRange(GameObject interactable)
+    {
+        if (!interactablesInRange.Remove(interactable))
+        {
+            return;
+        }
+
+        if (interactablesInRange.Count <= 0)
+        {
+            InteractPopup.SetActive(false);
         }
     }
 }

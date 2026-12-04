@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 11/30/2026
+ * Last Modified: 12/03/2026
  * Brief: This script now controlls the ability functionality for weapons.
  * This way, abilities can have changes made to them while someone else changes weapon attacks.
  * TODO: Add ability functionality as needed.
@@ -38,6 +38,9 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
     protected float AbilityOneCD;
     protected float AbilityTwoCD;
+
+    protected List<GameObject> markedTargets;
+    protected List<GameObject> targetsInMarkedRange;
 
     /// <summary>
     /// stops everything when it get's switched off
@@ -426,6 +429,13 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     /// </summary>
     virtual protected void AimingAbilityOne()
     {
+        if(!activeWeapon)
+        {
+            return;
+        }
+
+        AbilityBaseScriptable abilityOne = ThisWeaponData.editableAbilities[abilityOneIndex];
+
         //If in a state where we can't cast abilities, exit function
         if((inEndLag || !okToAnimationCancel) || (!abilityOneActive && !abilityOneReady))
         {
@@ -433,18 +443,32 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
 
         //If canceling an active ability, cancel ability then exit function
-        if(ThisWeaponData.editableAbilities[abilityOneIndex].CancelOnRecast && abilityOneActive)
+        if(abilityOne.CancelOnRecast && abilityOneActive)
         {
             weaponAnimator.SetBool("AbilityOver", true);
-            StartCoroutine(AbilityEndLag(ThisWeaponData.editableAbilities[abilityOneIndex].AbilityEndLag));
-            StartCoroutine(AbilityDelay(true, ThisWeaponData.editableAbilities[abilityOneIndex].AbilityCooldown));
+            StartCoroutine(AbilityEndLag(abilityOne.AbilityEndLag));
+            StartCoroutine(AbilityDelay(true, abilityOne.AbilityCooldown));
             return;
+        }
+
+        if(HasMarkedData(abilityOneIndex) && abilityOne.AbilityBurst.AttackMarkedEffect.AutoMarkTarget)
+        {
+            targetsInMarkedRange = GetTargetsInRangeOfMarking(abilityOne.AbilityBurst.AttackMarkedEffect.AutoMarkRange, abilityOneIndex);
+
+            //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
+            //But the return that gets called should only happen if both if statements are true
+
+            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
+            if((markedTargets.Count + 1 > abilityOne.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityOne.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            {
+                return;
+            }
         }
 
         aimingAbilityOne = !aimingAbilityOne;
         aimingAbilityTwo = false;
         currentAbilityIndex = abilityOneIndex;
-        if (ThisWeaponData.editableAbilities[abilityOneIndex].HasPreview)
+        if (abilityOne.HasPreview)
         {
             if (aimingAbilityOne)
             {
@@ -460,11 +484,11 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
             SetAnimator(true);
 
             abilityOneActive = true;
-            if(ThisWeaponData.editableAbilities[abilityOneIndex].AbilityBurst.HasRangeAttack)
+            if(abilityOne.AbilityBurst.HasRangeAttack)
             {
                 spawnAbilityOneProjectile = true;
             }
-            weaponAnimator.Play(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityAnim.AnimClip.name, ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityReadyAnim.LayerIndex);
+            weaponAnimator.Play(abilityOne.AbilityAnim.AnimClip.name, abilityOne.AbilityReadyAnim.LayerIndex);
             okToAnimationCancel = false;
         }
     }
@@ -474,6 +498,12 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     /// </summary>
     virtual protected void AimingAbilityTwo()
     {
+        if (!activeWeapon)
+        {
+            return;
+        }
+
+        AbilityBaseScriptable abilityTwo = ThisWeaponData.editableAbilities[abilityTwoIndex];
         //If in a state where we can't cast abilities, exit function
         if ((inEndLag || !okToAnimationCancel) || (!abilityTwoActive && !abilityTwoReady))
         {
@@ -481,18 +511,32 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
 
         //If canceling an active ability, cancel ability then exit function
-        if (ThisWeaponData.editableAbilities[abilityTwoIndex].CancelOnRecast && abilityTwoActive)
+        if (abilityTwo.CancelOnRecast && abilityTwoActive)
         {
             weaponAnimator.SetBool("AbilityOver", true);
-            StartCoroutine(AbilityEndLag(ThisWeaponData.editableAbilities[abilityTwoIndex].AbilityEndLag));
-            StartCoroutine(AbilityDelay(false, ThisWeaponData.editableAbilities[abilityTwoIndex].AbilityCooldown));
+            StartCoroutine(AbilityEndLag(abilityTwo.AbilityEndLag));
+            StartCoroutine(AbilityDelay(false, abilityTwo.AbilityCooldown));
             return;
+        }
+
+        if (HasMarkedData(abilityTwoIndex) && abilityTwo.AbilityBurst.AttackMarkedEffect.AutoMarkTarget)
+        {
+            targetsInMarkedRange = GetTargetsInRangeOfMarking(abilityTwo.AbilityBurst.AttackMarkedEffect.AutoMarkRange, abilityTwoIndex);
+
+            //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
+            //But the return that gets called should only happen if both if statements are true
+
+            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
+            if((markedTargets.Count + 1 > abilityTwo.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityTwo.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            {
+                return;
+            }
         }
 
         aimingAbilityTwo = !aimingAbilityTwo;
         aimingAbilityOne = false;
         currentAbilityIndex = abilityTwoIndex;
-        if (ThisWeaponData.editableAbilities[currentAbilityIndex].HasPreview)
+        if (abilityTwo.HasPreview)
         {
             if (aimingAbilityTwo)
             {
@@ -508,12 +552,12 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
             SetAnimator(true);
 
             abilityTwoActive = true;
-            if (ThisWeaponData.editableAbilities[abilityTwoIndex].AbilityBurst.HasRangeAttack)
+            if (abilityTwo.AbilityBurst.HasRangeAttack)
             {
                 spawnAbilityTwoProjectile = true;
             }
 
-            weaponAnimator.Play(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityAnim.AnimClip.name, ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityReadyAnim.LayerIndex);
+            weaponAnimator.Play(abilityTwo.AbilityAnim.AnimClip.name, abilityTwo.AbilityReadyAnim.LayerIndex);
             okToAnimationCancel = false;
         }
     }
@@ -736,7 +780,11 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                         StartCoroutine(t.GetComponent<EnemyWalk>().KnockbackEnemy(forceDir, ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback));
                         //t.GetComponent<Rigidbody>().AddForce(ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback * forceDir, ForceMode.Impulse);
                         enemyHit.EnemyTakeDamage(damage);
-                        enemyHit.InflictDecay(ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.AttackDecayEffect);
+
+                        if (ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.StatusEffects.Count > 0)
+                        {
+                            ApplyStatusEffect(enemyHit, abilityIndex);
+                        }
 
                         if (ThisWeaponData.editableAbilities[abilityIndex].AbilityLifeSteal > 0)
                         {
@@ -814,6 +862,34 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     }
 
     /// <summary>
+    /// Applies the appropriate status effects to the thing hit
+    /// </summary>
+    protected void ApplyStatusEffect(Enemy targetHit, int abilityIndex = 0)
+    {
+        BurstData abilityAttack = ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst;
+        foreach (BurstData.EffectType i in abilityAttack.StatusEffects)
+        {
+            switch (i)
+            {
+                case BurstData.EffectType.Decay:
+                    targetHit.InflictDecay(abilityAttack.AttackDecayEffect);
+                    break;
+                case BurstData.EffectType.Marked:
+                    targetHit.MarkTarget(abilityAttack.AttackMarkedEffect);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Uses the selected auto mark mode and picks an enemy that meets those conditions
+    /// </summary>
+    protected void DetermineAutoMark()
+    {
+
+    }
+
+    /// <summary>
     /// How long the player gets put in end lag after using an ability
     /// </summary>
     /// <param name="t"></param>
@@ -877,5 +953,43 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         {
             abilityTwoReady = true;
         }
+    }
+
+    /// <summary>
+    /// Returns true if an ability will cause the Marked status effect
+    /// </summary>
+    /// <returns></returns>
+    protected bool HasMarkedData(int aIndex)
+    {
+        foreach (BurstData.EffectType i in ThisWeaponData.editableAbilities[aIndex].AbilityBurst.StatusEffects)
+        {
+            if(i == BurstData.EffectType.Marked)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Returns a list of game objects that are close enough to be auto marked
+    /// </summary>
+    /// <param name="markRange"></param>
+    /// <returns></returns>
+    protected List<GameObject> GetTargetsInRangeOfMarking(float markRange, int aIndex)
+    {
+        List<GameObject> targets = new List<GameObject>();
+        Collider[] thingsHit = Physics.OverlapSphere(transform.position, markRange, ThisWeaponData.editableAbilities[aIndex].AbilityLayerMask);
+
+        foreach(Collider i in thingsHit)
+        {
+            if(i.GetComponent<Enemy>())
+            {
+                targets.Add(i.gameObject);
+            }
+        }
+
+        return targets;
     }
 }

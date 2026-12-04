@@ -1,12 +1,14 @@
 /*
 * Author: Tyler
 * Contributors: Brad Dixon
-* Last Modified: 09/18/2026
+* Last Modified: 12/2/2026
 * Summary: Reads in all the player's inputs and throws them through public events
 * To Do:   Add more player inputs as needed.
 */
 
 
+using NaughtyAttributes;
+using System.Collections;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,9 +18,8 @@ using UnityEngine.InputSystem;
 public class InputManager : BaseManager
 {
     public const string MidRunInputString = "MidRun";
-    public const string UpgradeMenuInputString = "UpgradeMenu";
 
-    public const string SettingsMenuInputString = "SettingsMenu";
+    public const string UINavigationString = "InUI";
 
     public static InputManager Instance;
 
@@ -43,38 +44,48 @@ public class InputManager : BaseManager
 
     #endregion
 
-    #region Upgrade Menu Input Actions
+    #region UINavigation
 
-    private InputAction ToggleUpgradeMenuInUpgradeMenu;
+    private InputAction navigate;
 
-    private InputAction SwapFocusToTarot;
+    private InputAction submit;
 
-    private InputAction SwapFocusToInventory;
+    private InputAction cancel;
 
-    private InputAction SwapFocusToGrid;
+    private InputAction UIInteract;
 
-    private InputAction EnableWeapon1;
+    private InputAction UIToggleUpgrade;
 
-    private InputAction EnableWeapon2;
+    private InputAction UIDebugConsole;
 
-    private InputAction SelectPin;
+    [SerializeField]
+#pragma warning disable CS0414
+    private bool ShowControllerOptions = false;
+#pragma warning restore CS0414
 
-    private InputAction MousePosition;
+    [HorizontalLine(4, EColor.Red)]
+    [SerializeField]
+    [ShowIf(nameof(ShowControllerOptions))]
+    private float deadzone = 0.5f;
 
-    private InputAction MoveSelectedObject;
+    [SerializeField]
+    [Range(-1, 1)]
+    [ShowIf(nameof(ShowControllerOptions))]
+    private float ChangeNavThreshold = 0.5f;
 
-    private InputAction DropHoldingPin;
-    #endregion
+    [SerializeField]
+    [ShowIf(nameof(ShowControllerOptions))]
+    private float initialRepeatDelay = 0.3f;
 
-    #region SettingsMenu
+    [SerializeField]
+    [ShowIf(nameof(ShowControllerOptions))]
+    private float repeatRate = 0.12f;
 
-    private InputAction settingsCancel;
+    private Vector2 lockedDir;
 
-    private InputAction settingsSave;
+    private bool navLocked;
 
-    private InputAction settingsMoveTabLeft;
-
-    private InputAction settingsMoveRight;
+    private Coroutine navCoroutine;
 
     #endregion
 
@@ -107,14 +118,14 @@ public class InputManager : BaseManager
     {
         //grabs the player input and enables the map
         pInput = GetComponent<PlayerInput>();
-        pInput.currentActionMap = pInput.actions.FindActionMap(MidRunInputString, true);
+        pInput.currentActionMap = pInput.actions.FindActionMap(UINavigationString, true);
         pInput.currentActionMap.Enable();
 
 
 
         EnableEvergreenPublicEvents();
         //sets up the individual input actions
-        EnableMidRunPublicEvents();
+        EnableUIPublicEvents();
 
         await Task.CompletedTask;
     }
@@ -128,10 +139,7 @@ public class InputManager : BaseManager
     {
         pInput.onControlsChanged += PInput_onControlsChanged;
 
-        UIPublicEvents.UpgradeMenuOpened += SwapActionMapToUpgradeMenu;
-        UIPublicEvents.UpgradeMenuClosed += SwapActionMapToMidRun;
-        UIPublicEvents.TarotMenuOpened += SwapActionMapToUpgradeMenu;
-        UIPublicEvents.TarotMenuClosed += SwapActionMapToMidRun;
+        UIPublicEvents.FullscreenUIMenuOpened += ToggleActionMap;
         GenericPublicEvents.AllManagersInitialized += ThrowCurrentControlScheme;
     }
 
@@ -141,11 +149,10 @@ public class InputManager : BaseManager
     private void DisableEvergreenPublicEvents()
     {
         pInput.onControlsChanged -= PInput_onControlsChanged;
-        UIPublicEvents.UpgradeMenuOpened -= SwapActionMapToUpgradeMenu;
-        UIPublicEvents.UpgradeMenuClosed -= SwapActionMapToMidRun;
+
+        UIPublicEvents.FullscreenUIMenuOpened -= ToggleActionMap;
         GenericPublicEvents.AllManagersInitialized -= ThrowCurrentControlScheme;
-        UIPublicEvents.TarotMenuOpened -= SwapActionMapToUpgradeMenu;
-        UIPublicEvents.TarotMenuClosed -= SwapActionMapToMidRun;
+
     }
 
 
@@ -155,16 +162,18 @@ public class InputManager : BaseManager
     private void OnDestroy()
     {
         DisableEvergreenPublicEvents();
+        DisablePlayerInputs();
+    }
 
-        if (move != null)
-        {
-            DisableMidRunPublicEvents();
-        }
-        if (ToggleUpgradeMenuInUpgradeMenu != null)
-        {
-            DisableUpgradeMenuPublicEvents();
-        }
+    /// <summary>
+    /// deconstructs when restarting
+    /// </summary>
+    /// <returns></returns>
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
 
+        ToggleActionMap(true);
     }
 
     #endregion
@@ -223,8 +232,7 @@ public class InputManager : BaseManager
     /// </summary>
     public void DisablePlayerInputs()
     {
-        DisableUpgradeMenuPublicEvents();
-        DisableSettingsMenuPublicEvents();
+        DisableUIPublicEvents();
         DisableMidRunPublicEvents();
     }
 
@@ -235,56 +243,32 @@ public class InputManager : BaseManager
     /// </summary>
     public void EnablePlayerInputs()
     {
-        if (!UIManager.Instance.CurrentlyInFullscreenMenu())
+        ToggleActionMap(UIManager.Instance.CurrentMenuType != UiMenuType.PlayerHUD);
+    }
+
+    /// <summary>
+    /// Swaps the used action map
+    /// </summary>
+    /// <param name="isUi"> true is turn on ui menu, false is turn on mid run </param>
+    public void ToggleActionMap(bool isUi)
+    {
+        if ((pInput.currentActionMap.name == UINavigationString) == isUi)
         {
-            SwapActionMapToMidRun();
+            return;
+        }
+
+        SwapActionMap(isUi ? UINavigationString : MidRunInputString);
+
+        if (isUi)
+        {
+            DisableMidRunPublicEvents();
+            EnableUIPublicEvents();
         }
         else
         {
-            if (UIManager.Instance.GetCurrentMenu() == UiMenuType.UpgradeMenu)
-            {
-                SwapActionMapToUpgradeMenu();
-            }
-            else
-            {
-                SwapActionMapToSettingsMenu();
-            }
+            DisableUIPublicEvents();
+            EnableMidRunPublicEvents();
         }
-    }
-
-    /// <summary>
-    /// enables the midrun action map
-    /// </summary>
-    public void SwapActionMapToMidRun()
-    {
-        SwapActionMap(MidRunInputString);
-
-        DisableUpgradeMenuPublicEvents();
-        DisableSettingsMenuPublicEvents();
-        EnableMidRunPublicEvents();
-    }
-
-    /// <summary>
-    /// enables the upgrade menu action map
-    /// </summary>
-    public void SwapActionMapToUpgradeMenu()
-    {
-        SwapActionMap(UpgradeMenuInputString);
-
-        DisableMidRunPublicEvents();
-        DisableSettingsMenuPublicEvents();
-        EnableUpgradeMenuPublicEvents();
-    }
-
-    /// <summary>
-    /// swaps the action map to the settings menu
-    /// </summary>
-    public void SwapActionMapToSettingsMenu()
-    {
-        SwapActionMap(SettingsMenuInputString);
-        DisableMidRunPublicEvents();
-        DisableUpgradeMenuPublicEvents();
-        EnableSettingsMenuPublicEvents();
     }
 
     /// <summary>
@@ -299,41 +283,25 @@ public class InputManager : BaseManager
 
     }
 
-    /// <summary>
-    /// enables the settings menu events
-    /// </summary>
-    private void EnableSettingsMenuPublicEvents()
-    {
-        settingsCancel = pInput.currentActionMap.FindAction("Back");
-        settingsSave = pInput.currentActionMap.FindAction("Save Settings");
-        settingsMoveRight = pInput.currentActionMap.FindAction("MoveSelectedTabRight");
-        settingsMoveRight = pInput.currentActionMap.FindAction("MoveSelectedTabLeft");
 
-        settingsCancel.started += SettingsCancel_started;
-        settingsSave.started += SettingsSave_started;
-
-        settingsMoveRight.started += SettingsMoveRight_started;
-
-        settingsMoveTabLeft.started += SettingsMoveTabLeft_started;
-    }
-
-    
     /// <summary>
     /// disables the settings menu events
     /// </summary>
-    private void DisableSettingsMenuPublicEvents()
+    private void DisableUIPublicEvents()
     {
-        if (settingsCancel == null)
+        if (navigate == null)
         {
             return;
         }
 
-        settingsCancel.started -= SettingsCancel_started;
-        settingsSave.started -= SettingsSave_started;
+        UIInteract.performed -= UIInteract_performed;
+        cancel.performed -= Cancel_started;
+        navigate.performed -= Navigate_started;
+        navigate.canceled -= Navigate_canceled;
+        submit.performed -= Submit_started;
 
-        settingsMoveRight.started -= SettingsMoveRight_started;
-
-        settingsMoveTabLeft.started -= SettingsMoveTabLeft_started;
+        UIToggleUpgrade.performed -= ToggleUpgradeMenu_started;
+        UIDebugConsole.performed -= ToggleDebugConsole_started;
     }
 
     /// <summary>
@@ -353,7 +321,7 @@ public class InputManager : BaseManager
         pause = pInput.currentActionMap.FindAction("Pause");
         swapWeapon = pInput.currentActionMap.FindAction("SwapWeapon");
         ToggleDebugConsole = pInput.currentActionMap.FindAction("ToggleDebugConsole");
-        
+
 
 
         move.performed += Move_performed;
@@ -376,48 +344,31 @@ public class InputManager : BaseManager
         swapWeapon.started += SwapWeapon_started;
         ToggleDebugConsole.started += ToggleDebugConsole_started;
 
-        
+
     }
-
-    
-
-
-
-
 
     /// <summary>
     /// enables the upgrade menu public events
     /// </summary>
-    private void EnableUpgradeMenuPublicEvents()
+    private void EnableUIPublicEvents()
     {
-        ToggleUpgradeMenuInUpgradeMenu = pInput.currentActionMap.FindAction("ToggleUpgradeMenu");
-        SwapFocusToTarot = pInput.currentActionMap.FindAction("SwapFocusToTarot");
-        SwapFocusToInventory = pInput.currentActionMap.FindAction("SwapFocusToInventory");
-        SwapFocusToGrid = pInput.currentActionMap.FindAction("SwapFocusToGrid");
-        EnableWeapon1 = pInput.currentActionMap.FindAction("EnableWeapon1");
-        EnableWeapon2 = pInput.currentActionMap.FindAction("EnableWeapon2");
-        SelectPin = pInput.currentActionMap.FindAction("SelectPin");
-        MousePosition = pInput.currentActionMap.FindAction("MousePosition");
-        MoveSelectedObject = pInput.currentActionMap.FindAction("Move");
-        ToggleDebugConsole = pInput.currentActionMap.FindAction("ToggleDebugConsole");
-        DropHoldingPin = pInput.currentActionMap.FindAction("CancelHoldingItem");
+        navigate = pInput.currentActionMap.FindAction("Navigate");
+        submit = pInput.currentActionMap.FindAction("Submit");
+        cancel = pInput.currentActionMap.FindAction("Cancel");
+        UIInteract = pInput.currentActionMap.FindAction("Interact");
+        UIToggleUpgrade = pInput.currentActionMap.FindAction("ToggleUpgradeMenu");
+        UIDebugConsole = pInput.currentActionMap.FindAction("OpenDebugConsole");
 
-        ToggleUpgradeMenuInUpgradeMenu.started += ToggleUpgradeMenuInUpgradeMenu_started;
-        SwapFocusToGrid.started += SwapFocusToGrid_started;
-        SwapFocusToInventory.started += SwapFocusToInventory_started;
-        SwapFocusToTarot.started += SwapFocusToTarot_started;
-        EnableWeapon1.started += EnableWeapon1_started;
-        EnableWeapon2.started += EnableWeapon2_started;
-        SelectPin.started += SelectPin_started;
-        SelectPin.canceled += SelectPin_canceled;
-        MousePosition.performed += Aim_performed;
-        MoveSelectedObject.performed += Aim_performed;
-        ToggleDebugConsole.started += ToggleDebugConsole_started;
-        MoveSelectedObject.canceled += MoveSelectedObject_canceled;
-        DropHoldingPin.started += DropHoldingPin_started;
+        UIToggleUpgrade.performed += ToggleUpgradeMenu_started;
+        UIDebugConsole.performed += ToggleDebugConsole_started;
+        UIInteract.performed += UIInteract_performed;
+        cancel.performed += Cancel_started;
+        navigate.performed += Navigate_started;
+        navigate.canceled += Navigate_canceled;
+        submit.performed += Submit_started;
     }
 
-    
+
 
 
 
@@ -426,6 +377,11 @@ public class InputManager : BaseManager
     /// </summary>
     private void DisableMidRunPublicEvents()
     {
+        if (move == null)
+        {
+            return;
+        }
+
         move.performed -= Move_performed;
         move.canceled -= Move_canceled;
         shoot.started -= Shoot_started;
@@ -442,33 +398,6 @@ public class InputManager : BaseManager
         swapWeapon.started -= SwapWeapon_started;
         ToggleDebugConsole.started -= ToggleDebugConsole_started;
     }
-
-    /// <summary>
-    /// disables the upgrade menu public events
-    /// </summary>
-    private void DisableUpgradeMenuPublicEvents()
-    {
-        if (ToggleUpgradeMenuInUpgradeMenu == null)
-        {
-            return;
-        }
-
-        ToggleUpgradeMenuInUpgradeMenu.started -= ToggleUpgradeMenuInUpgradeMenu_started;
-        SwapFocusToGrid.started -= SwapFocusToGrid_started;
-        SwapFocusToInventory.started -= SwapFocusToInventory_started;
-        SwapFocusToTarot.started -= SwapFocusToTarot_started;
-        EnableWeapon1.started -= EnableWeapon1_started;
-        EnableWeapon2.started -= EnableWeapon2_started;
-        SelectPin.started -= SelectPin_started;
-        SelectPin.canceled -= SelectPin_canceled;
-        MousePosition.performed -= Aim_performed;
-        MoveSelectedObject.performed -= Aim_performed;
-        ToggleDebugConsole.started -= ToggleDebugConsole_started;
-        MoveSelectedObject.canceled -= MoveSelectedObject_canceled;
-        DropHoldingPin.started -= DropHoldingPin_started;
-    }
-
-
     #endregion
 
     #region Mid Run InputHandling Functions
@@ -543,7 +472,7 @@ public class InputManager : BaseManager
         {
             InputPublicEvents.PlayerAimed?.Invoke(obj.ReadValue<Vector2>());
         }
-        
+
     }
 
     /// <summary>
@@ -626,147 +555,142 @@ public class InputManager : BaseManager
     {
         InputPublicEvents.PausePressed?.Invoke();
     }
-
-    /// <summary>
-    /// Cancels the player aiming
-    /// </summary>
-    /// <param name="obj"></param>
-    /// <exception cref="System.NotImplementedException"></exception>
-    private void MoveSelectedObject_canceled(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.AimCancelled?.Invoke();
-    }
-
     #endregion
 
-    #region UpgradeMenu Input Handling Functions
+    #region UIInputFunctions
 
     /// <summary>
-    /// cancels holding the pin
+    /// Calls the menu to navigate
     /// </summary>
     /// <param name="obj"></param>
-    private void DropHoldingPin_started(InputAction.CallbackContext obj)
+    private void Navigate_started(InputAction.CallbackContext obj)
     {
-        InputPublicEvents.DropPin?.Invoke();
-    }
+        Vector2 input = obj.ReadValue<Vector2>();
 
-    /// <summary>
-    /// calls the public event that 'clicks' on the currently selected pin
-    /// </summary>
-    /// <param name="obj"></param>
-    private void SelectPin_started(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.SelectPin?.Invoke();
-    }
-
-    /// <summary>
-    /// drops the pin when the player lets go of the mouse
-    /// </summary>
-    /// <param name="obj"></param>
-    private void SelectPin_canceled(InputAction.CallbackContext obj)
-    {
-        if (!ControllerIsEnabled)
+        if (input.magnitude < deadzone)
         {
-            InputPublicEvents.PinReleased?.Invoke();
+            return;
         }
-        
-    }
 
+        if (!navLocked)
+        {
+            LockNav(input);
+            return;
+        }
 
-    /// <summary>
-    /// calls the public event that enables the grid for weapon 2
-    /// </summary>
-    /// <param name="obj"></param>
-    private void EnableWeapon2_started(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.EnableWeapon2?.Invoke();
-    }
+        Vector2 newDir = GetNavDir(input);
 
-    /// <summary>
-    /// calls the public event that enables the grid for weapon 1
-    /// </summary>
-    /// <param name="obj"></param>
-    private void EnableWeapon1_started(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.EnableWeapon1?.Invoke();
+        if (Vector2.Dot(lockedDir, newDir) < ChangeNavThreshold)
+        {
+            LockNav(input);
+        }
     }
 
     /// <summary>
-    /// calls the public event that swaps the current focus to tarot
+    /// locks the menu navigation in one direction
     /// </summary>
-    /// <param name="obj"></param>
-    private void SwapFocusToTarot_started(InputAction.CallbackContext obj)
+    /// <param name="dir"></param>
+    private void LockNav(Vector2 dir)
     {
-        InputPublicEvents.SwapFocusToTarot?.Invoke();
+        ResetNavigation();
+
+        lockedDir = GetNavDir(dir);
+        navLocked = true;
+
+        BeginNav();
+
+        navCoroutine = StartCoroutine(RepeatNav());
     }
 
     /// <summary>
-    /// calls the public event that swaps the current focus to the inventory
+    /// repeats the navigation
     /// </summary>
-    /// <param name="obj"></param>
-    private void SwapFocusToInventory_started(InputAction.CallbackContext obj)
+    /// <returns></returns>
+    private IEnumerator RepeatNav()
     {
-        InputPublicEvents.SwapFocusToInventory?.Invoke();
+        yield return new WaitForSecondsRealtime(initialRepeatDelay);
+        do
+        {
+            BeginNav();
+            yield return new WaitForSecondsRealtime(repeatRate);
+        }
+        while (navLocked);
     }
 
     /// <summary>
-    /// calls the public event that swaps the current focus to the grid
+    /// cancels navigation
     /// </summary>
     /// <param name="obj"></param>
-    private void SwapFocusToGrid_started(InputAction.CallbackContext obj)
+    private void Navigate_canceled(InputAction.CallbackContext obj)
     {
-        InputPublicEvents.SwapFocusToGrid?.Invoke();
+        ResetNavigation();
     }
 
     /// <summary>
-    /// calls the public event that closes/opens the upgrade menu
+    /// gets the direction that the direction is
+    /// checks for deadzone
     /// </summary>
-    /// <param name="obj"></param>
-    private void ToggleUpgradeMenuInUpgradeMenu_started(InputAction.CallbackContext obj)
+    /// <param name="dir"></param>
+    /// <returns></returns>
+    private Vector2 GetNavDir(Vector2 dir)
     {
-        InputPublicEvents.ToggleUpgradeMenuPressed?.Invoke();
-    }
+        if (dir.magnitude < deadzone)
+        {
+            return Vector2.zero;
+        }
 
-
-
-    #endregion
-
-    #region SettingsMenuSettings
-
-    /// <summary>
-    /// moves the tab left
-    /// </summary>
-    /// <param name="obj"></param>
-    private void SettingsMoveTabLeft_started(InputAction.CallbackContext obj)
-    {
-        InputPublicEvents.SettingsMoveTabLeft?.Invoke();
+        return dir.normalized;
     }
 
     /// <summary>
-    /// moves the tab right
+    /// sends the nav public event
     /// </summary>
-    /// <param name="obj"></param>
-    private void SettingsMoveRight_started(InputAction.CallbackContext obj)
+    private void BeginNav()
     {
-        InputPublicEvents.SettingsMoveTabRight?.Invoke();
+        InputPublicEvents.Navigating?.Invoke(lockedDir);
     }
 
     /// <summary>
-    /// Save the settings
+    /// Disables the navigation coroutine
     /// </summary>
-    /// <param name="obj"></param>
-    private void SettingsSave_started(InputAction.CallbackContext obj)
+    private void ResetNavigation()
     {
-        InputPublicEvents.SettingsSave?.Invoke();
+        navLocked = false;
+        lockedDir = Vector2.zero;
+
+        if (navCoroutine != null)
+        {
+            StopCoroutine(navCoroutine);
+            navCoroutine = null;
+        }
     }
 
     /// <summary>
-    /// close the settings menu
+    /// throws the submit public event
     /// </summary>
     /// <param name="obj"></param>
-    private void SettingsCancel_started(InputAction.CallbackContext obj)
+    private void Submit_started(InputAction.CallbackContext obj)
     {
-        InputPublicEvents.SettingsBack?.Invoke();
+
+        InputPublicEvents.Submit?.Invoke();
+    }
+
+    /// <summary>
+    /// throws the cancel event
+    /// </summary>
+    /// <param name="obj"></param>
+    private void Cancel_started(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.Cancel?.Invoke();
+    }
+
+    /// <summary>
+    /// throws the interact event
+    /// </summary>
+    /// <param name="obj"></param>
+    private void UIInteract_performed(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.InteractPressed?.Invoke();
     }
 
     #endregion
