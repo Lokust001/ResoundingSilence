@@ -698,6 +698,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemySpawnArea
       objectReference: {fileID: 0}
+    - target: {fileID: 6935129378967799495, guid: 9c86bc2b840ea8840842d54849c8753c, type: 3}
+      propertyPath: spawnDespawnTrigger
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7725577863243473494, guid: 9c86bc2b840ea8840842d54849c8753c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.25
@@ -723,7 +727,8 @@ PrefabInstance:
       value: 0.25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7081144705210933612, guid: 9c86bc2b840ea8840842d54849c8753c, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9c86bc2b840ea8840842d54849c8753c, type: 3}
