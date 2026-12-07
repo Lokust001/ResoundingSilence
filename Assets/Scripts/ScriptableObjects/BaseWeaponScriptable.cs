@@ -267,7 +267,7 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
     /// </summary>
     public void Awake()
     {
-        if (abilities.Count > 2)
+        if ((abilityOneIndex == 0 && abilityTwoIndex == 0) && abilities.Count > 2)
         {
             List<AbilityBaseScriptable> tempAbilities = abilities.ToList();
             abilityOneIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
