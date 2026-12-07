@@ -187,6 +187,8 @@ public class PlayerController : MonoBehaviour
         PlayerInputEnded();
         RestartPlayerMovementAndInput();
     }
+
+    
     #endregion
 
     #region Pin Functions
@@ -315,6 +317,7 @@ public class PlayerController : MonoBehaviour
     /// <returns></returns>
     private IEnumerator RigidBodyPlayerDash()
     {
+        playerAnimator.SetBool("IsDashing", true);
         //Decrement the number of dashes before anything else
         currentDash--;
 
@@ -340,6 +343,8 @@ public class PlayerController : MonoBehaviour
 
             currentDashTime += Time.fixedDeltaTime;
         }
+
+        playerAnimator.SetBool("IsDashing", false);
 
         //Stop being intangible to dash-avoidant layers
         rigidbody.excludeLayers -= ignoreWhileInvincible;
@@ -378,92 +383,6 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// Dashes the player in the last direction they were moving
-    /// </summary>
-    /// <returns></returns>
-    private IEnumerator PlayerDash()
-    {
-        canDash = false;
-        chainDashing = false;
-
-        rigidbody.excludeLayers += ignoreWhileInvincible;
-
-        ++currentDash;
-
-        if (currentDash > 1)
-        {
-            StopCoroutine(dashWindowCoroutine);
-        }
-
-        Vector3 dashPoint = Physics.Raycast(transform.position, dashDir.normalized, out RaycastHit hit, dashRange, ~DashLayersIgnore) ? hit.point : transform.position + (dashDir.normalized * dashRange);
-        if (hit.collider != null)
-            Debug.Log(hit.collider.name);
-        StopCoroutine(playerMovementCoroutine);
-
-        Vector3 maximumDashForce = dashDir * dashRange;
-        Vector3 currentDashVelocity = maximumDashForce;
-
-        float currentDashTime = 0;
-
-
-        while (currentDashTime < dashDuration)
-        {
-
-            currentDashVelocity = Vector3.Lerp(maximumDashForce, Vector3.zero, currentDashTime / dashDuration);
-
-            rigidbody.AddForce(currentDashVelocity, dashForceMode);
-
-            //Debug.Log("DashForce: " + currentDashVelocity + " Actual Force: " + velocityDifference + " Current Velocity: " + rigidbody.linearVelocity);
-
-            yield return new WaitForFixedUpdate();
-
-            currentDashTime += Time.fixedDeltaTime;
-        }
-
-        rigidbody.excludeLayers -= ignoreWhileInvincible;
-
-        if (currentDash < totalDashes)
-        {
-            dashWindowCoroutine = StartCoroutine(TimeToChainDash());
-        }
-        else
-        {
-            currentDash = 0;
-            chainDashing = false;
-            StartCoroutine(ResetDash(dashCooldown));
-        }
-        RestartPlayerMovementAndInput();
-
-        yield return null;
-    }
-
-    /// <summary>
-    /// After x amount of time, dash comes off of cooldown
-    /// </summary>
-    /// <param name="cooldownTime"></param> How long the dash cooldown is. Using a param so that if you don't chain dash, 
-    /// the time it waits for gets removed from cooldown time
-    /// <returns></returns>
-    IEnumerator ResetDash(float cooldownTime)
-    {
-        yield return new WaitForSeconds(cooldownTime);
-        canDash = true;
-    }
-
-    /// <summary>
-    /// How long the player has to chain dash before dashing goes on cooldown
-    /// </summary>
-    /// <returns></returns>
-    IEnumerator TimeToChainDash()
-    {
-        chainDashing = true;
-        yield return new WaitForSeconds(chainDashWindow);
-        currentDash = 0;
-        chainDashing = false;
-
-        StartCoroutine(ResetDash(dashCooldown - chainDashWindow));
-    }
-
-    /// <summary>
     /// Coroutine that continuously runs and moves the player unless disabled by external factors.
     /// </summary>
     /// <returns></returns>
@@ -481,6 +400,8 @@ public class PlayerController : MonoBehaviour
                 timer = 0;
                 AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Walk);
             }
+
+            //playerRenderer.gameObject.transform.LookAt(dashDir);
 
             //Tick Coroutine as if it were in FixedUpdate
             yield return new WaitForFixedUpdate();
