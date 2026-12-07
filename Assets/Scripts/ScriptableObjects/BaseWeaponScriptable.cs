@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 [CreateAssetMenu(fileName = "NewBaseWeapon", menuName = "Scriptables/Weapons/BaseWeapon")]
-public class BaseWeaponScriptable : BaseScriptableObject
+public class BaseWeaponScriptable : BaseUIMovableScriptable
 {
     #region GeneralData
 

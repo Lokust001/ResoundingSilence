@@ -34,6 +34,23 @@ public class BaseProjectileBehaviour : MonoBehaviour
     LayerMask enemyLayer;
 
     /// <summary>
+    /// Adds a listener that destroys itself on game restart
+    /// </summary>
+    private void OnEnable()
+    {
+        GenericPublicEvents.RestartGame += ForceProjectileDestroy;
+    }
+
+    /// <summary>
+    /// Removes listener after being destroyed
+    /// </summary>
+    private void OnDisable()
+    {
+        GenericPublicEvents.RestartGame -= ForceProjectileDestroy;
+
+    }
+
+    /// <summary>
     /// Sets it's own variables to the scriptable object copy ref
     /// </summary>
     /// <param name="dataRef"></param> Ref to the SO with the up to date weapon stats
@@ -354,6 +371,11 @@ public class BaseProjectileBehaviour : MonoBehaviour
     protected float ConvertToPercentage(float value)
     {
         return value >= 1 ? value / 100 : value;
+    }
+
+    protected void ForceProjectileDestroy() 
+    {
+        DestroyImmediate(gameObject);
     }
 
     /// <summary>
