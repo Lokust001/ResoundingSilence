@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
 * Contributors: Brad Dixon, Brenden Burtz, Tyler Hayes
-* Last Modified: 12/3/2026
+* Last Modified: 12/7/2026
 * Summary: Player input, stats, and damage are handled here
 * To Do:   Add more variables as needed.
 */
@@ -85,6 +85,8 @@ public class PlayerController : MonoBehaviour
 
     Vector3 dashDir;
 
+    Animator playerAnimator;
+
     //Serialized so you can test more easily right now. Once the game has feedback for when a dash is ready, these shouldn't be serialized
 #pragma warning disable CS0414
     [SerializeField] bool canDash;
@@ -115,6 +117,9 @@ public class PlayerController : MonoBehaviour
 
     #region Unity Methods
 
+    /// <summary>
+    /// No idea what this does. Looks like some initialization, but don't fully know. I'm not the one who added this function
+    /// </summary>
     private void Awake()
     {
         propertyBlock = new MaterialPropertyBlock();
@@ -158,6 +163,7 @@ public class PlayerController : MonoBehaviour
         dashForceMode = ForceMode.VelocityChange;
         rigidbody = GetComponent<Rigidbody>();
         playerModelCollider = GetComponent<CapsuleCollider>();
+        playerAnimator = GetComponentInChildren<Animator>();
 
         float modelThickness = playerModelCollider.height / 2 - playerModelCollider.radius;
         topColliderLocalPos = playerModelCollider.center - Vector3.up * modelThickness;
@@ -246,6 +252,7 @@ public class PlayerController : MonoBehaviour
     /// <param name="moveDirection"></param>
     void PlayerInputStarted(Vector2 moveDirection)
     {
+        playerAnimator.SetFloat("PlayerSpeed", .5f);
         playerVelocity.x = moveDirection.x;
         playerVelocity.z = moveDirection.y;
 
@@ -258,6 +265,7 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     void PlayerInputEnded()
     {
+        playerAnimator.SetFloat("PlayerSpeed", 0f);
         playerVelocity.x = 0;
         playerVelocity.z = 0;
     }
@@ -502,16 +510,19 @@ public class PlayerController : MonoBehaviour
     /// <param name="knockbackInfo"></param>
     public void TakeDamage(int damage, (Vector3 knockbackDistance, float kbDuration)? knockbackInfo = null)
     {
-        if (regenCoroutine != null)
-        {
-            StopCoroutine(regenCoroutine);
-        }
         if (InGodMode)
             return;
 
         //If the player is already damaged/invicible at the moment
         if (dmgCoroutine != null)
             return;
+
+        playerAnimator.SetTrigger("IsHit");
+
+        if (regenCoroutine != null)
+        {
+            StopCoroutine(regenCoroutine);
+        }
 
         //Start a damage/invincibility couroutine
         dmgCoroutine ??= StartCoroutine(PlayerInvincibilityFrames());
