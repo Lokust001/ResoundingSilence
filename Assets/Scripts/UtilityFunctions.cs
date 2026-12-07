@@ -227,6 +227,11 @@ public static class UtilityFunctions
 
     #region general list stuff
 
+    /// <summary>
+    /// Removes all nulls or unity destroyed objects from a list
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="list"></param>
     public static void RemoveNullsFromList<T>(this List<T> list)
     {
         list.RemoveAll(x => x == null || !CheckIfUnityOBJDestroyed(x));
