@@ -567,21 +567,9 @@ public class PlayerController : MonoBehaviour
         }
         ClearPlayerOverlay();
         SetPlayerInvincibility(false);
-        ResetRangeTriggers();
 
 
         dmgCoroutine = null;
-    }
-
-    /// <summary>
-    /// Resets the Trigger when enemies become too close
-    /// </summary>
-    private void ResetRangeTriggers()
-    {
-        meleeRangeTrigger.SetColliderComponentEnabled(false);
-        meleeRangeTrigger.SetColliderComponentEnabled(true);
-        rangedRangeTrigger.SetColliderComponentEnabled(false);
-        rangedRangeTrigger.SetColliderComponentEnabled(true);
     }
 
     /// <summary>
@@ -639,8 +627,8 @@ public class PlayerController : MonoBehaviour
         //Use the farthest point instead
         if (insufficientKnockbackSpace)
         {
-            knockbackDestination = hit.point;
-            maxDistance = Vector3.Distance(playerTransform.position, knockbackDestination);
+            maxDistance = hit.distance;
+            knockbackDestination = knockbackDirection * maxDistance;
         }
 
         //Tracker for remaining distance between player and knockback position
