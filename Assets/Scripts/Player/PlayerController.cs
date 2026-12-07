@@ -54,7 +54,7 @@ public class PlayerController : MonoBehaviour
     public TriggerObjects HermitTrigger;
 
     [SerializeField]
-    private Renderer playerRenderer;
+    private GameObject playerModel;
 
     private MaterialPropertyBlock propertyBlock;
 
@@ -188,7 +188,16 @@ public class PlayerController : MonoBehaviour
         RestartPlayerMovementAndInput();
     }
 
-    
+    /// <summary>
+    /// Makes the player model look in the last direction the player moved
+    /// </summary>
+    private void FixedUpdate()
+    {
+        Quaternion rot = Quaternion.LookRotation(dashDir);
+        rot.x = 0;
+        rot.z = 0;
+        playerModel.transform.rotation = rot;
+    }
     #endregion
 
     #region Pin Functions
