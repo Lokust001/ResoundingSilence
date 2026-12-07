@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Tyler Hayes
- * Last Modified: 11/20/2026
+ * Last Modified: 12/7/2026
  * Brief: Calls the specific weapon attack
  * TODO:
  * ***************************************************************************/
@@ -40,6 +40,8 @@ public class BaseWeaponBehaviour : MonoBehaviour
     protected Vector3 aimDir = Vector3.forward;
 
     protected bool playerAiming;
+
+    [HideInInspector] public bool startingWeapon = false;
 
     protected float currentAttackSpeed;
 
