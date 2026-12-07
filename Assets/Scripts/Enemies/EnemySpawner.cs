@@ -55,7 +55,7 @@ public class EnemySpawner : BaseSpawner
     {
         spawnDespawnTrigger.SpawningSphereEnterOrExit += SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit += DeAggroHandler;
-        GenericPublicEvents.RestartGame += DespawnEnemies;
+        GenericPublicEvents.RestartGame += DestroyAllEnemies;
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ public class EnemySpawner : BaseSpawner
     {
         spawnDespawnTrigger.SpawningSphereEnterOrExit -= SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit-= DeAggroHandler;
-        GenericPublicEvents.RestartGame -= DespawnEnemies;
+        GenericPublicEvents.RestartGame -= DestroyAllEnemies;
     }
 
     /// <summary>
@@ -170,6 +170,17 @@ public class EnemySpawner : BaseSpawner
         foreach (var enemy in activeEnemies)
         {
             enemy.DisableEnemy();
+        }
+    }
+
+    /// <summary>
+    /// Destroys all enemies after game is restarted
+    /// </summary>
+    private void DestroyAllEnemies() 
+    {
+        foreach (var enemy in activeEnemies)
+        {
+            Destroy(enemy.gameObject);
         }
     }
 
