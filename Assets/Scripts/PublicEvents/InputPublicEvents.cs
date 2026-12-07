@@ -46,6 +46,8 @@ public static class InputPublicEvents
 
     public static Action SwapWeaponPressed;
 
+    public static Action<bool> SwitchTab;
+
     #endregion
 
     #region UpgradeMenu Controls

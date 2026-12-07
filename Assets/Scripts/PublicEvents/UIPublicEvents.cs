@@ -37,7 +37,7 @@ public static class UIPublicEvents
     public static Action UpdateGameTimerUI;
 
     #endregion
-
+    
     public static Action<bool> FullscreenUIMenuOpened;
 
     #region UpgradeMenu
