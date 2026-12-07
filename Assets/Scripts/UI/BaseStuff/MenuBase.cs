@@ -345,22 +345,7 @@ public class MenuBase : MonoBehaviour
     /// </summary>
     private void CleanUpSelList()
     {
-        selectables.RemoveAll(x => x == null || !CheckIfUnityOBJDestroyed(x));
-    }
-
-
-    /// <summary>
-    /// checks if the given object has been destroyed
-    /// </summary>
-    /// <param name="selectable"></param>
-    /// <returns></returns>
-    private bool CheckIfUnityOBJDestroyed(ISelectable selectable)
-    {
-        if (selectable is Object unityObj)
-        {
-            return unityObj != null;
-        }
-        return true;
+        selectables.RemoveNullsFromList();
     }
 
     /// <summary>
