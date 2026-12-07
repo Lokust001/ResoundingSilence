@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 12/04/2026
+ * Last Modified: 12/07/2026
  * Brief: This script now controlls the ability functionality for weapons.
  * This way, abilities can have changes made to them while someone else changes weapon attacks.
  * TODO: Add ability functionality as needed.
@@ -668,8 +668,6 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
             Instantiate(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityVFX, transform.position, transform.rotation);
         }
 
-        Debug.Log("WTF");
-
         if (ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.HasRangeAttack)
         {
             activePreview.SetActive(false);
@@ -684,10 +682,8 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
         else
         {
-            Debug.Log("Work");
             if (HasMarkedData(currentAbilityIndex) && ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect.AutoMarkTarget)
             {
-                Debug.Log("dammit");
                 DetermineAutoMark(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect, currentAbilityIndex);
 
                 StartCoroutine(AbilityEndLag(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityEndLag));
@@ -820,7 +816,6 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                             //TODO Replace with heal player
                             PlayerManager.Instance.ChangePlayerHealth(healValue);
                         }
-                        Debug.Log(t.name + " took " + damage + " damage!");
                     }
                     else
                     {
