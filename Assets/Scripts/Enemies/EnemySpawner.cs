@@ -53,7 +53,8 @@ public class EnemySpawner : BaseSpawner
     /// </summary>
     private void OnEnable()
     {
-        spawnDespawnTrigger.SpawningSphereEnterOrExit += SpawnOrDespawnHandler;
+        if(spawnDespawnTrigger != null)
+            spawnDespawnTrigger.SpawningSphereEnterOrExit += SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit += DeAggroHandler;
         GenericPublicEvents.RestartGame += DestroyAllEnemies;
     }
@@ -63,7 +64,8 @@ public class EnemySpawner : BaseSpawner
     /// </summary>
     private void OnDisable()
     {
-        spawnDespawnTrigger.SpawningSphereEnterOrExit -= SpawnOrDespawnHandler;
+        if (spawnDespawnTrigger != null)
+            spawnDespawnTrigger.SpawningSphereEnterOrExit -= SpawnOrDespawnHandler;
         deAggroTrigger.SpawningSphereEnterOrExit-= DeAggroHandler;
         GenericPublicEvents.RestartGame -= DestroyAllEnemies;
     }
