@@ -255,6 +255,9 @@ public class UpgradeMenuController : MenuBase
 
     #region Swapping Grids
 
+    /// <summary>
+    /// sets up the all the grids and removes unused ones
+    /// </summary>
     private void SetUpGrids()
     {
         if (MidRunDataManager.Instance.equippedWeapons.All(x => x == null))
@@ -272,6 +275,9 @@ public class UpgradeMenuController : MenuBase
         SwitchTab(TabTransforms[PlayerManager.Instance.weaponOnePulledOut ? 0 : 1]);
     }
 
+    /// <summary>
+    /// updates the icons for the top
+    /// </summary>
     private void UpdateTabs()
     {
         List<BaseWeaponScriptable> equippedWeapons = MidRunDataManager.Instance.equippedWeapons;
@@ -288,6 +294,10 @@ public class UpgradeMenuController : MenuBase
         }
     }
 
+    /// <summary>
+    /// switches tabs according to button press
+    /// </summary>
+    /// <param name="isLeft"></param>
     private void SwitchTabOnButtonPress(bool isLeft)
     {
         int newindex = currentlyEnabledTab;
@@ -309,6 +319,10 @@ public class UpgradeMenuController : MenuBase
         SwitchTab(TabTransforms[newindex]);
     }
 
+    /// <summary>
+    /// switches tab according to tab
+    /// </summary>
+    /// <param name="tab"></param>
     public void SwitchTab(UpgradeMenuTab tab)
     {
         if (TabTransforms == null || tab == null || !tab.isActiveAndEnabled)
@@ -341,6 +355,9 @@ public class UpgradeMenuController : MenuBase
         }
     }
 
+    /// <summary>
+    /// disables the current grid
+    /// </summary>
     private void CloseCurrentGrid()
     {
         if (grids.Count <= 0 || !grids.ContainsKey(currentlyEnabledGrid))
@@ -356,6 +373,9 @@ public class UpgradeMenuController : MenuBase
         }
     }
 
+    /// <summary>
+    /// deletes any null or destroyed grids, and unequips inventory
+    /// </summary>
     private void DeleteNullAndDestroyedGrids()
     {
         List<UpgradeTileGrid> currentGrids =

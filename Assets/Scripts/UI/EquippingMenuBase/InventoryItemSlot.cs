@@ -154,6 +154,9 @@ public class InventoryItemSlot : HolderSlot
         UIPublicEvents.RequestTooltip?.Invoke(OwnedScriptable);
     }
 
+    /// <summary>
+    /// re grabs the scriptable and sets it to this slot
+    /// </summary>
     public void ReturnEquippedScriptableToSlot()
     {
         if (equippedSlot != null)

@@ -701,16 +701,28 @@ public class InputManager : BaseManager
         InputPublicEvents.InteractPressed?.Invoke();
     }
 
+    /// <summary>
+    /// switch tab left
+    /// </summary>
+    /// <param name="obj"></param>
     private void SwitchTabLeft_performed(InputAction.CallbackContext obj)
     {
         InputPublicEvents.SwitchTab?.Invoke(true);
     }
 
+    /// <summary>
+    /// throws switching tab right
+    /// </summary>
+    /// <param name="obj"></param>
     private void SwitchTabRight_performed(InputAction.CallbackContext obj)
     {
         InputPublicEvents.SwitchTab?.Invoke(false);
     }
 
+    /// <summary>
+    /// Throws when pause is pressed in the ui
+    /// </summary>
+    /// <param name="obj"></param>
     private void TogglePauseUI_performed(InputAction.CallbackContext obj)
     {
         InputPublicEvents.PausePressed?.Invoke();
