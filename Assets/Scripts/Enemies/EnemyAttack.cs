@@ -462,7 +462,6 @@ public class EnemyAttack : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler,
     public void DisableEntity()
     {
         DeAggroEnemy();
-
         if (chargingCapCollider != null)
             chargingCapCollider.enabled = false;
     }

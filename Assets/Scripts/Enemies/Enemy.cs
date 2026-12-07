@@ -425,6 +425,7 @@ public class Enemy : StatusBehaviour
                 if (GetComponent<EnemyWalk>())
                 {
                     GetComponent<EnemyWalk>().StopApproachingPlayer();
+                    GetComponent<EnemyWalk>().StopAllCoroutines();
                 }
             }
             else
