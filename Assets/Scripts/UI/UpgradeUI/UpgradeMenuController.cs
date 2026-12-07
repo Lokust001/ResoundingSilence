@@ -7,12 +7,14 @@
 */
 
 using NaughtyAttributes;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(EquippingBaseMenu))]
 public class UpgradeMenuController : MenuBase
 {
     #region vars
@@ -49,11 +51,6 @@ public class UpgradeMenuController : MenuBase
     [ShowIf(nameof(settings), ShownSettings.References)]
     public StaggeredColumnInventoryLayout inventory;
 
-
-    [SerializeField]
-    [ShowIf(nameof(settings), ShownSettings.References)]
-    private Button swapGridsButton;
-
     [SerializeField]
     [ShowIf(nameof(settings), ShownSettings.References)]
     private TMP_Text tooltipTextObject;
@@ -65,6 +62,20 @@ public class UpgradeMenuController : MenuBase
     public List<UpgradeTarotCardBehavior> tarotSlots = new();
 
     private Dictionary<UpgradeTileGrid, List<UpgradeTileBehavior>> grids = new();
+
+    [Space(4)]
+    [SerializeField]
+    [ShowIf(nameof(settings), ShownSettings.References)]
+    private Transform EnabledTabTransform;
+
+    [SerializeField]
+    [ShowIf(nameof(settings), ShownSettings.References)]
+    private Transform DisabledTabTransform;
+
+    [SerializeField]
+    private List<UpgradeMenuTab> TabTransforms = new();
+
+    private int currentlyEnabledTab;
 
     #endregion
 
@@ -92,9 +103,13 @@ public class UpgradeMenuController : MenuBase
 
     private int gridHeight;
     private int gridWidth;
+
+    private bool initialized = false;
+
+    private EquippingBaseMenu equipMenu;
     #endregion
 
-    
+
 
     #endregion
 
@@ -105,6 +120,11 @@ public class UpgradeMenuController : MenuBase
     /// </summary>
     protected override void MenuOpenedSucessfully()
     {
+        if (equipMenu == null)
+        {
+            equipMenu = GetComponent<EquippingBaseMenu>();
+        }
+
         List<TarotCardType> enabledTarots = MidRunDataManager.Instance.GetEnabledTarotCards();
 
         for (int i = 0; i < tarotSlots.Count; i++)
@@ -117,19 +137,12 @@ public class UpgradeMenuController : MenuBase
             {
                 tarotSlots[i].SetTarotData(StaticDataManager.Instance.tarotCards.FirstOrDefault(x => x.heldTarot == enabledTarots[i]));
             }
-            
+
         }
+
+        SetUpGrids();
 
         PopulateInventory();
-
-        if (MidRunDataManager.Instance.equippedWeapons.All(x => x == null))
-        {
-            OpenGrid(testingGrids[0]);
-        }
-        else
-        {
-            OpenGrid(MidRunDataManager.Instance.equippedWeapons.First(x => x != null).upgradeGrid);
-        }
 
         UIPublicEvents.UpgradeMenuOpened?.Invoke();
         UIPublicEvents.SetNewTooltipTextObject?.Invoke(tooltipTextObject);
@@ -155,6 +168,7 @@ public class UpgradeMenuController : MenuBase
         base.SetUpPublicEvents();
 
         UIPublicEvents.InventoryUpdated += PopulateInventory;
+        InputPublicEvents.SwitchTab += SwitchTabOnButtonPress;
     }
 
     /// <summary>
@@ -164,6 +178,7 @@ public class UpgradeMenuController : MenuBase
     {
         base.TearDownPublicEvents();
         UIPublicEvents.InventoryUpdated -= PopulateInventory;
+        InputPublicEvents.SwitchTab -= SwitchTabOnButtonPress;
     }
 
     /// <summary>
@@ -173,13 +188,16 @@ public class UpgradeMenuController : MenuBase
     {
         foreach (PinScriptable pin in MidRunDataManager.Instance.pinInventory)
         {
-            if (inventorySlots.Find(x => x.OwnedScriptable == pin) == null)
+            InventoryItemSlot currentSlot = inventorySlots.Find(x => x.OwnedScriptable == pin);
+
+            if (currentSlot == null)
             {
                 InventoryItemSlot newSlot = Instantiate(inventoryPinSlot, transform as RectTransform);
-                 
+
                 newSlot.SetOwnedItem(pin);
                 inventorySlots.Add(newSlot);
                 inventory.AddItem(newSlot.rectTrans);
+                continue;
             }
         }
     }
@@ -196,7 +214,7 @@ public class UpgradeMenuController : MenuBase
         gridWidth = gridToInit.width;
 
         GridLayoutGroup layoutG = gridContainer.GetComponent<GridLayoutGroup>();
-
+        
         if (layoutG == null)
         {
             throw new System.Exception("Grid Container doesnt have a layout group");
@@ -235,297 +253,147 @@ public class UpgradeMenuController : MenuBase
 
     #endregion
 
+    #region Swapping Grids
 
-    #region ControllerSupport
-
-
-  /*  #region movement
-
-
-    /// <summary>
-    /// moves the selected item to the right new item
-    /// </summary>
-    /// <param name="target"></param>
-    /// <param name="direction"></param>
-    public override void MoveSelectedItem(ControllerSupportedClickable target, int direction)
+    private void SetUpGrids()
     {
-        if (target == null)
+        if (MidRunDataManager.Instance.equippedWeapons.All(x => x == null))
         {
-            //if we are in the inventory and move right
-            if (currentFocus == FocusType.Inventory && direction == 2)
-            {
-                MoveFocusToGrid();
-            }
-            else if (currentFocus == FocusType.Grid)
-            {
-                if (direction == 6)
-                {
-                    MoveFocusToInventory();
-                }
-                if (direction == 4)
-                {
-                    MoveFocusToTarot();
-                }
-            }
-            else if (currentFocus == FocusType.Tarot)
-            {
-                if (direction == 0 || direction == 1)
-                {
-                    MoveFocusToGrid();
-                }
-                if (direction == 7)
-                {
-                    MoveFocusToInventory();
-                }
-            }
-        }
-        //different behavior based on what we are
-        else if (target is InventoryPinHolder invSlot)
-        {
-            ControllerUIService.Instance.DeselectCurrentObject();
-            SelectInventoryItem(invSlot);
-
-            if (inventoryContentRect == null)
-            {
-                inventoryContentRect = inventory.GetComponent<RectTransform>();
-            }
-
-            if (inventoryScrollRectTransform == null)
-            {
-                inventoryScrollRectTransform = inventoryScrollRect.GetComponent<RectTransform>();
-            }
-
-            inventoryContentRect.anchoredPosition = UtilityFunctions.GetNewScrollRectAnchoredPos(
-                inventoryScrollRectTransform,
-                ControllerUIService.Instance.currentlySelected.GetComponent<RectTransform>(),
-                inventoryContentRect
-                );
-        }
-
-        else if (target is UpgradeTileBehavior origTile)
-        {
-            if (origTile.isActive)
-            {
-                ControllerUIService.Instance.DeselectCurrentObject();
-                SelectGridItem(origTile);
-            }
-
-            UpgradeTileBehavior NextGridTileInDirection = GetNextGridTile(origTile, direction);
-
-            if (NextGridTileInDirection == null)
-            {
-                if (direction == 6)
-                {
-                    MoveFocusToInventory();
-                }
-                if (direction == 4)
-                {
-                    MoveFocusToTarot();
-                }
-            }
-            else
-            {
-                ControllerUIService.Instance.DeselectCurrentObject();
-                SelectGridItem(NextGridTileInDirection);
-            }
-        }
-
-        else if (target is UpgradeMenuTarotCardUI tarot)
-        {
-            ControllerUIService.Instance.DeselectCurrentObject();
-            SelectTarotCard(tarot);
-        }
-    }
-
-
-
-    #endregion
-
-    #region Selection
-
-    /// <summary>
-    /// selects the default inventory pin as the default
-    /// </summary>
-    public override void SelectDefault()
-    {
-        MoveFocusToInventory();
-    }
-
-    /// <summary>
-    /// changes the selected object to be a specific tile
-    /// </summary>
-    /// <param name="slot"></param>
-    private void SelectSpecificTile(ItemHolderSlot slot)
-    {
-        if (slot is UpgradeTileBehavior tile)
-        {
-            currentFocus = FocusType.Grid;
-            SelectGridItem(tile);
-        }
-        if (slot is InventoryPinHolder inv)
-        {
-            currentFocus = FocusType.Inventory;
-            SelectInventoryItem(inv);
-        }
-
-        ControllerUIService.Instance.MoveCarriedItem();
-    }
-    #endregion
-
-    #region Grid
-
-    /// <summary>
-    /// Moves the player's cursor to the grid
-    /// </summary>
-    private void MoveFocusToGrid()
-    {
-        currentFocus = FocusType.Grid;
-        SelectLastSelectedGridTile();
-    }
-
-    /// <summary>
-    /// Selects the last selected grid tile.
-    /// </summary>
-    /// <exception cref="System.Exception"></exception>
-    public void SelectLastSelectedGridTile()
-    {
-        //if youve selected an inventory slot, selects that one
-        if (prevSelectedGridSlot != null)
-        {
-            SelectGridItem(prevSelectedGridSlot);
+            OpenGrid(testingGrids[0]);
             return;
         }
 
-        UpgradeTileBehavior defaultGridPin = tilesInGrid.FirstOrDefault(x => x.isActive == true);
+        currentlyEnabledTab = -1;
 
-        if (defaultGridPin == null)
+        DeleteNullAndDestroyedGrids();
+
+        UpdateTabs();
+
+        SwitchTab(TabTransforms[PlayerManager.Instance.weaponOnePulledOut ? 0 : 1]);
+    }
+
+    private void UpdateTabs()
+    {
+        List<BaseWeaponScriptable> equippedWeapons = MidRunDataManager.Instance.equippedWeapons;
+
+        for (int i = 0; i < equippedWeapons.Count; i++)
         {
-            throw new System.Exception("Grid has no active tiles");
+            if (equippedWeapons[i] == null)
+            {
+                TabTransforms[i].gameObject.SetActive(false);
+                continue;
+            }
+            TabTransforms[i].gameObject.SetActive(true);
+            TabTransforms[i].UpdateSprite(equippedWeapons[i].UIIcon);
         }
-
-        SelectGridItem(defaultGridPin);
     }
 
-    /// <summary>
-    /// selects grid tile
-    /// </summary>
-    /// <param name="gridItem"></param>
-    public void SelectGridItem(ControllerSupportedClickable gridItem)
+    private void SwitchTabOnButtonPress(bool isLeft)
     {
-        prevSelectedGridSlot = gridItem;
-        UIPublicEvents.SelectSpecificClickable?.Invoke(gridItem);
-    }
+        int newindex = currentlyEnabledTab;
 
-    /// <summary>
-    /// moves along an axis until it either returns an active grid tile or a null element (wall)
-    /// </summary>
-    /// <param name="startingTileInclusive"></param>
-    /// <param name="direction"></param>
-    /// <returns></returns>
-    private UpgradeTileBehavior GetNextGridTile(UpgradeTileBehavior startingTileInclusive, int direction)
-    {
-        if (startingTileInclusive == null || startingTileInclusive.isActive)
+        newindex += isLeft ? -1 : 1;
+
+        if (TabTransforms == null)
         {
-            return startingTileInclusive;
-        }
-
-        return GetNextGridTile(startingTileInclusive.adjacentTiles[direction], direction);
-    }
-
-    #endregion
-
-    #region Inventory
-
-    /// <summary>
-    /// moves the player's cursor to the inventory
-    /// </summary>
-    public void MoveFocusToInventory()
-    {
-        currentFocus = FocusType.Inventory;
-
-        SelectLastSelectedInventoryPin();
-    }
-
-    /// <summary>
-    /// Selects the last selected inventory pin.
-    /// </summary>
-    /// <exception cref="System.Exception"></exception>
-    public void SelectLastSelectedInventoryPin()
-    {
-        //if youve selected an inventory slot, selects that one
-        if (prevSelectedInventorySlot != null)
-        {
-            SelectInventoryItem(prevSelectedInventorySlot);
             return;
         }
 
-        InventoryPinHolder defaultInventoryPin = inventorySlots[0];
+        TabTransforms.RemoveNullsFromList();
 
-        if (defaultInventoryPin == null)
+        if (TabTransforms.Count <= 0 || newindex < 0 || newindex >= TabTransforms.Count)
         {
-            throw new System.Exception("Inventory is null");
-        }
-
-        SelectInventoryItem(defaultInventoryPin);
-    }
-
-    /// <summary>
-    /// selects an inventory item
-    /// </summary>
-    /// <param name="inventoryItem"></param>
-    public void SelectInventoryItem(ControllerSupportedClickable inventoryItem)
-    {
-        prevSelectedInventorySlot = inventoryItem;
-        UIPublicEvents.SelectSpecificClickable?.Invoke(inventoryItem);
-    }
-
-    #endregion
-
-    #region Tarot
-
-    /// <summary>
-    /// moves the cursor to the tarot card section
-    /// </summary>
-    private void MoveFocusToTarot()
-    {
-        currentFocus = FocusType.Tarot;
-        SelectLastSelectedTarotTile();
-    }
-
-    /// <summary>
-    /// Selects the last selected tarot card.
-    /// </summary>
-    /// <exception cref="System.Exception"></exception>
-    public void SelectLastSelectedTarotTile()
-    {
-        //if youve selected an inventory slot, selects that one
-        if (prevSelectedTarotCard != null)
-        {
-            SelectTarotCard(prevSelectedTarotCard);
             return;
         }
 
-        UpgradeMenuTarotCardUI defaultTarotCard = tarotSlots[0];
+        SwitchTab(TabTransforms[newindex]);
+    }
 
-        if (defaultTarotCard == null)
+    public void SwitchTab(UpgradeMenuTab tab)
+    {
+        if (TabTransforms == null || tab == null || !tab.isActiveAndEnabled)
         {
-            throw new System.Exception("Grid has no active tiles");
+            return;
         }
 
-        SelectTarotCard(defaultTarotCard);
+        TabTransforms.RemoveNullsFromList();
+
+        if (TabTransforms.Count <= 0 || !TabTransforms.Contains(tab) || currentlyEnabledTab == TabTransforms.IndexOf(tab))
+        {
+            return;
+        }
+
+        currentlyEnabledTab = TabTransforms.IndexOf(tab);
+
+        CloseCurrentGrid();
+
+        foreach (UpgradeMenuTab trans in TabTransforms)
+        {
+            bool isEnabled = trans == tab;
+            trans.transform.SetParent(isEnabled ? EnabledTabTransform : DisabledTabTransform);
+            trans.SetTabStatus(isEnabled);
+
+            if (isEnabled)
+            {
+                OpenGrid(MidRunDataManager.Instance.equippedWeapons[currentlyEnabledTab].upgradeGrid);
+            }
+           
+        }
     }
 
-    /// <summary>
-    /// selects a tarot card
-    /// </summary>
-    /// <param name="tarotCard"></param>
-    public void SelectTarotCard(ControllerSupportedClickable tarotCard)
+    private void CloseCurrentGrid()
     {
-        prevSelectedTarotCard = tarotCard;
-        UIPublicEvents.SelectSpecificClickable?.Invoke(tarotCard);
+        if (grids.Count <= 0 || !grids.ContainsKey(currentlyEnabledGrid))
+        {
+            return;
+        }
+
+        List<UpgradeTileBehavior> tilesToHide = grids[currentlyEnabledGrid];
+   
+        foreach (UpgradeTileBehavior tile in tilesToHide)
+        {
+            tile.gameObject.SetActive(false);
+        }
     }
 
-    #endregion*/
+    private void DeleteNullAndDestroyedGrids()
+    {
+        List<UpgradeTileGrid> currentGrids =
+            MidRunDataManager.Instance.equippedWeapons.Select(x => x.upgradeGrid != null ? x.upgradeGrid : null).ToList();
 
+        currentGrids.RemoveNullsFromList();
+
+        List<UpgradeTileGrid> gridsToRemove = new();
+
+        foreach (KeyValuePair<UpgradeTileGrid, List<UpgradeTileBehavior>> grid in grids)
+        {
+            if (currentGrids.Contains(grid.Key))
+            {
+                continue;
+            }
+
+            foreach (UpgradeTileBehavior tile in grid.Value)
+            {
+                if (tile.EquippedOwner != null)
+                {
+                    tile.EquippedOwner.ReturnEquippedScriptableToSlot();
+                }
+
+                Destroy(tile.gameObject);
+            }
+
+            gridsToRemove.Add(grid.Key);
+        }
+
+        if (gridsToRemove.Count <= 0)
+        {
+            return;
+        }
+
+        foreach (UpgradeTileGrid grid in gridsToRemove)
+        {
+            grids.Remove(grid);
+        }
+    }
     #endregion
 }

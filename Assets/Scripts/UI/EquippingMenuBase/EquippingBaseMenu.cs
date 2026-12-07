@@ -88,6 +88,24 @@ public class EquippingBaseMenu : MonoBehaviour
         CarriedVisual.MoveTo(target.rectTrans);
     }
 
+    public bool TryReturnEquipmentInSlotToInventory(EquipItemSlot slot)
+    {
+        if (slot == null || slot.equippedScriptable == null || !slot.TryTake(out ItemTransfer transfer))
+        {
+            return false;
+        }
+
+        HolderSlot invSlot = transfer.Owner;
+
+        if (!invSlot.TryPlace(transfer))
+        {
+            slot.TryPlace(transfer);
+            return false;
+        }
+
+        return true;
+    }
+
     /// <summary>
     /// picks up the item on a slot
     /// </summary>

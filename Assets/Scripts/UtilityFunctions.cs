@@ -224,5 +224,29 @@ public static class UtilityFunctions
     }
 
     #endregion
+
+    #region general list stuff
+
+    public static void RemoveNullsFromList<T>(this List<T> list)
+    {
+        list.RemoveAll(x => x == null || !CheckIfUnityOBJDestroyed(x));
+    }
+
+
+    /// <summary>
+    /// checks if the given object has been destroyed
+    /// </summary>
+    /// <param name="element"></param>
+    /// <returns></returns>
+    public static bool CheckIfUnityOBJDestroyed<T>(this T element)
+    {
+        if (element is UnityEngine.Object unityObj)
+        {
+            return unityObj != null;
+        }
+        return true;
+    }
+
+    #endregion
 }
 
