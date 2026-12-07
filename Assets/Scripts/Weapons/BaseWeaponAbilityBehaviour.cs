@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 12/03/2026
+ * Last Modified: 12/07/2026
  * Brief: This script now controlls the ability functionality for weapons.
  * This way, abilities can have changes made to them while someone else changes weapon attacks.
  * TODO: Add ability functionality as needed.
@@ -39,8 +39,10 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     protected float AbilityOneCD;
     protected float AbilityTwoCD;
 
-    protected List<GameObject> markedTargets;
-    protected List<GameObject> targetsInMarkedRange;
+    [SerializeField]
+    protected List<GameObject> markedTargets = new List<GameObject>();
+    [SerializeField]
+    protected List<GameObject> targetsInMarkedRange = new List<GameObject>();
 
     /// <summary>
     /// stops everything when it get's switched off
@@ -113,6 +115,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     {
         InputPublicEvents.AbilityOnePressed += AimingAbilityOne;
         InputPublicEvents.AbilityTwoPressed += AimingAbilityTwo;
+        GenericPublicEvents.RemoveMarkedTarget += RemoveFromMarkedTargets;
         base.OnEnable();
     }
 
@@ -123,6 +126,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     {
         InputPublicEvents.AbilityOnePressed -= AimingAbilityOne;
         InputPublicEvents.AbilityTwoPressed -= AimingAbilityTwo;
+        GenericPublicEvents.RemoveMarkedTarget -= RemoveFromMarkedTargets;
         base.OnDisable();
     }
 
@@ -457,12 +461,17 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
             //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
             //But the return that gets called should only happen if both if statements are true
-
-            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
-            if((markedTargets.Count + 1 > abilityOne.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityOne.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            if(targetsInMarkedRange.Count < 1)
             {
                 return;
             }
+
+            currentAbilityIndex = abilityOneIndex;
+            SetAnimator(true);
+            weaponAnimator.Play(abilityOne.AbilityAnim.AnimClip.name, abilityOne.AbilityReadyAnim.LayerIndex);
+            okToAnimationCancel = false;
+
+            return;
         }
 
         aimingAbilityOne = !aimingAbilityOne;
@@ -525,12 +534,17 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
             //The reason I'm not combining both if statements into one is because this second if statement should only be checked if the first one is true.
             //But the return that gets called should only happen if both if statements are true
-
-            //If already at max marked targets and you can't reapply a mark. Or if there is no target in range to mark, don't cast the ability
-            if((markedTargets.Count + 1 > abilityTwo.AbilityBurst.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityTwo.AbilityBurst.AttackMarkedEffect.CanResetMarkDuration) || targetsInMarkedRange.Count < 1)
+            if (targetsInMarkedRange.Count < 1)
             {
                 return;
             }
+
+            currentAbilityIndex = abilityTwoIndex;
+            SetAnimator(true);
+            weaponAnimator.Play(abilityTwo.AbilityAnim.AnimClip.name, abilityTwo.AbilityReadyAnim.LayerIndex);
+            okToAnimationCancel = false;
+
+            return;
         }
 
         aimingAbilityTwo = !aimingAbilityTwo;
@@ -668,6 +682,15 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
         else
         {
+            if (HasMarkedData(currentAbilityIndex) && ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect.AutoMarkTarget)
+            {
+                DetermineAutoMark(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.AttackMarkedEffect, currentAbilityIndex);
+
+                StartCoroutine(AbilityEndLag(ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityEndLag));
+                StartCoroutine(AbilityDelay(currentAbilityIndex == abilityOneIndex, ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityCooldown));
+                return;
+            }
+
             StartCoroutine(AbilityDamage(currentAbilityIndex));
         }
 
@@ -681,7 +704,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     /// <returns></returns>
     protected IEnumerator AbilityDamage(int abilityIndex)
     {
-        if(!ThisWeaponData.editableAbilities[abilityIndex].CancelOnRecast)
+        if (!ThisWeaponData.editableAbilities[abilityIndex].CancelOnRecast)
         {
             if (currentAbilityIndex == abilityOneIndex)
             {
@@ -776,15 +799,15 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
                     if (t.TryGetComponent<Enemy>(out Enemy enemyHit))
                     {
-                        //replace with the enemy taking damage
-                        StartCoroutine(t.GetComponent<EnemyWalk>().KnockbackEnemy(forceDir, ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback));
-                        //t.GetComponent<Rigidbody>().AddForce(ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback * forceDir, ForceMode.Impulse);
-                        enemyHit.EnemyTakeDamage(damage);
-
                         if (ThisWeaponData.editableAbilities[abilityIndex].AbilityBurst.StatusEffects.Count > 0)
                         {
                             ApplyStatusEffect(enemyHit, abilityIndex);
                         }
+
+                        //replace with the enemy taking damage
+                        StartCoroutine(t.GetComponent<EnemyWalk>().KnockbackEnemy(forceDir, ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback));
+                        //t.GetComponent<Rigidbody>().AddForce(ThisWeaponData.editableAbilities[abilityIndex].AbilityEnemyKnockback * forceDir, ForceMode.Impulse);
+                        enemyHit.EnemyTakeDamage(damage);
 
                         if (ThisWeaponData.editableAbilities[abilityIndex].AbilityLifeSteal > 0)
                         {
@@ -793,7 +816,6 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                             //TODO Replace with heal player
                             PlayerManager.Instance.ChangePlayerHealth(healValue);
                         }
-                        Debug.Log(t.name + " took " + damage + " damage!");
                     }
                     else
                     {
@@ -875,18 +897,75 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                     targetHit.InflictDecay(abilityAttack.AttackDecayEffect);
                     break;
                 case BurstData.EffectType.Marked:
+                    if(markedTargets.Count + 1 > abilityAttack.AttackMarkedEffect.MaxNumberOfMarkedEnemies)
+                    {
+                        markedTargets.RemoveAt(0);
+                    }
                     targetHit.MarkTarget(abilityAttack.AttackMarkedEffect);
+                    markedTargets.Add(targetHit.gameObject);
+
+                    if (markedTargets.Count + 1 > abilityAttack.AttackMarkedEffect.MaxNumberOfMarkedEnemies && !abilityAttack.AttackMarkedEffect.CanResetMarkDuration && !markedTargets.Contains(targetHit.gameObject))
+                    {
+                        markedTargets.RemoveAt(0);
+                    }
+                    targetHit.GetComponent<Enemy>().MarkTarget(abilityAttack.AttackMarkedEffect);
+
+                    if (!markedTargets.Contains(targetHit.gameObject))
+                    {
+                        markedTargets.Add(targetHit.gameObject);
+                    }
                     break;
             }
         }
     }
 
     /// <summary>
+    /// Waits for an event so it knows when an enemy is no longer marked. Duration ended or enemy died
+    /// </summary>
+    /// <param name="target"></param>
+    protected void RemoveFromMarkedTargets(GameObject target)
+    {
+        markedTargets.Remove(target);
+    }
+
+    /// <summary>
     /// Uses the selected auto mark mode and picks an enemy that meets those conditions
     /// </summary>
-    protected void DetermineAutoMark()
+    protected void DetermineAutoMark(MarkedData mData, int aIndex)
     {
+        List<GameObject> potentialTargets = GetTargetsInRangeOfMarking(mData.AutoMarkRange, aIndex);
+        GameObject target = new();
 
+        switch(mData.AutoMarkType)
+        {
+            case MarkedData.MarkType.Closest:
+                target = GetClosestTarget(potentialTargets);
+                break;
+            case MarkedData.MarkType.Furthest:
+                target = GetFurthestTarget(potentialTargets);
+                break;
+            case MarkedData.MarkType.MostHealth:
+                target = GetHealthiestTarget(potentialTargets);
+                break;
+            case MarkedData.MarkType.LeastHealth:
+                target = GetWeakestTarget(potentialTargets);
+                break;
+            case MarkedData.MarkType.Random:
+                target = GetRandomTarget(potentialTargets);
+                break;
+        }
+
+        if ((markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !markedTargets.Contains(target)) || (markedTargets.Count + 1 > mData.MaxNumberOfMarkedEnemies && !mData.CanResetMarkDuration))
+        {
+            markedTargets.RemoveAt(0);
+        }
+        target.GetComponent<Enemy>().MarkTarget(mData);
+
+
+        if(!markedTargets.Contains(target))
+        {
+            markedTargets.Add(target);
+        }
     }
 
     /// <summary>
@@ -986,10 +1065,119 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         {
             if(i.GetComponent<Enemy>())
             {
+                //If a mark can't be reapplied, don't consider currently marked targets as viable
+                if(!ThisWeaponData.editableAbilities[aIndex].AbilityBurst.AttackMarkedEffect.CanResetMarkDuration && markedTargets.Contains(i.gameObject))
+                {
+                    continue;
+                }
+
                 targets.Add(i.gameObject);
             }
         }
 
         return targets;
+    }
+
+    /// <summary>
+    /// Takes a list of targets and returns the closest one
+    /// </summary>
+    /// <returns></returns>
+    protected GameObject GetClosestTarget(List<GameObject> targets)
+    {
+        GameObject target = new();
+        float shortestDistance = Mathf.Infinity;
+
+        foreach(GameObject g in targets)
+        {
+            float testDistance = Vector3.Distance(transform.position, g.transform.position);
+            if (testDistance < shortestDistance)
+            {
+                target = g;
+                shortestDistance = testDistance;
+            }
+        }
+
+        return target;
+    }
+
+    /// <summary>
+    /// Takes a list of targets and returns the farthest one
+    /// </summary>
+    /// <param name="targets"></param>
+    /// <returns></returns>
+    protected GameObject GetFurthestTarget(List<GameObject> targets)
+    {
+        GameObject target = new();
+        float longestDistance = 0;
+
+        foreach (GameObject g in targets)
+        {
+            float testDistance = Vector3.Distance(transform.position, g.transform.position);
+            if (testDistance > longestDistance)
+            {
+                target = g;
+                longestDistance = testDistance;
+            }
+        }
+
+        return target;
+    }
+
+    /// <summary>
+    /// Takes a list of targets and returns the healthiest one
+    /// </summary>
+    /// <param name="targets"></param>
+    /// <returns></returns>
+    protected GameObject GetHealthiestTarget(List<GameObject> targets)
+    {
+        GameObject target = new();
+        float highestHealth = 0;
+
+        foreach (GameObject g in targets)
+        {
+            float targetHealth = g.GetComponent<Enemy>().EnemyHealth;
+            if (targetHealth > highestHealth)
+            {
+                target = g;
+                highestHealth = targetHealth;
+            }
+        }
+
+        return target;
+    }
+
+    /// <summary>
+    /// Takes a list of targets and returns the weakest one
+    /// </summary>
+    /// <param name="targets"></param>
+    /// <returns></returns>
+    protected GameObject GetWeakestTarget(List<GameObject> targets)
+    {
+        GameObject target = new();
+        float lowestHealth = Mathf.Infinity;
+
+        foreach (GameObject g in targets)
+        {
+            float targetHealth = g.GetComponent<Enemy>().EnemyHealth;
+            if (targetHealth < lowestHealth)
+            {
+                target = g;
+                lowestHealth = targetHealth;
+            }
+        }
+
+        return target;
+    }
+
+    /// <summary>
+    /// Takes a list of targets and returns a random one
+    /// </summary>
+    /// <param name="targets"></param>
+    /// <returns></returns>
+    protected GameObject GetRandomTarget(List<GameObject> targets)
+    {
+        int randomIndex = Random.Range(0, targets.Count);
+
+        return targets[randomIndex];
     }
 }

@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors:
- * Last Modified: 12/01/2026
+ * Last Modified: 12/04/2026
  * Brief: Executes status effect code for as long as they persist.
  * TODO: Add status effect functinality as needed.
  * ***************************************************************************/
@@ -96,6 +96,17 @@ public class StatusBehaviour : MonoBehaviour
         }
 
         isMarked = false;
+
+        GenericPublicEvents.RemoveMarkedTarget?.Invoke(this.gameObject);
+    }
+
+    /// <summary>
+    /// If you mark an enemy while already capped at marks, and you can't reset the mark, remove mark from an already marked enemy
+    /// </summary>
+    public void EndMarkEarly()
+    {
+        markedTimeElasped = markedRef.MarkDuration;
+        isMarked = false;
     }
 
     /// <summary>
@@ -107,6 +118,8 @@ public class StatusBehaviour : MonoBehaviour
         {
             return;
         }
+
+        GenericPublicEvents.RemoveMarkedTarget?.Invoke(this.gameObject);
 
         int randomBuffIndex = Random.Range(0, markedRef.ListOfBuffs.Count);
         BuffData chosenBuff = markedRef.ListOfBuffs[randomBuffIndex];

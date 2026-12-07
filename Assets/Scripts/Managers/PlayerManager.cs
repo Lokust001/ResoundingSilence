@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 12/03/2026
+* Last Modified: 12/04/2026
 * Summary: This service stores all the player's data. May be merged with the midrundatamanager if we feel its redundant
 * To Do:   N/A
 */
@@ -151,6 +151,7 @@ public class PlayerManager : BaseManager
         }
 
         tempDamageBuff = 0;
+        damageBuffElapsedTime = 0;
     }
 
     /// <summary>
@@ -167,6 +168,7 @@ public class PlayerManager : BaseManager
         }
 
         tempFirerateBuff = 0;
+        firerateBuffElapsedTime = 0;
     }
 
     /// <summary>
@@ -183,6 +185,7 @@ public class PlayerManager : BaseManager
         }
 
         tempMoveSpeedBuff = 0;
+        moveSpeedBuffElapsedTime = 0;
     }
 
     #endregion

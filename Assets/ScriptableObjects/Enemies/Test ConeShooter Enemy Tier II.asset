@@ -18,6 +18,7 @@ MonoBehaviour:
   enemyType: 2
   enemyName: Test
   enemyHealth: 3
+  enemyMaxHealth: 3
   enemyATKDmg: 0
   timeBetweenAttacks: 2.75
   reAggroCooldown: 3
@@ -32,12 +33,13 @@ MonoBehaviour:
   bulletLife: 5
   bulletPrefab: {fileID: 4365726781555918685, guid: 3e66196bf5b5c1840850f414ea65867e, type: 3}
   timeBetweenRangeChecks: 4
-  bulletsToFire: 9
-  bulletSpreadRadiusDegrees: 40
+  bulletsToFire: 5
+  bulletSpreadRadiusDegrees: 50
   attackChargeDuration: 0
   earlyChargeMaterial: {fileID: 0}
   endChargeMaterial: {fileID: 0}
   attackUptimeDuration: 0
+  meleeRangeSpeed: 0
   chargeSpeedForce: 0
   chargeDestinationAccuracy: 0
   playerHitKnockbackDuration: 0
@@ -51,18 +53,36 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 140
-      inSlope: 15
-      outSlope: 15
+      value: 175
+      inSlope: 5
+      outSlope: 5
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 8
-      value: 260
+      time: 5
+      value: 200
+      inSlope: 7.5
+      outSlope: 7.5
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 10
+      value: 250
       inSlope: 15
       outSlope: 15
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 15
+      value: 350
+      inSlope: 20
+      outSlope: 20
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
@@ -75,22 +95,40 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 35
-      inSlope: 1.875
-      outSlope: 1.875
+      value: 15
+      inSlope: 1
+      outSlope: 1
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: 8
-      value: 50
-      inSlope: 1.875
-      outSlope: 1.875
+      time: 5
+      value: 20
+      inSlope: 1.5
+      outSlope: 1.5
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 10
+      value: 30
+      inSlope: 3
+      outSlope: 3
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 15
+      value: 50
+      inSlope: 4
+      outSlope: 4
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
