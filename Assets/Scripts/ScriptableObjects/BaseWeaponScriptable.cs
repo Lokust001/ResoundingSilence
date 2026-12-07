@@ -241,6 +241,9 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
     [HideInInspector]
     public List<AbilityBaseScriptable> editableAbilities = new();
 
+    public int abilityOneIndex;
+    public int abilityTwoIndex;
+
     
     /// <summary>
     /// Initializes the editableabilities list if it hasnt already been ititialized. Returns the list of editable abilities
@@ -265,6 +268,12 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
     /// </summary>
     public void Awake()
     {
+        abilityOneIndex = Random.Range(0, abilities.Count);
+        abilityTwoIndex = Random.Range(0, abilities.Count);
+        while (abilityOneIndex == abilityTwoIndex)
+        {
+            abilityTwoIndex = Random.Range(0, abilities.Count);
+        }
 
         foreach (AttackData i in ComboAttacks)
         {
