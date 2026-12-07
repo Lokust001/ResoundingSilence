@@ -267,11 +267,12 @@ public class BaseWeaponScriptable : BaseScriptableObject
     /// </summary>
     public void Awake()
     {
-        abilityOneIndex = Random.Range(0, abilities.Count);
-        abilityTwoIndex = Random.Range(0, abilities.Count);
-        while(abilityOneIndex == abilityTwoIndex)
+        if (abilities.Count > 2)
         {
-            abilityTwoIndex = Random.Range(0, abilities.Count);
+            List<AbilityBaseScriptable> tempAbilities = abilities.ToList();
+            abilityOneIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
+            tempAbilities.RemoveAt(abilityOneIndex);
+            abilityTwoIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
         }
 
 
