@@ -1,6 +1,6 @@
 /* Author: Dalsten Yan
  * Contributors: Brad Dixon
- * Last Modified: 11/24/26
+ * Last Modified: 12/04/26
  * Summary: Script that simulates enemy movement, seeking, charing down, and retreating
  * TODO: Dalsten is going to add functionality for the enemy getting knocked back
  */
@@ -47,7 +47,6 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     private void InitializeVariables() 
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
-        playerReference = FindAnyObjectByType<PlayerController>();
         enemyAttack = GetComponentInChildren<EnemyAttack>();
         capsuleCollider = GetComponent<CapsuleCollider>();
 
@@ -59,13 +58,13 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
         enemyTransform = transform;
         normalSpeed = navMeshAgent.speed;
 
-        float modelThickness = capsuleCollider.height / 2 - capsuleCollider.radius;
-        topColliderLocalPos = capsuleCollider.center - Vector3.up * modelThickness;
-        bottomColliderLocalPos = capsuleCollider.center + Vector3.up * modelThickness;
-
-
         Vector3 lossyScale = transform.lossyScale;
         enemyScale = Mathf.Max(lossyScale.x, lossyScale.y, lossyScale.z);
+
+
+        float modelThickness = capsuleCollider.height / 2 - capsuleCollider.radius;
+        topColliderLocalPos = capsuleCollider.center - Vector3.up - DEBUG_CAST_OFFSET * modelThickness;
+        bottomColliderLocalPos = capsuleCollider.center + Vector3.up - DEBUG_CAST_OFFSET * modelThickness;
 
         playerLayer = LayerMask.GetMask("Player");
     }
@@ -130,8 +129,10 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// <returns></returns>
     public IEnumerator ChargeTowardsLocation(float chargeDistance) 
     {
-        //Double the charge distance to account for the offset of the dash indicator
-        Vector3 enemyForwardChargeDistance = 2 * chargeDistance * transform.forward * enemyScale;
+        //Double the charge distance to account for the offset of the dash indicator AND enemy scale
+        float finalChargingDistance = 2 * chargeDistance * enemyScale;
+
+        Vector3 enemyForwardChargeDistance = transform.forward * finalChargingDistance;
         
         //Move the enemy towards the destination, then wait until they get there
         Vector3 chargeDestination = transform.position + enemyForwardChargeDistance;
@@ -145,20 +146,21 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
 
         //CapsuleCast to see if there is enough space to charge towards destination
         //(kept in variable instead of if statement for easier debugging in the future)
-        bool insufficientChargingSpace = Physics.CapsuleCast(point1, point2, capsuleCollider.radius, transform.forward, out RaycastHit terrainHit, 2 * chargeDistance, chargeStopLayers, QueryTriggerInteraction.Ignore);
+        bool insufficientChargingSpace = Physics.CapsuleCast(point1, point2, capsuleCollider.radius * enemyScale, transform.forward, out RaycastHit terrainHit, finalChargingDistance, chargeStopLayers, QueryTriggerInteraction.Ignore);
         //Make the rigidbody on the enemy temporarily kinematic to avoid letting it be interrupted by the player
         if (insufficientChargingSpace)
         {
             Vector3 chargeDirection = (chargeDestination - transform.position).normalized;
-            Vector3 colliderOffsetDirection = 2 * capsuleCollider.radius * chargeDirection;
-            chargeDestination = terrainHit.point - colliderOffsetDirection;
-            destinationDistance = Vector3.Distance(enemyTransform.position, chargeDestination);
+            destinationDistance = Mathf.Max(terrainHit.distance, 0f);
+            chargeDestination = (destinationDistance * chargeDirection) + transform.position;
         }
         //else { Debug.Log("Normal Charge");  }
         
 
         //[Charging Start]
         rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+
+        transform.LookAt(chargeDestination);
 
         //While there is still a significant gap or distance between the enemy and its charge destination,
         //calculate its current distance from its goal, move the enemy towards the goal by a factor of its chargeSpeedForce,
@@ -169,17 +171,17 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
             destinationDistance = Vector3.Distance(enemyTransform.position, chargeDestination);
             Vector3 nextPhysicsMovePosition = Vector3.MoveTowards(enemyTransform.position, chargeDestination, enemyData.chargeSpeedForce * Time.fixedDeltaTime);
 
-            float nextPhysicsMoveDistance = Vector3.Distance(transform.position, nextPhysicsMovePosition - DEBUG_CAST_OFFSET);
+            float nextPhysicsMoveDistance = Vector3.Distance(transform.position, nextPhysicsMovePosition);
 
-            point1 = transform.TransformPoint(topColliderLocalPos) + DEBUG_CAST_OFFSET;
-            point2 = transform.TransformPoint(bottomColliderLocalPos) + DEBUG_CAST_OFFSET;
+            point1 = transform.TransformPoint(topColliderLocalPos);
+            point2 = transform.TransformPoint(bottomColliderLocalPos);
 
 
             //IF we find a player while charging mid-step, and they don't take damage, then handle that
             //For the future, we can also change behavior to move right beside player and automatically
             //trigger their collision code instead of manually triggering it
-            if (Physics.CapsuleCast( point1, point2, capsuleCollider.radius, transform.forward,
-                out RaycastHit playerHit, nextPhysicsMoveDistance, playerLayer, QueryTriggerInteraction.Ignore) && !playerReference.PlayerIsInvincible() )
+            if (Physics.CapsuleCast(point1, point2, capsuleCollider.radius * enemyScale, transform.forward,
+                out RaycastHit playerHit, nextPhysicsMoveDistance, playerLayer, QueryTriggerInteraction.Ignore) && !playerReference.PlayerIsInvincible())
             {
 
                 //First and foremost so that the player doesn't take any extra collisions
@@ -187,7 +189,7 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
 
                 rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
-                Vector3 impactPosition = playerHit.collider.transform.position - (2 * capsuleCollider.radius * transform.forward);
+                Vector3 impactPosition = playerHit.distance * transform.forward + transform.position;
                 rigidbody.MovePosition(impactPosition);
                 yield return cachedPhysicsStepTime;
                 continue;
@@ -399,6 +401,7 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// </summary>
     public void EnableEntity()
     {
+        playerReference = FindAnyObjectByType<PlayerController>();
         if (enemyModel != null)
         {
             enemyModel.SetActive(true);
@@ -408,6 +411,7 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
             GetComponent<MeshRenderer>().enabled = true;
         }
         capsuleCollider.enabled = true;
+        StartCoroutine(EnemyFacingPlayer());
     }
 
     /// <summary>
@@ -440,11 +444,12 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// <summary>
     /// Lets the enemy know if they should look at the player.
     /// </summary>
-    private void FixedUpdate()
+    private IEnumerator EnemyFacingPlayer()
     {
-        if(LookAtPlayer)
+        while (LookAtPlayer) 
         {
             transform.LookAt(playerReference.transform);
+            yield return new WaitForFixedUpdate();
         }
     }
 }

@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
 * Contributors:
-* Last Modified: 10/02/2026
+* Last Modified: 12/04/2026
 * Summary: Keeps track of time in the game
 * To Do:   
 */
@@ -27,6 +27,8 @@ public class GameTimerManager : BaseManager
             _ = InitManager();
             StartOrResumeGameTime();
         }
+
+        GenericPublicEvents.StartGamePressed += StartOrResumeGameTime;
     }
 
 
@@ -42,10 +44,20 @@ public class GameTimerManager : BaseManager
         }
         else { Destroy(this); }
 
-        if (!AppManager.Instance.EnableTestingMode)
-        {
-            GenericPublicEvents.AllManagersInitialized += StartOrResumeGameTime;
-        }
+        await Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Custom deconstruction behavior to reset game timer
+    /// </summary>
+    /// <returns></returns>
+    public override async Awaitable DeconstructManager()
+    {
+        await base.DeconstructManager();
+
+        StopCoroutine(gameTimeCoroutine);
+
+        currentGameTime = 0;
 
         await Task.CompletedTask;
     }
@@ -56,7 +68,7 @@ public class GameTimerManager : BaseManager
     /// </summary>
     private void OnDestroy()
     {
-        GenericPublicEvents.AllManagersInitialized -= StartOrResumeGameTime;
+        GenericPublicEvents.StartGamePressed -= StartOrResumeGameTime;
     }
 
 
