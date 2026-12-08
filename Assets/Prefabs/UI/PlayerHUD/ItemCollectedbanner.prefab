@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Item Collected: Crossbow'
+  m_text: 'Collected item: 1'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -147,7 +147,6 @@ GameObject:
   m_Component:
   - component: {fileID: 3735595934267151240}
   - component: {fileID: 1063927178633888266}
-  - component: {fileID: 5566440969363290172}
   m_Layer: 5
   m_Name: ItemCollectedbanner
   m_TagString: Untagged
@@ -189,32 +188,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemCollectedBannerController
   menuType: 3
-  defaultSelectedGameobject: {fileID: 0}
+  SelectionConeAngle: 45
   item: 1
   bannerText: {fileID: 4865282842343022765}
-  animClip: {fileID: 7400000, guid: 6200e69c3252e6540a53ca459a3f9284, type: 2}
---- !u!95 &5566440969363290172
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7545922443858105583}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: e7a72aed0cff3874aae033999939b037, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  targetPos: {x: 0, y: -98}
+  originPos: {x: 0, y: 0}
+  moveDuration: 1
+  waitDuration: 1.5
 --- !u!1 &9057946119053976892
 GameObject:
   m_ObjectHideFlags: 0
