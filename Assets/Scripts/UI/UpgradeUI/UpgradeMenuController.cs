@@ -379,7 +379,7 @@ public class UpgradeMenuController : MenuBase
     private void DeleteNullAndDestroyedGrids()
     {
         List<UpgradeTileGrid> currentGrids =
-            MidRunDataManager.Instance.equippedWeapons.Select(x => x.upgradeGrid != null ? x.upgradeGrid : null).ToList();
+            MidRunDataManager.Instance.equippedWeapons.Select(x => x != null ? x.upgradeGrid : null).ToList();
 
         currentGrids.RemoveNullsFromList();
 
