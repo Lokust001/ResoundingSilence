@@ -121,7 +121,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.3, z: 0.7}
+  m_LocalScale: {x: 1.4392699, y: 0.3, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8640596129903793312}
@@ -244,5 +244,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83173b6bc76dc5e4fa6bf9e18f1f88b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseProjectileBehaviour
-  enemiesInRange: []
-  enemiesNotHit: []
+  projectileDestroyVFX: {fileID: 0}
+  projectilePierceVFX: {fileID: 0}
