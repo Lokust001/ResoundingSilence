@@ -343,6 +343,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Side Wall Doorway No Door
       objectReference: {fileID: 0}
+    - target: {fileID: 3461366010898184107, guid: 2b4fc9825ccde1f499ddc9fa80b0b7e0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5210860886591570351, guid: 2b4fc9825ccde1f499ddc9fa80b0b7e0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -388,6 +392,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3461366010898184107, guid: 2b4fc9825ccde1f499ddc9fa80b0b7e0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4206286669991435691}
+    - targetCorrespondingSourceObject: {fileID: 3461366010898184107, guid: 2b4fc9825ccde1f499ddc9fa80b0b7e0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2293397655052198772}
   m_SourcePrefab: {fileID: 100100000, guid: 2b4fc9825ccde1f499ddc9fa80b0b7e0, type: 3}
 --- !u!4 &2657364671880236223 stripped
 Transform:
@@ -441,3 +448,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 60.286186, y: 417.0316, z: 312.26672}
   m_Center: {x: -20.518105, y: 203.37805, z: 244.9}
+--- !u!114 &2293397655052198772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7163285526478223878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4

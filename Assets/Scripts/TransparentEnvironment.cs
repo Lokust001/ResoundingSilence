@@ -14,7 +14,7 @@ public class TransparentEnvironment : MonoBehaviour
     private float fadeTime = 1.0f;
 
     [SerializeField]
-    private float targetedFadedOpacity = 0.1f;
+    private float targetedFadedOpacity = 0.4f;
 
     private float currentOpacity;
 
