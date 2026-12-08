@@ -6,6 +6,7 @@
 * To Do:   N/A
 */
 
+using DG.Tweening;
 using NaughtyAttributes;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +15,6 @@ using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
-[RequireComponent(typeof(Animator))]
 public class ItemCollectedBannerController : MenuBase
 {
     [SerializeField]
@@ -26,25 +26,28 @@ public class ItemCollectedBannerController : MenuBase
 
     RectTransform trans;
 
-    private bool bannerIsMoving = false;
+    private Sequence movementTween;
 
     [SerializeField]
-    private AnimationClip animClip;
+    private Vector2 targetPos;
 
-    private Animator anim;
+    private Vector2 originPos;
 
-    private float timeInAnimationSave;
-    private int animHash;
+    [SerializeField]
+    private float moveDuration;
 
-    private float animSpeed;
+    [SerializeField]
+    private float waitDuration;
 
     /// <summary>
     /// refs
     /// </summary>
     private void Awake()
-    {
-        anim = GetComponent<Animator>();
+    { 
         trans = GetComponent<RectTransform>();
+        originPos = trans.anchoredPosition;
+        movementTween = null;
+        BannerQueue.Clear();
     }
 
     /// <summary>
@@ -60,7 +63,7 @@ public class ItemCollectedBannerController : MenuBase
         }
 
         BannerQueue.Enqueue(update);
-        if (!bannerIsMoving)
+        if (movementTween == null)
         {
             StartBannerAnimPlaying();
         }
@@ -71,10 +74,24 @@ public class ItemCollectedBannerController : MenuBase
     /// </summary>
     private void StartBannerAnimPlaying()
     {
-        bannerIsMoving = true;
         UpdateBannerText(BannerQueue.Peek());
-        anim.Play(animClip.name, 0, 0.0f);
-        animSpeed = anim.speed;
+
+        movementTween = DOTween.Sequence();
+
+        movementTween.SetUpdate(false);
+
+        movementTween.Append(trans.DOAnchorPos(targetPos, moveDuration));
+
+        movementTween.AppendInterval(waitDuration);
+
+        movementTween.Append(trans.DOAnchorPos(originPos, moveDuration));
+
+        movementTween.OnComplete(() =>
+        {
+            
+            BannerAnimDonePlaying();
+            
+        });
     }
 
     /// <summary>
@@ -93,7 +110,7 @@ public class ItemCollectedBannerController : MenuBase
             return;
         }
 
-        bannerIsMoving = false;
+        movementTween = null;
     }
 
     /// <summary>
@@ -102,10 +119,10 @@ public class ItemCollectedBannerController : MenuBase
     protected override void MenuOpenedSucessfully()
     {
         base.MenuOpenedSucessfully();
-        if (bannerIsMoving)
+
+        if (movementTween != null)
         {
-            anim.Play(animHash, 0, timeInAnimationSave);
-            anim.Update(0);
+            movementTween.Play();
         }
     }
 
@@ -125,12 +142,10 @@ public class ItemCollectedBannerController : MenuBase
     {
         base.MenuClosedSucessfully();
         UIPublicEvents.UpdateCollectionBanner -= UpdateBannerQueue;
-        if (bannerIsMoving)
+        
+        if (movementTween != null)
         {
-            AnimatorStateInfo currentAnim = anim.GetCurrentAnimatorStateInfo(0);
-            timeInAnimationSave = currentAnim.normalizedTime % 1f;
-            animHash = currentAnim.fullPathHash;
-
+            movementTween.Pause();
         }
     }
 
