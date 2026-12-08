@@ -80,24 +80,6 @@ public class PlayerHUDController : MenuBase
     private bool hasInitializedTarots;
 
     /// <summary>
-    /// debug command to force the ui to take one damage
-    /// </summary>
-    [Button("Testing Take one damage")]
-    private void TakeOneDamage()
-    {
-        PlayerManager.Instance.ChangePlayerHealth(-10);
-    }
-
-    /// <summary>
-    /// gains one exp for testing
-    /// </summary>
-    [Button("Testing gain one exp")]
-    private void GainOneExp()
-    {
-        PlayerManager.Instance.GainXP(1);
-    }
-
-    /// <summary>
     /// opens up menu
     /// </summary>
     protected override void MenuOpenedSucessfully()
@@ -169,16 +151,6 @@ public class PlayerHUDController : MenuBase
             weapon.ThisWeaponData.editableAbilities[weapon.GetComponent<BaseWeaponAbilityBehaviour>().abilityTwoIndex].BackgroundImage,
             CooldownUIController.CooldownToUpdate.Ability2);
 
-        //ImmediatelyRefreshAllCooldowns();
-    }
-
-    /// <summary>
-    /// testing - refreshes all the player's cooldowns
-    /// </summary>
-    private void ImmediatelyRefreshAllCooldowns()
-    {
-        UIPublicEvents.ImmediatelyRefreshCooldown?.Invoke(CooldownUIController.CooldownToUpdate.Ability2);
-        UIPublicEvents.ImmediatelyRefreshCooldown?.Invoke(CooldownUIController.CooldownToUpdate.Ability1);
     }
 
     /// <summary>
@@ -322,7 +294,11 @@ public class PlayerHUDController : MenuBase
     {
         if (GameTimerManager.Instance != null && timerText != null)
         {
-            timerText.text = $"{GameTimerManager.Instance.GetRoundedGameTime()}";
+            int timerNum = GameTimerManager.Instance.GetRoundedGameTime();
+            int minutes = timerNum / 60;
+            int seconds = timerNum - (60 * minutes);
+
+            timerText.text = $"{minutes}:{(seconds < 10 ? 0 : string.Empty)}{seconds}";
         }
     }
 
