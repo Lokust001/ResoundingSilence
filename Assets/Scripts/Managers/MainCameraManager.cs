@@ -125,6 +125,11 @@ public class MainCameraManager : BaseManager
         AttachCamToPlayer(player.gameObject.GetComponent<PlayerController>());
     }
 
+    /// <summary>
+    /// Moves the camera to a given position and rotation
+    /// </summary>
+    /// <param name="camPos"></param>
+    /// <param name="rotation"></param>
     public void MoveCam(Vector3 camPos, Quaternion rotation)
     {
         followPlayerCinemachineInstance.ForceCameraPosition(camPos, rotation);

@@ -25,6 +25,9 @@ public class MainMenuController : MenuBase
 
     private List<MainMenuSetData> initSets = new();
 
+    /// <summary>
+    /// inits the sets on awake
+    /// </summary>
     private void Awake()
     {
         for (int i = 0; i < sets.Count; i++)
@@ -35,12 +38,19 @@ public class MainMenuController : MenuBase
         uninitSets.AddRange(sets.ToList());
     }
 
+    /// <summary>
+    /// opens a set when the menu turns on
+    /// </summary>
     protected override void MenuOpenedSucessfully()
     {
         base.MenuOpenedSucessfully();
         PickRandomMainMenuSet();
     }
 
+    /// <summary>
+    /// Opens a random menu set
+    /// </summary>
+    /// <exception cref="System.Exception"></exception>
     private void PickRandomMainMenuSet()
     {
         int idToPick = Random.Range(0, sets.Count);
