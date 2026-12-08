@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 [CreateAssetMenu(fileName = "NewBaseWeapon", menuName = "Scriptables/Weapons/BaseWeapon")]
-public class BaseWeaponScriptable : BaseScriptableObject
+public class BaseWeaponScriptable : BaseUIMovableScriptable
 {
     #region GeneralData
 
@@ -241,6 +241,9 @@ public class BaseWeaponScriptable : BaseScriptableObject
     [HideInInspector]
     public List<AbilityBaseScriptable> editableAbilities = new();
 
+    public int abilityOneIndex;
+    public int abilityTwoIndex;
+
     
     /// <summary>
     /// Initializes the editableabilities list if it hasnt already been ititialized. Returns the list of editable abilities
@@ -265,6 +268,14 @@ public class BaseWeaponScriptable : BaseScriptableObject
     /// </summary>
     public void Awake()
     {
+        if (abilities.Count > 2)
+        {
+            List<AbilityBaseScriptable> tempAbilities = abilities.ToList();
+            abilityOneIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
+            tempAbilities.RemoveAt(abilityOneIndex);
+            abilityTwoIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
+        }
+        
 
         foreach (AttackData i in ComboAttacks)
         {

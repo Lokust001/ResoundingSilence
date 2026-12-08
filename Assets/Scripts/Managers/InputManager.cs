@@ -58,6 +58,12 @@ public class InputManager : BaseManager
 
     private InputAction UIDebugConsole;
 
+    private InputAction TogglePauseUI;
+
+    private InputAction SwitchTabLeft;
+
+    private InputAction SwitchTabRight;
+
     [SerializeField]
 #pragma warning disable CS0414
     private bool ShowControllerOptions = false;
@@ -358,7 +364,13 @@ public class InputManager : BaseManager
         UIInteract = pInput.currentActionMap.FindAction("Interact");
         UIToggleUpgrade = pInput.currentActionMap.FindAction("ToggleUpgradeMenu");
         UIDebugConsole = pInput.currentActionMap.FindAction("OpenDebugConsole");
+        TogglePauseUI = pInput.currentActionMap.FindAction("TogglePause");
+        SwitchTabLeft = pInput.currentActionMap.FindAction("SwitchTabLeft");
+        SwitchTabRight = pInput.currentActionMap.FindAction("SwitchTabRight");
 
+        TogglePauseUI.performed += TogglePauseUI_performed;
+        SwitchTabRight.performed += SwitchTabRight_performed;
+        SwitchTabLeft.performed += SwitchTabLeft_performed;
         UIToggleUpgrade.performed += ToggleUpgradeMenu_started;
         UIDebugConsole.performed += ToggleDebugConsole_started;
         UIInteract.performed += UIInteract_performed;
@@ -367,10 +379,6 @@ public class InputManager : BaseManager
         navigate.canceled += Navigate_canceled;
         submit.performed += Submit_started;
     }
-
-
-
-
 
     /// <summary>
     /// disables the mid run public events
@@ -691,6 +699,33 @@ public class InputManager : BaseManager
     private void UIInteract_performed(InputAction.CallbackContext obj)
     {
         InputPublicEvents.InteractPressed?.Invoke();
+    }
+
+    /// <summary>
+    /// switch tab left
+    /// </summary>
+    /// <param name="obj"></param>
+    private void SwitchTabLeft_performed(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.SwitchTab?.Invoke(true);
+    }
+
+    /// <summary>
+    /// throws switching tab right
+    /// </summary>
+    /// <param name="obj"></param>
+    private void SwitchTabRight_performed(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.SwitchTab?.Invoke(false);
+    }
+
+    /// <summary>
+    /// Throws when pause is pressed in the ui
+    /// </summary>
+    /// <param name="obj"></param>
+    private void TogglePauseUI_performed(InputAction.CallbackContext obj)
+    {
+        InputPublicEvents.PausePressed?.Invoke();
     }
 
     #endregion
