@@ -1,7 +1,7 @@
 /*
 * Author: Dalsten Yan
 * Contributors: Brad Dixon, Brenden Burtz, Tyler Hayes
-* Last Modified: 12/3/2026
+* Last Modified: 12/7/2026
 * Summary: Player input, stats, and damage are handled here
 * To Do:   Add more variables as needed.
 */
@@ -54,7 +54,7 @@ public class PlayerController : MonoBehaviour
     public TriggerObjects HermitTrigger;
 
     [SerializeField]
-    private Renderer playerRenderer;
+    private GameObject playerModel;
 
     private MaterialPropertyBlock propertyBlock;
 
@@ -84,6 +84,8 @@ public class PlayerController : MonoBehaviour
     Coroutine playerMovementCoroutine;
 
     Vector3 dashDir;
+
+    Animator playerAnimator;
 
     //Serialized so you can test more easily right now. Once the game has feedback for when a dash is ready, these shouldn't be serialized
 #pragma warning disable CS0414
@@ -115,6 +117,9 @@ public class PlayerController : MonoBehaviour
 
     #region Unity Methods
 
+    /// <summary>
+    /// No idea what this does. Looks like some initialization, but don't fully know. I'm not the one who added this function
+    /// </summary>
     private void Awake()
     {
         propertyBlock = new MaterialPropertyBlock();
@@ -158,6 +163,7 @@ public class PlayerController : MonoBehaviour
         dashForceMode = ForceMode.VelocityChange;
         rigidbody = GetComponent<Rigidbody>();
         playerModelCollider = GetComponent<CapsuleCollider>();
+        playerAnimator = GetComponentInChildren<Animator>();
 
         float modelThickness = playerModelCollider.height / 2 - playerModelCollider.radius;
         topColliderLocalPos = playerModelCollider.center - Vector3.up * modelThickness;
@@ -180,6 +186,17 @@ public class PlayerController : MonoBehaviour
         //Original movement speed is zero + start move coroutine
         PlayerInputEnded();
         RestartPlayerMovementAndInput();
+    }
+
+    /// <summary>
+    /// Makes the player model look in the last direction the player moved
+    /// </summary>
+    private void FixedUpdate()
+    {
+        Quaternion rot = Quaternion.LookRotation(dashDir);
+        rot.x = 0;
+        rot.z = 0;
+        playerModel.transform.rotation = rot;
     }
     #endregion
 
@@ -246,6 +263,7 @@ public class PlayerController : MonoBehaviour
     /// <param name="moveDirection"></param>
     void PlayerInputStarted(Vector2 moveDirection)
     {
+        playerAnimator.SetFloat("PlayerSpeed", .5f);
         playerVelocity.x = moveDirection.x;
         playerVelocity.z = moveDirection.y;
 
@@ -258,6 +276,7 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     void PlayerInputEnded()
     {
+        playerAnimator.SetFloat("PlayerSpeed", 0f);
         playerVelocity.x = 0;
         playerVelocity.z = 0;
     }
@@ -307,6 +326,7 @@ public class PlayerController : MonoBehaviour
     /// <returns></returns>
     private IEnumerator RigidBodyPlayerDash()
     {
+        playerAnimator.SetBool("IsDashing", true);
         //Decrement the number of dashes before anything else
         currentDash--;
 
@@ -332,6 +352,8 @@ public class PlayerController : MonoBehaviour
 
             currentDashTime += Time.fixedDeltaTime;
         }
+
+        playerAnimator.SetBool("IsDashing", false);
 
         //Stop being intangible to dash-avoidant layers
         rigidbody.excludeLayers -= ignoreWhileInvincible;
@@ -370,92 +392,6 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// Dashes the player in the last direction they were moving
-    /// </summary>
-    /// <returns></returns>
-    private IEnumerator PlayerDash()
-    {
-        canDash = false;
-        chainDashing = false;
-
-        rigidbody.excludeLayers += ignoreWhileInvincible;
-
-        ++currentDash;
-
-        if (currentDash > 1)
-        {
-            StopCoroutine(dashWindowCoroutine);
-        }
-
-        Vector3 dashPoint = Physics.Raycast(transform.position, dashDir.normalized, out RaycastHit hit, dashRange, ~DashLayersIgnore) ? hit.point : transform.position + (dashDir.normalized * dashRange);
-        if (hit.collider != null)
-            Debug.Log(hit.collider.name);
-        StopCoroutine(playerMovementCoroutine);
-
-        Vector3 maximumDashForce = dashDir * dashRange;
-        Vector3 currentDashVelocity = maximumDashForce;
-
-        float currentDashTime = 0;
-
-
-        while (currentDashTime < dashDuration)
-        {
-
-            currentDashVelocity = Vector3.Lerp(maximumDashForce, Vector3.zero, currentDashTime / dashDuration);
-
-            rigidbody.AddForce(currentDashVelocity, dashForceMode);
-
-            //Debug.Log("DashForce: " + currentDashVelocity + " Actual Force: " + velocityDifference + " Current Velocity: " + rigidbody.linearVelocity);
-
-            yield return new WaitForFixedUpdate();
-
-            currentDashTime += Time.fixedDeltaTime;
-        }
-
-        rigidbody.excludeLayers -= ignoreWhileInvincible;
-
-        if (currentDash < totalDashes)
-        {
-            dashWindowCoroutine = StartCoroutine(TimeToChainDash());
-        }
-        else
-        {
-            currentDash = 0;
-            chainDashing = false;
-            StartCoroutine(ResetDash(dashCooldown));
-        }
-        RestartPlayerMovementAndInput();
-
-        yield return null;
-    }
-
-    /// <summary>
-    /// After x amount of time, dash comes off of cooldown
-    /// </summary>
-    /// <param name="cooldownTime"></param> How long the dash cooldown is. Using a param so that if you don't chain dash, 
-    /// the time it waits for gets removed from cooldown time
-    /// <returns></returns>
-    IEnumerator ResetDash(float cooldownTime)
-    {
-        yield return new WaitForSeconds(cooldownTime);
-        canDash = true;
-    }
-
-    /// <summary>
-    /// How long the player has to chain dash before dashing goes on cooldown
-    /// </summary>
-    /// <returns></returns>
-    IEnumerator TimeToChainDash()
-    {
-        chainDashing = true;
-        yield return new WaitForSeconds(chainDashWindow);
-        currentDash = 0;
-        chainDashing = false;
-
-        StartCoroutine(ResetDash(dashCooldown - chainDashWindow));
-    }
-
-    /// <summary>
     /// Coroutine that continuously runs and moves the player unless disabled by external factors.
     /// </summary>
     /// <returns></returns>
@@ -473,6 +409,8 @@ public class PlayerController : MonoBehaviour
                 timer = 0;
                 AudioManager.Instance.PlayOneShot(FMODEvents.Instance.Walk);
             }
+
+            //playerRenderer.gameObject.transform.LookAt(dashDir);
 
             //Tick Coroutine as if it were in FixedUpdate
             yield return new WaitForFixedUpdate();
@@ -502,16 +440,19 @@ public class PlayerController : MonoBehaviour
     /// <param name="knockbackInfo"></param>
     public void TakeDamage(int damage, (Vector3 knockbackDistance, float kbDuration)? knockbackInfo = null)
     {
-        if (regenCoroutine != null)
-        {
-            StopCoroutine(regenCoroutine);
-        }
         if (InGodMode)
             return;
 
         //If the player is already damaged/invicible at the moment
         if (dmgCoroutine != null)
             return;
+
+        playerAnimator.SetTrigger("IsHit");
+
+        if (regenCoroutine != null)
+        {
+            StopCoroutine(regenCoroutine);
+        }
 
         //Start a damage/invincibility couroutine
         dmgCoroutine ??= StartCoroutine(PlayerInvincibilityFrames());
