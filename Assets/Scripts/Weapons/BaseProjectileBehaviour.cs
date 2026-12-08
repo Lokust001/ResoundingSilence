@@ -1,13 +1,14 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 11/30/2026
+ * Last Modified: 12/08/2026
  * Brief: Handles projectile collision and lifetime
- * TODO:
+ * TODO: I'd like to move the VFX and animations to the scriptable object, so everything is in one spot
  * ***************************************************************************/
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using NaughtyAttributes;
 
 public class BaseProjectileBehaviour : MonoBehaviour
 {
@@ -31,6 +32,16 @@ public class BaseProjectileBehaviour : MonoBehaviour
     [SerializeField] GameObject projectileDestroyVFX;
     [SerializeField] GameObject projectilePierceVFX;
 
+    [SerializeField]
+    bool persistWhenHit;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    GameObject persistingProjectilePrefab;
+    GameObject objectHit = null;
+    bool isPersisting = false;
+    Animator projectileAnimator;
+
     LayerMask enemyLayer;
 
     /// <summary>
@@ -38,6 +49,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
+        projectileAnimator = GetComponent<Animator>();
         GenericPublicEvents.RestartGame += ForceProjectileDestroy;
     }
 
@@ -47,7 +59,6 @@ public class BaseProjectileBehaviour : MonoBehaviour
     private void OnDisable()
     {
         GenericPublicEvents.RestartGame -= ForceProjectileDestroy;
-
     }
 
     /// <summary>
@@ -123,6 +134,11 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// <param name="other"></param>
     protected void OnTriggerEnter(Collider other)
     {
+        if(isPersisting)
+        {
+            return;
+        }
+
         if (!enemiesHit.Contains(other.gameObject))
         {
             enemiesHit.Add(other.gameObject);
@@ -161,6 +177,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
                 //Destroy when pierce projectile stops doing damage
                 if(myDamage <= 0)
                 {
+                    objectHit = other.gameObject;
                     DestroyProjectile();
                 }
                 
@@ -185,12 +202,13 @@ public class BaseProjectileBehaviour : MonoBehaviour
 
             if(!attackRef.BurstRangedAttack.HasPierce && !attackRef.BurstRangedAttack.HasRicochet)
             {
+                objectHit = other.gameObject;
                 DestroyProjectile();
             }
         }
         else
         {
-            Debug.Log(other.gameObject.name);
+            objectHit = other.gameObject;
             DestroyProjectile();
         }
     }
@@ -249,6 +267,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
         }
         else
         {
+            objectHit = hitEnemy;
             DestroyProjectile();
         }
     }
@@ -373,6 +392,9 @@ public class BaseProjectileBehaviour : MonoBehaviour
         return value >= 1 ? value / 100 : value;
     }
 
+    /// <summary>
+    /// Destroys the projectile when the game is restarted
+    /// </summary>
     protected void ForceProjectileDestroy() 
     {
         DestroyImmediate(gameObject);
@@ -383,11 +405,32 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     protected void DestroyProjectile()
     {
+        if(isPersisting)
+        {
+            return;
+        }
+
         if(projectileDestroyVFX != null)
         {
             Instantiate(projectileDestroyVFX, transform.position, Quaternion.identity);
         }
 
+        if(objectHit != null)
+        {
+            isPersisting = true;
+            projectileAnimator.SetTrigger("HitSomething");
+            return;
+        }
+
+        Destroy(this.gameObject);
+    }
+
+    /// <summary>
+    /// Animation event to spawn in a projectile that sticks in a target
+    /// </summary>
+    protected void SpawnPersistingProjectile()
+    {
+        Instantiate(persistingProjectilePrefab, objectHit.transform.position, objectHit.transform.rotation);
         Destroy(this.gameObject);
     }
 }

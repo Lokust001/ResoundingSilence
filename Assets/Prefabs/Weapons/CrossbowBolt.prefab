@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7889047186374650176}
   - component: {fileID: 6615225215031733813}
   - component: {fileID: 2546482919401691418}
+  - component: {fileID: 1488405372443709656}
   m_Layer: 8
   m_Name: CrossbowBolt
   m_TagString: Untagged
@@ -157,6 +158,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseProjectileBehaviour
   projectileDestroyVFX: {fileID: 1176766585739695783, guid: 8b97dbcfaa9e61d4281410698fb57a20, type: 3}
   projectilePierceVFX: {fileID: 5565039064581392519, guid: afa3a9e779734ac4ca01e3be654e6936, type: 3}
+  persistWhenHit: 1
+  projectileModel: {fileID: 879155537377723262}
+--- !u!95 &1488405372443709656
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8805286060830696359}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9da19159e4138c647816d7f961f90b8f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &68128610698575407
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -233,6 +258,11 @@ PrefabInstance:
 --- !u!4 &538377935376603588 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ad6885dec312f694e92315b8caf7f6e3, type: 3}
+  m_PrefabInstance: {fileID: 68128610698575407}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &879155537377723262 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ad6885dec312f694e92315b8caf7f6e3, type: 3}
   m_PrefabInstance: {fileID: 68128610698575407}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7874360515131856094
