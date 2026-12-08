@@ -42,7 +42,8 @@ public class EnvironmentFader : MonoBehaviour
             Vector3 directionOfPlayer = playerTransformRef.transform.position - transform.position;
             //Debug.DrawLine(transform.position, directionOfPlayer.normalized * directionOfPlayer.magnitude + transform.position, Color.red);
 
-            int validTargets = Physics.RaycastNonAlloc(transform.position, directionOfPlayer.normalized, hitObjects, directionOfPlayer.magnitude, fadeableLayers);
+            
+            int validTargets = Physics.SphereCastNonAlloc(transform.position, 2.0f, directionOfPlayer.normalized, hitObjects, directionOfPlayer.magnitude, fadeableLayers);
 
             for (int i = 0; i < validTargets; i++)
             {
