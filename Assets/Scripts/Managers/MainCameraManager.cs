@@ -25,7 +25,6 @@ public class MainCameraManager : BaseManager
     /*[HideInInspector]*/ public Vector3 CamOffset;
 
     private Transform player;
-    private bool FollowPlayer;
     private Coroutine followingCoroutine;
 
     /// <summary>
@@ -51,11 +50,7 @@ public class MainCameraManager : BaseManager
 
     public override async Awaitable DeconstructManager()
     {
-        StopCoroutine(followingCoroutine);
-
         await base.DeconstructManager();
-
-        followingCoroutine = null;
 
         await Task.CompletedTask;
     }
@@ -112,26 +107,6 @@ public class MainCameraManager : BaseManager
         this.player = player.transform;
 
         followPlayerCinemachineInstance.Follow = this.player;
-
-        if (followingCoroutine == null)
-        {
-            followingCoroutine = StartCoroutine(CamFollowPlayer());
-        }
-    }
-
-    /// <summary>
-    /// actually moves the camera to follow the player
-    /// </summary>
-    /// <returns></returns>
-    private IEnumerator CamFollowPlayer()
-    {
-        //FollowPlayer = true;
-        //while (FollowPlayer)
-        //{
-        //    followPlayerCinemachineInstance.transform.position = player.position + CamOffset;
-        //    yield return null;
-        //}
-        yield return null;
     }
 
     /// <summary>
@@ -139,9 +114,7 @@ public class MainCameraManager : BaseManager
     /// </summary>
     public void stopFollow()
     {
-        FollowPlayer = false;
-        StopCoroutine(followingCoroutine);
-        followingCoroutine = null;
+        followPlayerCinemachineInstance.Follow = null;
     }
 
     /// <summary>
@@ -150,5 +123,10 @@ public class MainCameraManager : BaseManager
     public void startFollow()
     {
         AttachCamToPlayer(player.gameObject.GetComponent<PlayerController>());
+    }
+
+    public void MoveCam(Vector3 camPos, Quaternion rotation)
+    {
+        followPlayerCinemachineInstance.ForceCameraPosition(camPos, rotation);
     }
 }
