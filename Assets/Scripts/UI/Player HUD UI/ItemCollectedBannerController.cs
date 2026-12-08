@@ -31,7 +31,6 @@ public class ItemCollectedBannerController : MenuBase
     [SerializeField]
     private Vector2 targetPos;
 
-    [SerializeField]
     private Vector2 originPos;
 
     [SerializeField]
@@ -44,8 +43,7 @@ public class ItemCollectedBannerController : MenuBase
     /// refs
     /// </summary>
     private void Awake()
-    {
-        
+    { 
         trans = GetComponent<RectTransform>();
         originPos = trans.anchoredPosition;
         movementTween = null;
