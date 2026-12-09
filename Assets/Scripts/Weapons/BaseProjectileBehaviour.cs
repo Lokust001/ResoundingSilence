@@ -37,10 +37,18 @@ public class BaseProjectileBehaviour : MonoBehaviour
 
     [ShowIf(nameof(persistWhenHit))]
     [SerializeField]
-    GameObject persistingProjectilePrefab;
+    GameObject projectileModel;
     GameObject objectHit = null;
     bool isPersisting = false;
     Animator projectileAnimator;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    float timeTillFadeAway = 0;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    float timeToFadeAway = 0;
 
     LayerMask enemyLayer;
 
@@ -397,7 +405,11 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     protected void ForceProjectileDestroy() 
     {
-        DestroyImmediate(gameObject);
+        if(projectileModel != null)
+        {
+            Destroy(projectileModel);
+        }
+        Destroy(this.gameObject);
     }
 
     /// <summary>
@@ -417,8 +429,11 @@ public class BaseProjectileBehaviour : MonoBehaviour
 
         if(objectHit != null)
         {
+            StopAllCoroutines();
             isPersisting = true;
-            projectileAnimator.SetTrigger("HitSomething");
+            GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+            GetComponent<BoxCollider>().enabled = false;
+            projectileAnimator.SetBool("HitSomething", true);
             return;
         }
 
@@ -430,7 +445,60 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     protected void SpawnPersistingProjectile()
     {
-        Instantiate(persistingProjectilePrefab, objectHit.transform.position, objectHit.transform.rotation);
+        StartCoroutine(TimeTillFadeAway());
+    }
+
+    /// <summary>
+    /// How much time elapses before the projectile starts to fade out
+    /// </summary>
+    /// <returns></returns>
+    IEnumerator TimeTillFadeAway()
+    {
+        float elapsedTime = 0;
+
+        while(elapsedTime < timeTillFadeAway)
+        {
+            if(projectileModel == null || objectHit ==  null)
+            {
+                break;
+            }
+
+            projectileModel.transform.position = objectHit.transform.position;
+
+            yield return new WaitForFixedUpdate();
+            elapsedTime += Time.fixedDeltaTime;
+        }
+
+        StartCoroutine(TimeToFadeAway());
+    }
+
+    /// <summary>
+    /// How much time it takes for a projectile to completely fade out
+    /// </summary>
+    /// <returns></returns>
+    IEnumerator TimeToFadeAway()
+    {
+        float elapsedTime = 0;
+        Material projectileMaterial = projectileModel.GetComponent<MeshRenderer>().material;
+
+        while (elapsedTime < timeToFadeAway)
+        {
+            if (projectileModel == null || objectHit == null)
+            {
+                break;
+            }
+
+            projectileModel.transform.position = objectHit.transform.position;
+
+            Color projectileColor = projectileMaterial.color;
+            projectileColor.a = Mathf.Lerp(1, 0, (elapsedTime / timeToFadeAway));
+            projectileMaterial.color = projectileColor;
+
+            yield return new WaitForFixedUpdate();
+            elapsedTime += Time.fixedDeltaTime;
+        }
+
+        Destroy(projectileModel);
         Destroy(this.gameObject);
     }
 }
