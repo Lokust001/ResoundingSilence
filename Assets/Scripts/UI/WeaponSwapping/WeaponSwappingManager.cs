@@ -107,7 +107,7 @@ public class WeaponSwappingManager : MenuBase
     /// <param name="i"></param>
     public void SelectWeapon(int i)
     {
-        MidRunDataManager.Instance.weaponSwappingContainer.ReplaceDroppedWeapon(i);
+        MidRunDataManager.Instance.weaponSwappingContainer?.ReplaceDroppedWeapon(i);
         CloseMenu();
     }
 }
