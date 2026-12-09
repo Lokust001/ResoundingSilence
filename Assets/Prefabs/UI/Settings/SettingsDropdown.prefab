@@ -1317,7 +1317,7 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 4800592437278818979}
         m_TargetAssemblyTypeName: DisplayDropDownBehavior, Assembly-CSharp
         m_MethodName: DropdownOptionSelected
         m_Mode: 0
@@ -1342,6 +1342,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8152ac1f1ff39b646bcd5682b0d4dbf4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GenericDropdownBehavior
+  upSelect: {fileID: 0}
+  downSelect: {fileID: 0}
+  leftSelect: {fileID: 0}
+  rightSelect: {fileID: 0}
 --- !u!114 &5674615396599603764
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1359,7 +1363,6 @@ MonoBehaviour:
   highlight: {fileID: 0}
   selectedScaleBonus: 1.08
   selectionDuration: 0.12
-  highlightFadeDuration: 0.12
   punchStrength: 0.08
   punchDuration: 0.2
   punchVibrato: 8
