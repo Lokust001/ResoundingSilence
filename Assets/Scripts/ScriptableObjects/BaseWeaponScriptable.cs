@@ -243,7 +243,6 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
 
     public int abilityOneIndex;
     public int abilityTwoIndex;
-
     
     /// <summary>
     /// Initializes the editableabilities list if it hasnt already been ititialized. Returns the list of editable abilities
@@ -268,14 +267,14 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
     /// </summary>
     public void Awake()
     {
-        if (abilities.Count > 2)
+        if ((abilityOneIndex == 0 && abilityTwoIndex == 0) && abilities.Count > 2)
         {
             List<AbilityBaseScriptable> tempAbilities = abilities.ToList();
             abilityOneIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
             tempAbilities.RemoveAt(abilityOneIndex);
             abilityTwoIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
         }
-        
+
 
         foreach (AttackData i in ComboAttacks)
         {

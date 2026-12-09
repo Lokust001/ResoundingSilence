@@ -96,6 +96,14 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
             ++i;
         }
 
+        abilityOneIndex = ThisWeaponData.abilityOneIndex;
+        abilityTwoIndex = ThisWeaponData.abilityTwoIndex;
+
+        if (startingWeapon)
+        {
+            GenericPublicEvents.SetCurrentWeapon?.Invoke(PlayerManager.Instance.WeaponsGameObjects[0]);
+        }
+
         //If we want an ability to start unreadied, it will start its cooldown
         if (!abilityOneReady)
         {

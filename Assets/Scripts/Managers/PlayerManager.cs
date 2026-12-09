@@ -1,15 +1,17 @@
 /*
 * Author: Tyler
 * Contributors: Brenden
-* Last Modified: 12/04/2026
+* Last Modified: 12/07/2026
 * Summary: This service stores all the player's data. May be merged with the midrundatamanager if we feel its redundant
 * To Do:   N/A
 */
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NaughtyAttributes;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerManager : BaseManager
@@ -524,6 +526,7 @@ public class PlayerManager : BaseManager
                              transform);
         WeaponsGameObjects[0] = player.GetComponentInChildren<BaseWeaponAbilityBehaviour>();
         WeaponsGameObjects[0].activeWeapon = true;
+        WeaponsGameObjects[0].startingWeapon = true;
         GenericPublicEvents.PlayerSpawnedIn?.Invoke(player);
         connectHermit();
     }
