@@ -48,6 +48,22 @@ public class MainMenuController : MenuBase
     }
 
     /// <summary>
+    /// Turns off the sets when the menu closes
+    /// </summary>
+    protected override void MenuClosedSucessfully()
+    {
+        base.MenuClosedSucessfully();
+        List<MainMenuSetData> openSets = initSets.Where(x => x.Set.activeInHierarchy).ToList();
+        if (openSets.Count > 0)
+        {
+            foreach (MainMenuSetData set in openSets)
+            {
+                set.Set.SetActive(false);
+            }
+        }
+    }
+
+    /// <summary>
     /// Opens a random menu set
     /// </summary>
     /// <exception cref="System.Exception"></exception>
