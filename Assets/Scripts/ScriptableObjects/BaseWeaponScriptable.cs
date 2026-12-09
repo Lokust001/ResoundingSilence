@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brad Dixon, Brenden
-* Last Modified: 12/01/2026
+* Last Modified: 12/09/2026
 * Summary: This is the base scriptable object for all weapon scriptable objects.
 *          Handles the data for the weapons. Acts as a tool to make any kind of weapon.
 * To Do:   Add more variables as needed. Change status effects as needed. 
@@ -24,7 +24,6 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
         None,
         Lore,
         BaseWeaponData,
-        StatusEffects,
         Abilities,
         UpgradeGrid
     }
@@ -681,6 +680,7 @@ public class DecayData
     public float DecayDuration;
     public int DecayTicks;
     public int MaxDecayStacks;
+    public GameObject DecayVFX;
 }
 
 /// <summary>
@@ -694,6 +694,7 @@ public class MarkedData
     public float MarkDuration;
     public List<BuffData> ListOfBuffs;
     public bool AutoMarkTarget;
+    public GameObject MarkedVFX;
 
     public enum MarkType
     {
@@ -736,5 +737,6 @@ public struct BuffData
     public bool InfiniteBuffDuration;
     [HideIf(nameof(InfiniteBuffDuration)), AllowNesting]
     public float BuffDuration;
+    public GameObject BuffVFX;
 }
 #endregion

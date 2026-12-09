@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors:
- * Last Modified: 12/04/2026
+ * Last Modified: 12/09/2026
  * Brief: Executes status effect code for as long as they persist.
  * TODO: Add status effect functinality as needed.
  * ***************************************************************************/
@@ -14,11 +14,14 @@ public class StatusBehaviour : MonoBehaviour
     protected DecayData decayRef;
     int decayTotalDamage = 0;
     int decayDamage;
+    GameObject decayVFX;
+
     int maxDecayDamage;
     float decayTimeElapsed = 0;
     MarkedData markedRef;
     bool isMarked = false;
     float markedTimeElasped = 0;
+    GameObject markedVFX;
 
     /// <summary>
     /// Causes the entity to start taking decay damage
@@ -34,6 +37,11 @@ public class StatusBehaviour : MonoBehaviour
 
         if (!decayApplied)
         {
+            if(decayRef.DecayVFX != null)
+            {
+                decayVFX = Instantiate(decayRef.DecayVFX, transform);
+            }
+
             decayApplied = true;
             StartCoroutine(DecayDamage());
         }
@@ -62,6 +70,10 @@ public class StatusBehaviour : MonoBehaviour
             decayTimeElapsed += delay;
         } while (decayTimeElapsed < decayRef.DecayDuration);
 
+        if (decayRef.DecayVFX != null)
+        {
+            Destroy(decayVFX);
+        }
         decayApplied = false;
     }
 
@@ -79,6 +91,10 @@ public class StatusBehaviour : MonoBehaviour
             return;
         }
 
+        if (markedRef.MarkedVFX != null)
+        {
+            markedVFX = Instantiate(markedRef.MarkedVFX, transform);
+        }
         isMarked = true;
         StartCoroutine(TimeMarked());
     }
@@ -97,6 +113,10 @@ public class StatusBehaviour : MonoBehaviour
 
         isMarked = false;
 
+        if (markedRef.MarkedVFX != null)
+        {
+            Destroy(markedVFX);
+        }
         GenericPublicEvents.RemoveMarkedTarget?.Invoke(this.gameObject);
     }
 
@@ -107,6 +127,11 @@ public class StatusBehaviour : MonoBehaviour
     {
         markedTimeElasped = markedRef.MarkDuration;
         isMarked = false;
+
+        if (markedRef.MarkedVFX != null)
+        {
+            Destroy(markedVFX);
+        }
     }
 
     /// <summary>

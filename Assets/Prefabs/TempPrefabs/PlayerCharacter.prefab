@@ -260,6 +260,7 @@ Transform:
   - {fileID: 6048607674479532933}
   - {fileID: 9188195530493983770}
   - {fileID: 6282627966890305750}
+  - {fileID: 5667491317848485114}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5391874599379188568
@@ -1779,6 +1780,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Crossbow (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 8556073844088731136, guid: f1166cf9b22624d4c8e5aaae3919744d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1906,4 +1911,70 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2214706665553672851, guid: 194a68ce0cdd4f140b3bbc97712b4337, type: 3}
   m_PrefabInstance: {fileID: 5570054818112332054}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &9189661438920522777
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2480801942194616687}
+    m_Modifications:
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6452781362764069100, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: abilityOneIndex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964957202913246183, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+      propertyPath: m_Name
+      value: Scythe
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+--- !u!4 &5667491317848485114 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3543986769538994403, guid: 1b66122ac8f203d41b4b864468dd3f18, type: 3}
+  m_PrefabInstance: {fileID: 9189661438920522777}
   m_PrefabAsset: {fileID: 0}
