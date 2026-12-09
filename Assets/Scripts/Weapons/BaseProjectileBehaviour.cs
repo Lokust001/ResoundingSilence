@@ -1,13 +1,14 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 11/30/2026
+ * Last Modified: 12/09/2026
  * Brief: Handles projectile collision and lifetime
- * TODO:
+ * TODO: I'd like to move the VFX and animations to the scriptable object, so everything is in one spot
  * ***************************************************************************/
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using NaughtyAttributes;
 
 public class BaseProjectileBehaviour : MonoBehaviour
 {
@@ -31,6 +32,24 @@ public class BaseProjectileBehaviour : MonoBehaviour
     [SerializeField] GameObject projectileDestroyVFX;
     [SerializeField] GameObject projectilePierceVFX;
 
+    [SerializeField]
+    bool persistWhenHit;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    GameObject projectileModel;
+    GameObject objectHit = null;
+    bool isPersisting = false;
+    Animator projectileAnimator;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    float timeTillFadeAway = 0;
+
+    [ShowIf(nameof(persistWhenHit))]
+    [SerializeField]
+    float timeToFadeAway = 0;
+
     LayerMask enemyLayer;
 
     /// <summary>
@@ -38,6 +57,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
+        projectileAnimator = GetComponent<Animator>();
         GenericPublicEvents.RestartGame += ForceProjectileDestroy;
     }
 
@@ -47,7 +67,6 @@ public class BaseProjectileBehaviour : MonoBehaviour
     private void OnDisable()
     {
         GenericPublicEvents.RestartGame -= ForceProjectileDestroy;
-
     }
 
     /// <summary>
@@ -123,6 +142,11 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// <param name="other"></param>
     protected void OnTriggerEnter(Collider other)
     {
+        if(isPersisting)
+        {
+            return;
+        }
+
         if (!enemiesHit.Contains(other.gameObject))
         {
             enemiesHit.Add(other.gameObject);
@@ -161,6 +185,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
                 //Destroy when pierce projectile stops doing damage
                 if(myDamage <= 0)
                 {
+                    objectHit = other.gameObject;
                     DestroyProjectile();
                 }
                 
@@ -185,12 +210,13 @@ public class BaseProjectileBehaviour : MonoBehaviour
 
             if(!attackRef.BurstRangedAttack.HasPierce && !attackRef.BurstRangedAttack.HasRicochet)
             {
+                objectHit = other.gameObject;
                 DestroyProjectile();
             }
         }
         else
         {
-            Debug.Log(other.gameObject.name);
+            objectHit = other.gameObject;
             DestroyProjectile();
         }
     }
@@ -249,6 +275,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
         }
         else
         {
+            objectHit = hitEnemy;
             DestroyProjectile();
         }
     }
@@ -373,9 +400,16 @@ public class BaseProjectileBehaviour : MonoBehaviour
         return value >= 1 ? value / 100 : value;
     }
 
+    /// <summary>
+    /// Destroys the projectile when the game is restarted
+    /// </summary>
     protected void ForceProjectileDestroy() 
     {
-        DestroyImmediate(gameObject);
+        if(projectileModel != null)
+        {
+            Destroy(projectileModel);
+        }
+        Destroy(this.gameObject);
     }
 
     /// <summary>
@@ -383,11 +417,98 @@ public class BaseProjectileBehaviour : MonoBehaviour
     /// </summary>
     protected void DestroyProjectile()
     {
+        if(isPersisting)
+        {
+            return;
+        }
+
         if(projectileDestroyVFX != null)
         {
             Instantiate(projectileDestroyVFX, transform.position, Quaternion.identity);
         }
 
+        if(objectHit != null)
+        {
+            StopAllCoroutines();
+            isPersisting = true;
+            GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+            GetComponent<BoxCollider>().enabled = false;
+            projectileAnimator.SetBool("HitSomething", true);
+            return;
+        }
+
+        Destroy(this.gameObject);
+    }
+
+    /// <summary>
+    /// Animation event to spawn in a projectile that sticks in a target
+    /// </summary>
+    protected void SpawnPersistingProjectile()
+    {
+        StartCoroutine(TimeTillFadeAway());
+    }
+
+    /// <summary>
+    /// How much time elapses before the projectile starts to fade out
+    /// </summary>
+    /// <returns></returns>
+    IEnumerator TimeTillFadeAway()
+    {
+        float elapsedTime = 0;
+
+        Vector3 posDisplacement = Vector3.zero;
+
+        if (projectileModel != null && objectHit != null)
+        {
+            posDisplacement = projectileModel.transform.position - objectHit.transform.position;
+        }
+
+        while (elapsedTime < timeTillFadeAway)
+        {
+            if(projectileModel == null || objectHit ==  null)
+            {
+                break;
+            }
+
+            projectileModel.transform.position = objectHit.transform.position + posDisplacement;
+
+            yield return new WaitForFixedUpdate();
+            elapsedTime += Time.fixedDeltaTime;
+        }
+
+        StartCoroutine(TimeToFadeAway(posDisplacement));
+    }
+
+    /// <summary>
+    /// How much time it takes for a projectile to completely fade out
+    /// </summary>
+    /// <returns></returns>
+    IEnumerator TimeToFadeAway(Vector3 posDisplacement)
+    {
+        float elapsedTime = 0;
+        Material projectileMaterial = projectileModel.GetComponent<MeshRenderer>().material;
+        Color emissionColor = projectileMaterial.GetColor("_EmissionColor");
+
+        while (elapsedTime < timeToFadeAway)
+        {
+            if (projectileModel == null || objectHit == null)
+            {
+                break;
+            }
+
+            projectileModel.transform.position = objectHit.transform.position + posDisplacement;
+
+            Color projectileColor = emissionColor;
+            projectileColor.a = Mathf.Lerp(1, 0, (elapsedTime / timeToFadeAway));
+            emissionColor *= Mathf.Lerp(0, -10, (elapsedTime / timeToFadeAway));
+            projectileMaterial.color = projectileColor;
+            projectileMaterial.SetColor("_EmissionColor", emissionColor);
+
+            yield return new WaitForFixedUpdate();
+            elapsedTime += Time.fixedDeltaTime;
+        }
+
+        Destroy(projectileModel);
         Destroy(this.gameObject);
     }
 }
