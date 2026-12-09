@@ -32,8 +32,8 @@ public class AudioManager : BaseManager
     //Sets AudioManager Instance in the scene
     protected void Start()
     {
-        //masterBus = RuntimeManager.GetBus("bus:/");
-        //validateBus(masterBus);
+        masterBus = RuntimeManager.GetBus("bus:/");
+        validateBus(masterBus);
         //musicBus = RuntimeManager.GetBus("bus:/Music");
         //validateBus(musicBus);
         //sfxBus = RuntimeManager.GetBus("bus:/SoundEffects");
@@ -47,6 +47,7 @@ public class AudioManager : BaseManager
             UpdateAllVolumes();
         }
     }
+
 
     public async override Awaitable InitManager()
     {
@@ -75,6 +76,12 @@ public class AudioManager : BaseManager
         UpdateSFXVolume();
         UpdateVocalsVolume();
     }
+
+    public void changeMasterVolume(int volume)
+    {
+        masterBus.setVolume(volume/100f);
+    }
+
     public void UpdateMasterVolume()
     {
         //masterBus.setVolume(SettingsProfile.MasterVolumeScaled * getPausedVolumeMultiplier);
