@@ -14,6 +14,8 @@ public class EnvironmentFader : MonoBehaviour
 {
     private PlayerController playerTransformRef;
 
+    private Coroutine activeFader;
+
     [SerializeField]
     private LayerMask fadeableLayers;
 
@@ -29,6 +31,7 @@ public class EnvironmentFader : MonoBehaviour
     private void OnEnable()
     {
         GenericPublicEvents.PlayerSpawnedIn += GetPlayerTransform;
+        GenericPublicEvents.ReturnToMainMenu += StopCameraRaycast;
     }
 
     /// <summary>
@@ -37,9 +40,18 @@ public class EnvironmentFader : MonoBehaviour
     /// <param name="player"></param>
     private void GetPlayerTransform(PlayerController player)
     {
-        GenericPublicEvents.PlayerSpawnedIn -= GetPlayerTransform;
+        //GenericPublicEvents.PlayerSpawnedIn -= GetPlayerTransform;
         playerTransformRef = player;
-        StartCoroutine(CameraRaycast());
+        activeFader = StartCoroutine(CameraRaycast());
+    }
+
+    /// <summary>
+    /// Manually stop camera raycast on returning to main menu
+    /// </summary>
+    private void StopCameraRaycast() 
+    {
+        StopCoroutine(activeFader);
+        activeFader = null;
     }
 
     /// <summary>
@@ -48,6 +60,7 @@ public class EnvironmentFader : MonoBehaviour
     private void OnDestroy()
     {
         GenericPublicEvents.PlayerSpawnedIn -= GetPlayerTransform;
+        GenericPublicEvents.ReturnToMainMenu -= StopCameraRaycast;
     }
 
     /// <summary>
@@ -59,7 +72,7 @@ public class EnvironmentFader : MonoBehaviour
         Stack<TransparentEnvironment> playerObscuringObjects = new();
         Stack<TransparentEnvironment> targetsToRemove = new();
 
-        while (true)
+        while (activeFader != null)
         {
             //Calculate the direction of the player from the camera
             Vector3 directionOfPlayer = playerTransformRef.transform.position - transform.position;

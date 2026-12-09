@@ -95,7 +95,6 @@ public class Enemy : StatusBehaviour
     /// </summary>
     public void EnableEnemy()
     {
-        InvokeHealthChanged();
         aggroTrigger.EnemyTriggerActivated += AggroEnemy;
         foreach (ICustomEnabler entity in GetComponentsInChildren<ICustomEnabler>(true))
         {
@@ -401,6 +400,8 @@ public class Enemy : StatusBehaviour
     /// </summary>
     public void InvokeHealthChanged() 
     {
+        if (!debuggingBehavior.enabled)
+            debuggingBehavior.enabled = true;
         healthChanged?.Invoke(enemyData.enemyHealth, enemyData.enemyMaxHealth);
     }
 
