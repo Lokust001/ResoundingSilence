@@ -487,10 +487,7 @@ public class BaseProjectileBehaviour : MonoBehaviour
     {
         float elapsedTime = 0;
         Material projectileMaterial = projectileModel.GetComponent<MeshRenderer>().material;
-        //projectileMaterial.DisableKeyword("_EMISSION");
         Color emissionColor = projectileMaterial.GetColor("_EmissionColor");
-
-        //projectileTexture.
 
         while (elapsedTime < timeToFadeAway)
         {
@@ -506,8 +503,6 @@ public class BaseProjectileBehaviour : MonoBehaviour
             emissionColor *= Mathf.Lerp(0, -10, (elapsedTime / timeToFadeAway));
             projectileMaterial.color = projectileColor;
             projectileMaterial.SetColor("_EmissionColor", emissionColor);
-
-            //projectileModel.GetComponent<MeshRenderer>().material = projectileMaterial;
 
             yield return new WaitForFixedUpdate();
             elapsedTime += Time.fixedDeltaTime;
