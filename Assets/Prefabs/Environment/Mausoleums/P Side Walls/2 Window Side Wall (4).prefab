@@ -88,6 +88,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2 Window Side Wall (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 3019661995606539332, guid: d9ae44210a820cf4994475d0b619a9db, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -98,6 +102,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3019661995606539332, guid: d9ae44210a820cf4994475d0b619a9db, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5377098925701995749}
+    - targetCorrespondingSourceObject: {fileID: 3019661995606539332, guid: d9ae44210a820cf4994475d0b619a9db, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4837053462744050395}
   m_SourcePrefab: {fileID: 100100000, guid: d9ae44210a820cf4994475d0b619a9db, type: 3}
 --- !u!1 &4439591726492434189 stripped
 GameObject:
@@ -141,3 +148,17 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: -14.112, y: 209.87201, z: 21.205002}
   m_TimeToStationary: 0.5
+--- !u!114 &4837053462744050395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4439591726492434189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4
