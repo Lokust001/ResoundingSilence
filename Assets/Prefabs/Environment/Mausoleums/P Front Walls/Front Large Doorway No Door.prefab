@@ -331,6 +331,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[4]'
       value: 
       objectReference: {fileID: 2100000, guid: 77872f16abd93894bbb7b8510249b53e, type: 2}
+    - target: {fileID: 4921621219477493647, guid: 8f01375709937e645aca5cd4fafb82bf, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -344,6 +348,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4921621219477493647, guid: 8f01375709937e645aca5cd4fafb82bf, type: 3}
       insertIndex: -1
       addedObject: {fileID: 320897430246292585}
+    - targetCorrespondingSourceObject: {fileID: 4921621219477493647, guid: 8f01375709937e645aca5cd4fafb82bf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 944418989790145986}
   m_SourcePrefab: {fileID: 100100000, guid: 8f01375709937e645aca5cd4fafb82bf, type: 3}
 --- !u!1 &3347591386863427443 stripped
 GameObject:
@@ -392,6 +399,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 210.54611, y: 625.24963, z: 64.93434}
   m_Center: {x: 226.28307, y: 312.33295, z: -0.00019371511}
+--- !u!114 &944418989790145986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3347591386863427443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4
 --- !u!4 &5306271843929108902 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -6657517695768921766, guid: 8f01375709937e645aca5cd4fafb82bf, type: 3}

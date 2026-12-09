@@ -379,6 +379,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[5]'
       value: 
       objectReference: {fileID: 2100000, guid: dc353cef8fed85140bd83a4e272a1460, type: 2}
+    - target: {fileID: -6731338835464433072, guid: 382fb59801827c34487f439369b486fc, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 382fb59801827c34487f439369b486fc, type: 3}
       propertyPath: m_Name
       value: Front Small Doorway Open
@@ -396,6 +400,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6731338835464433072, guid: 382fb59801827c34487f439369b486fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1172301595657582230}
+    - targetCorrespondingSourceObject: {fileID: -6731338835464433072, guid: 382fb59801827c34487f439369b486fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2033099394998290682}
   m_SourcePrefab: {fileID: 100100000, guid: 382fb59801827c34487f439369b486fc, type: 3}
 --- !u!4 &8304091704225869087 stripped
 Transform:
@@ -449,3 +456,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 61.698826, y: 624.0157, z: 237.81842}
   m_Center: {x: -7.390091, y: 306.70505, z: 213.7}
+--- !u!114 &2033099394998290682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8685227701181255886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.1
