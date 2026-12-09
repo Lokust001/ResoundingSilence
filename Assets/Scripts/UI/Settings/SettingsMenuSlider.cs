@@ -83,5 +83,6 @@ public class SettingsMenuSlider : MonoBehaviour
     {
         slide.value = currentValue;
         field.text = $"{currentValue}";
+        AudioManager.Instance.changeMasterVolume(currentValue);
     }
 }
