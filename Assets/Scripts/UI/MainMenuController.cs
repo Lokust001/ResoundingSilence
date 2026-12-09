@@ -39,6 +39,22 @@ public class MainMenuController : MenuBase
     }
 
     /// <summary>
+    /// destroys all the menu sets
+    /// </summary>
+    protected override void OnDestroy()
+    {
+        if (initSets.Count > 0)
+        {
+            foreach (MainMenuSetData data in initSets)
+            {
+                Destroy(data.Set);
+            }
+        }
+        
+    }
+
+
+    /// <summary>
     /// opens a set when the menu turns on
     /// </summary>
     protected override void MenuOpenedSucessfully()
