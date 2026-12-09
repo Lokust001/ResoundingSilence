@@ -36,6 +36,10 @@ public class EquippingBaseMenu : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
+        if (IsHoldingItem)
+        {
+            CancelCarry();
+        }
         InputPublicEvents.Cancel -= HandleCancel;
     }
 
@@ -63,6 +67,11 @@ public class EquippingBaseMenu : MonoBehaviour
         {
             CancelCarry();
             return;
+        }
+
+        if (target is InventoryItemSlot)
+        {
+            CancelCarry();
         }
 
         //try to place the item
@@ -121,6 +130,12 @@ public class EquippingBaseMenu : MonoBehaviour
     /// <param name="target"></param>
     private void TryPlace(HolderSlot target)
     {
+        if (target is InventoryItemSlot slot)
+        {
+            ReturnCarriedItemToOwner();
+            return;
+        }
+
         if (!target.CanAcceptItem(carriedItem))
         {
             return;
@@ -209,7 +224,7 @@ public class EquippingBaseMenu : MonoBehaviour
     {
         if (IsHoldingItem)
         {
-            return;
+            CancelCarry();
         }
 
         if (!TryPickup(source))
@@ -297,19 +312,43 @@ public class EquippingBaseMenu : MonoBehaviour
     {
         CarriedVisual.Hide();
     }
+
+    /// <summary>
+    /// Returns whatever is being held to the owner
+    /// </summary>
+    public void ReturnCarriedItemToOwner()
+    {
+        if (!IsHoldingItem)
+        {
+            return;
+        }
+
+        if (carriedItem.Owner == null || carriedItem.scriptable == null)
+        {
+            return;
+        }
+
+        if (!carriedItem.Owner.CanAcceptItem(carriedItem))
+        {
+            return;
+        }
+
+        carriedItem.Owner.TryPlace(carriedItem);
+        FinishCarry();
+    }
 }
 
 public struct ItemTransfer
 {
     public BaseUIMovableScriptable scriptable { get; private set; }
-    public HolderSlot Owner { get; private set; }
+    public InventoryItemSlot Owner { get; private set; }
 
     /// <summary>
     /// constructor
     /// </summary>
     /// <param name="scriptable"></param>
     /// <param name="owner"></param>
-    public ItemTransfer(BaseUIMovableScriptable scriptable, HolderSlot owner)
+    public ItemTransfer(BaseUIMovableScriptable scriptable, InventoryItemSlot owner)
     {
         this.scriptable = scriptable;
         Owner = owner;
