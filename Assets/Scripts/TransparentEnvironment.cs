@@ -1,7 +1,13 @@
+/******************************************************************************
+ * Author: Dalsten Yan
+ * Contributors: 
+ * Last Modified: 12/09/2026
+ * Brief: Fades the material attached to this object in and out
+ * TODO:
+ * ***************************************************************************/
 using NaughtyAttributes;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Rendering.RenderGraphModule;
 
 public class TransparentEnvironment : MonoBehaviour
 {
@@ -21,6 +27,9 @@ public class TransparentEnvironment : MonoBehaviour
 
     private Coroutine currentFadeCoroutine;
 
+    /// <summary>
+    /// Grab necessary components and set default values
+    /// </summary>
     private void Awake()
     {
         objectRenderer = GetComponent<Renderer>();
@@ -30,29 +39,38 @@ public class TransparentEnvironment : MonoBehaviour
         currentOpacity = rendererColor.a;
     }
 
-    [Button("Fade In")]
-    public void FadeIn() 
+    /// <summary>
+    /// Fades the object in to its normal alpha after being faded out
+    /// </summary>
+    public void FadeIn()
     {
         if (currentFadeCoroutine != null)
             StopCoroutine(currentFadeCoroutine);
         StartCoroutine(ChangeOpacity(1.0f));
     }
 
-    [Button("Fade Out")]
-    public void FadeOut() 
+    /// <summary>
+    /// Fades the object out in to its faded alpha after being at its normal alpha
+    /// </summary>
+    public void FadeOut()
     {
         if (currentFadeCoroutine != null)
             StopCoroutine(currentFadeCoroutine);
         StartCoroutine(ChangeOpacity(targetedFadedOpacity));
     }
 
-    private IEnumerator ChangeOpacity(float opacityToBecome) 
+    /// <summary>
+    /// Coroutine that changes the opacity of the object over time
+    /// </summary>
+    /// <param name="opacityToBecome"></param>
+    /// <returns></returns>
+    private IEnumerator ChangeOpacity(float opacityToBecome)
     {
 
         float currTime = 0;
-        while (currTime < fadeTime) 
+        while (currTime < fadeTime)
         {
-            SetOpacityVariables( Mathf.Lerp(currentOpacity, opacityToBecome, currTime / fadeTime) );
+            SetOpacityVariables(Mathf.Lerp(currentOpacity, opacityToBecome, currTime / fadeTime));
             yield return null;
             currTime += Time.deltaTime;
         }
@@ -61,7 +79,11 @@ public class TransparentEnvironment : MonoBehaviour
 
     }
 
-    private void SetOpacityVariables(float opacityToSet) 
+    /// <summary>
+    /// Helper function that sets all alpha-corresponding variables
+    /// </summary>
+    /// <param name="opacityToSet"></param>
+    private void SetOpacityVariables(float opacityToSet)
     {
         rendererColor.a = currentOpacity = opacityToSet;
         mpb.SetColor(colorPropertyID, rendererColor);
