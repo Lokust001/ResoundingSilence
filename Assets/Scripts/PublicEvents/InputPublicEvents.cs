@@ -88,5 +88,7 @@ public static class InputPublicEvents
 
     public static Action Cancel;
 
+    public static Action UIMenuInteract;
+
     #endregion
 }

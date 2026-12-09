@@ -698,7 +698,7 @@ public class InputManager : BaseManager
     /// <param name="obj"></param>
     private void UIInteract_performed(InputAction.CallbackContext obj)
     {
-        InputPublicEvents.InteractPressed?.Invoke();
+        InputPublicEvents.UIMenuInteract?.Invoke();
     }
 
     /// <summary>
