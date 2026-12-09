@@ -67,6 +67,7 @@ public class MusicManager : BaseManager
     {
         BGM.setParameterByName("musicstate", 1);
         BGM.start();
+        BGM.setVolume(.4f);
     }
 
 
