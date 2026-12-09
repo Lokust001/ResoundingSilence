@@ -9,6 +9,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using NaughtyAttributes;
+using FMODUnity;
 
 public class BaseProjectileBehaviour : MonoBehaviour
 {
@@ -31,6 +32,8 @@ public class BaseProjectileBehaviour : MonoBehaviour
 
     [SerializeField] GameObject projectileDestroyVFX;
     [SerializeField] GameObject projectilePierceVFX;
+    [field: SerializeField] public EventReference DamageDelt { get; private set; }
+
 
     [SerializeField]
     bool persistWhenHit;
@@ -159,12 +162,15 @@ public class BaseProjectileBehaviour : MonoBehaviour
         {
             //replace with the enemy taking damage
             other.GetComponent<Enemy>().EnemyTakeDamage(myDamage);
+            AudioManager.Instance.PlayOneShot(DamageDelt);
 
-            if(attackRef.HasLifesteal)
+
+            if (attackRef.HasLifesteal)
             {
                 int healValue = Mathf.CeilToInt(myDamage * ConvertToPercentage(attackRef.WeaponLifeSteal.LifestealPercent));
 
                 //TODO Replace with heal player
+                AudioManager.Instance.PlayOneShot(FMODEvents.Instance.LifeSteal);
                 PlayerManager.Instance.ChangePlayerHealth(healValue);
             }
 
