@@ -339,6 +339,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Front Large Doorway Open
       objectReference: {fileID: 0}
+    - target: {fileID: 1144494883931520439, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 8063716515009802060, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
       propertyPath: m_LocalPosition.x
       value: -118
@@ -360,6 +364,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1144494883931520439, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 943225631114566266}
+    - targetCorrespondingSourceObject: {fileID: 1144494883931520439, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1133017758979276548}
   m_SourcePrefab: {fileID: 100100000, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
 --- !u!1 &1513148746529166180 stripped
 GameObject:
@@ -408,6 +415,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 79.988686, y: 626.74646, z: 220.36649}
   m_Center: {x: 13.826817, y: 311.07898, z: 221.37222}
+--- !u!114 &1133017758979276548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513148746529166180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4
 --- !u!4 &8427866296952258975 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8063716515009802060, guid: 85764b2cc6182084dac0622c68cd06bd, type: 3}
