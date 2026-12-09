@@ -11,6 +11,8 @@ public class Interactable : MonoBehaviour
 {
     public UnityEvent interactionAction;
     private bool inRange = false;
+
+    private PlayerController player;
     /// <summary>
     /// Adds the InteractPressed Action to this script's Interact method
     /// </summary>
@@ -47,7 +49,11 @@ public class Interactable : MonoBehaviour
         if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = true;
-            controller.InteractableNowInRange(gameObject);
+            if (player == null)
+            {
+                player = controller;
+            }
+            player.InteractableNowInRange(gameObject);
         }
             
 
@@ -62,9 +68,19 @@ public class Interactable : MonoBehaviour
         if (other.TryGetComponent<PlayerController>(out var controller))
         {
             inRange = false;
-            controller.InteractableOutOfRange(gameObject);
+            if (player == null)
+            {
+                player = controller;
+            }
+            player.InteractableOutOfRange(gameObject);
         }
     }
 
-
+    /// <summary>
+    /// leaves from the player interact
+    /// </summary>
+    private void OnDestroy()
+    {
+        player?.InteractableOutOfRange(gameObject);
+    }
 }
