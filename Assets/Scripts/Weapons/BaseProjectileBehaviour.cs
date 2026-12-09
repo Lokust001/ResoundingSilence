@@ -1,7 +1,7 @@
 /******************************************************************************
  * Author: Brad Dixon
  * Contributors: Brenden
- * Last Modified: 12/08/2026
+ * Last Modified: 12/09/2026
  * Brief: Handles projectile collision and lifetime
  * TODO: I'd like to move the VFX and animations to the scriptable object, so everything is in one spot
  * ***************************************************************************/
@@ -456,30 +456,41 @@ public class BaseProjectileBehaviour : MonoBehaviour
     {
         float elapsedTime = 0;
 
-        while(elapsedTime < timeTillFadeAway)
+        Vector3 posDisplacement = Vector3.zero;
+
+        if (projectileModel != null && objectHit != null)
+        {
+            posDisplacement = projectileModel.transform.position - objectHit.transform.position;
+        }
+
+        while (elapsedTime < timeTillFadeAway)
         {
             if(projectileModel == null || objectHit ==  null)
             {
                 break;
             }
 
-            projectileModel.transform.position = objectHit.transform.position;
+            projectileModel.transform.position = objectHit.transform.position + posDisplacement;
 
             yield return new WaitForFixedUpdate();
             elapsedTime += Time.fixedDeltaTime;
         }
 
-        StartCoroutine(TimeToFadeAway());
+        StartCoroutine(TimeToFadeAway(posDisplacement));
     }
 
     /// <summary>
     /// How much time it takes for a projectile to completely fade out
     /// </summary>
     /// <returns></returns>
-    IEnumerator TimeToFadeAway()
+    IEnumerator TimeToFadeAway(Vector3 posDisplacement)
     {
         float elapsedTime = 0;
         Material projectileMaterial = projectileModel.GetComponent<MeshRenderer>().material;
+        //projectileMaterial.DisableKeyword("_EMISSION");
+        Color emissionColor = projectileMaterial.GetColor("_EmissionColor");
+
+        //projectileTexture.
 
         while (elapsedTime < timeToFadeAway)
         {
@@ -488,11 +499,15 @@ public class BaseProjectileBehaviour : MonoBehaviour
                 break;
             }
 
-            projectileModel.transform.position = objectHit.transform.position;
+            projectileModel.transform.position = objectHit.transform.position + posDisplacement;
 
-            Color projectileColor = projectileMaterial.color;
+            Color projectileColor = emissionColor;
             projectileColor.a = Mathf.Lerp(1, 0, (elapsedTime / timeToFadeAway));
+            emissionColor *= Mathf.Lerp(0, -10, (elapsedTime / timeToFadeAway));
             projectileMaterial.color = projectileColor;
+            projectileMaterial.SetColor("_EmissionColor", emissionColor);
+
+            //projectileModel.GetComponent<MeshRenderer>().material = projectileMaterial;
 
             yield return new WaitForFixedUpdate();
             elapsedTime += Time.fixedDeltaTime;
