@@ -19,6 +19,12 @@ public class MainMenuController : MenuBase
     [SerializeField]
     private GameObject testingMenuContainer;
 
+    [SerializeField]
+    private GameObject CreditsContainer;
+
+    [SerializeField]
+    private GameObject mainContainer;
+
     public List<MainMenuSetData> sets = new();
 
     private List<MainMenuSetData> uninitSets = new();
@@ -30,6 +36,10 @@ public class MainMenuController : MenuBase
     /// </summary>
     private void Awake()
     {
+        CreditsContainer.SetActive(false);
+        mainContainer.SetActive(true);
+
+
         for (int i = 0; i < sets.Count; i++)
         {
             sets[i].ID = i;
@@ -164,13 +174,14 @@ public class MainMenuController : MenuBase
 
     /// <summary>
     /// opens/closes the credits menu
-    /// 
-    /// 
-    /// DOES NOT WORK RN
     /// </summary>
     public void ToggleCredits()
     {
-        Debug.Log("Toggling Credits");
+        bool turnOn = CreditsContainer.activeInHierarchy;
+
+        CreditsContainer.SetActive(!turnOn);
+        mainContainer.SetActive(turnOn);
+        PickRandomMainMenuSet();
     }
 
     /// <summary>

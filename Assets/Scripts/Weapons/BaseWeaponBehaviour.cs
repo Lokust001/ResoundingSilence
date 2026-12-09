@@ -325,7 +325,6 @@ public class BaseWeaponBehaviour : MonoBehaviour
     virtual protected IEnumerator AttackDelay()
     {
         okToAnimationCancel = true;
-
         yield return new WaitForSeconds(ThisWeaponData.ComboAttacks[comboIndex - 1].AttackCooldown);
         if (comboIndex >= attackAnimations.Count)
         {
