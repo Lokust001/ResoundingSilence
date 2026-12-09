@@ -72,8 +72,7 @@ public class InventoryItemSlot : HolderSlot
     {
         return transfer.IsValid &&
                transfer.Owner == this &&
-               transfer.scriptable == OwnedScriptable &&
-               ScriptableIsCarried;
+               transfer.scriptable == OwnedScriptable;
     }
 
     /// <summary>
