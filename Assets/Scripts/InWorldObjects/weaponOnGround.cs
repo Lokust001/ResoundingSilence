@@ -84,6 +84,9 @@ public class weaponOnGround : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// leaves from the player interact
+    /// </summary>
     private void OnDestroy()
     {
         player.InteractableOutOfRange(gameObject);
