@@ -142,6 +142,13 @@ public class PlayerHUDController : MenuBase
     /// <param name="weapon"></param>
     private void NewWeaponEnabled(BaseWeaponBehaviour weapon)
     {
+        if (weapon.ThisWeaponData != MidRunDataManager.Instance.equippedWeapons[
+            PlayerManager.Instance.weaponOnePulledOut ? 0 : 1
+            ])
+        {
+            return;
+        }
+
         UIPublicEvents.ChangeCooldownImages?.Invoke(
             weapon.ThisWeaponData.editableAbilities[weapon.GetComponent<BaseWeaponAbilityBehaviour>().abilityOneIndex].AbilityImage,
             weapon.ThisWeaponData.editableAbilities[weapon.GetComponent<BaseWeaponAbilityBehaviour>().abilityOneIndex].BackgroundImage,
