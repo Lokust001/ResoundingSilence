@@ -1,7 +1,7 @@
 /*
 * Author: Brenden
 * Contributors: 
-* Last Modified: 11/20/2026
+* Last Modified: 12/7/2026
 * Summary: holds the stat buffs per weapon, and sends them out as needed
 * To Do: make it work with terot cards and buff objects
 */
@@ -118,7 +118,7 @@ public class WeaponStatBuffs : MonoBehaviour
     /// <param name="behaviour"></param>
     private void setStatBuffs(BaseWeaponBehaviour behaviour)
     {
-        if (behaviour.ThisWeaponData == weaponScriptable)
+        if (weaponScriptable != null && behaviour.ThisWeaponData == weaponScriptable)
         {
             sendPlayerModifiers();
             sendWeaponMods();

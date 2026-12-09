@@ -46,6 +46,7 @@ public class MapManager : BaseManager
         await base.DeconstructManager();
 
         Destroy(spawnedMap.gameObject);
+        spawnedMap = null;
 
         await Task.CompletedTask;
     }
@@ -79,6 +80,9 @@ public class MapManager : BaseManager
     private void SpawnMapLayout()
     {
         int rand = Random.Range(0, maps.Count);
-        spawnedMap = Instantiate(maps[rand],Vector3.zero, Quaternion.identity, transform);
+        if(spawnedMap == null)
+        {
+            spawnedMap = Instantiate(maps[rand], Vector3.zero, Quaternion.identity, transform);
+        }
     }
 }
