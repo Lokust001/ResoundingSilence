@@ -1,7 +1,7 @@
 /*
 * Author: Tyler
 * Contributors: Brenden, Brad Dixon
-* Last Modified: 12/3/2026
+* Last Modified: 12/7/2026
 * Summary: This is a database that will hold all of the data needed mid run.
 * To Do:   N/A
 */
@@ -130,10 +130,8 @@ public class MidRunDataManager : BaseManager
     {
         await base.DeconstructManager();
 
-        foreach (PinScriptable pin in pinInventory)
-        {
-            RemovePinFromInventory(pin);
-        }
+        pinInventory.Clear();
+
         SetUpTarotDict();
 
         await Task.CompletedTask;
