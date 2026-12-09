@@ -46,7 +46,7 @@ public class HuntBoardUIMenu : MenuBase
     {
         base.TearDownPublicEvents();
         UIPublicEvents.UpdateHuntBoardData -= UpdateHuntBoardData;
-        InputPublicEvents.InteractPressed -= CloseMenu;
+        InputPublicEvents.UIMenuInteract -= CloseMenu;
         InputPublicEvents.ControllerEnabled -= ControllerSupportEnabled;
         InputPublicEvents.KeyboardMouseEnabled -= KBMEnabled;
     }
@@ -67,7 +67,7 @@ public class HuntBoardUIMenu : MenuBase
         if (SideObjectiveManager.Instance.currentHuntObjectives.Contains(obj))
         {
             ObjectiveText.text += $"\nProgress: {obj.huntEnemiesProgress} / {obj.huntedEnemiesGoal}";
-            InputPublicEvents.InteractPressed += CloseMenu;
+            InputPublicEvents.UIMenuInteract += CloseMenu;
             return;
         }
 
@@ -80,7 +80,7 @@ public class HuntBoardUIMenu : MenuBase
             }
             else
             {
-                InputPublicEvents.InteractPressed += CloseMenu;
+                InputPublicEvents.UIMenuInteract += CloseMenu;
             }
 
             return;
@@ -96,7 +96,7 @@ public class HuntBoardUIMenu : MenuBase
         }
         else
         {
-            InputPublicEvents.InteractPressed += CloseMenu;
+            InputPublicEvents.UIMenuInteract += CloseMenu;
         }
 
         rewardText.gameObject.SetActive(true);
@@ -151,7 +151,7 @@ public class HuntBoardUIMenu : MenuBase
     /// </summary>
     private void ControllerSupportEnabled()
     {
-        InputPublicEvents.InteractPressed -= CloseMenu;
+        InputPublicEvents.UIMenuInteract -= CloseMenu;
     }
 
     /// <summary>
@@ -159,6 +159,6 @@ public class HuntBoardUIMenu : MenuBase
     /// </summary>
     private void KBMEnabled()
     {
-        InputPublicEvents.InteractPressed += CloseMenu;
+        InputPublicEvents.UIMenuInteract += CloseMenu;
     }
 }

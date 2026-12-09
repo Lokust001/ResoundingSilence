@@ -6,25 +6,34 @@
 * To Do:   N/A
 */
 
-using System;
+using DG.Tweening;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class WeaponSwappingManager : MenuBase
 {
+    private RectTransform sliderRectTrans => weaponSelectionSlider.transform as RectTransform;
+
     [SerializeField]
     private Image weaponSelectionSlider;
 
     [SerializeField]
-    private List<SelectableBase> weaponSelectButtons;
+    private TMP_Text newWeaponText;
 
-    private bool firstWeaponSelect = true;
+    [SerializeField]
+    private List<SelectableBase> weaponSelectButtons;
     private Vector2 defaultWeaponSelectPos;
 
     private bool initialized;
+
+    private Sequence sliderMoveTween;
+
+    [SerializeField]
+    private float sliderMoveDuration;
+
+    private bool firstMove = true;
 
     /// <summary>
     /// sets the text on the buttons when the menu opens
@@ -36,11 +45,9 @@ public class WeaponSwappingManager : MenuBase
         if (!initialized)
         {
             initialized = true;
-            firstWeaponSelect = true;
-            defaultWeaponSelectPos = weaponSelectionSlider.transform.position;
-            weaponSelectionSlider.gameObject.SetActive(false);
+            defaultWeaponSelectPos = sliderRectTrans.position;
         }
-        
+
         for (int i = 0; i < MidRunDataManager.Instance.equippedWeapons.Count; i++)
         {
             if (MidRunDataManager.Instance.equippedWeapons[i] != null)
@@ -48,6 +55,9 @@ public class WeaponSwappingManager : MenuBase
                 weaponSelectButtons[i].GetComponentInChildren<TMP_Text>().text = MidRunDataManager.Instance.equippedWeapons[i].WeaponName;
             }
         }
+
+        newWeaponText.text = MidRunDataManager.Instance.weaponSwappingContainer != null 
+            ? MidRunDataManager.Instance.weaponSwappingContainer.weapon.WeaponName : string.Empty;
     }
 
     /// <summary>
@@ -56,7 +66,25 @@ public class WeaponSwappingManager : MenuBase
     /// <param name="select"></param>
     public void SelectableSelected(SelectableBase select)
     {
-        weaponSelectionSlider.transform.position = new Vector2(select.transform.position.x, defaultWeaponSelectPos.y);
+        if (firstMove)
+        {
+            firstMove = false;
+            return;
+        }
+
+        sliderMoveTween?.Kill();
+
+        sliderMoveTween = DOTween.Sequence();
+
+        sliderMoveTween.SetUpdate(true);
+
+        sliderMoveTween.Append(sliderRectTrans.DOMove(
+            new Vector2(select.transform.position.x, defaultWeaponSelectPos.y), sliderMoveDuration)).SetEase(Ease.OutCubic);
+
+        sliderMoveTween.OnComplete(() =>
+        {
+            sliderMoveTween = null;
+        });
     }
 
     /// <summary>
@@ -65,13 +93,12 @@ public class WeaponSwappingManager : MenuBase
     protected override void MenuClosedSucessfully()
     {
         base.MenuClosedSucessfully();
-        if (firstWeaponSelect)
-        {
-            firstWeaponSelect = false;
-            weaponSelectionSlider.gameObject.SetActive(true);
-        }
+
+        firstMove = true;
+        sliderMoveTween?.Kill();
         MidRunDataManager.Instance.weaponSwappingContainer = null;
         weaponSelectionSlider.transform.position = defaultWeaponSelectPos;
+
     }
 
     /// <summary>
@@ -82,5 +109,17 @@ public class WeaponSwappingManager : MenuBase
     {
         MidRunDataManager.Instance.weaponSwappingContainer.ReplaceDroppedWeapon(i);
         CloseMenu();
+    }
+
+    protected override void SetUpPublicEvents()
+    {
+        base.SetUpPublicEvents();
+        InputPublicEvents.UIMenuInteract += CloseMenu;
+    }
+
+    protected override void TearDownPublicEvents()
+    {
+        base.TearDownPublicEvents();
+        InputPublicEvents.UIMenuInteract -= CloseMenu;
     }
 }
