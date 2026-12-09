@@ -11,7 +11,6 @@ using NaughtyAttributes;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class UIManager : BaseManager
@@ -290,7 +289,7 @@ public class UIManager : BaseManager
 
         TurnOnCurrentMenus();
 
-        if (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup())
+        if (CurrentMenuType != UiMenuType.MainMenu && (CurrentlyInFullscreenMenu() || IsCurrentMenuFullscreenPopup()))
         {
             Time.timeScale = 0.0f;
         }
@@ -298,7 +297,7 @@ public class UIManager : BaseManager
         {
             Time.timeScale = 1.0f;
         }
-        
+
         foreach (MenuBase menu in currentlyOpenedMenus)
         {
             menu.gameObject.SetActive(true);
@@ -376,7 +375,7 @@ public class UIManager : BaseManager
         OpenMenus();
     }
 
-    
+
 
     #endregion
 
@@ -445,7 +444,7 @@ public class UIManager : BaseManager
             throw new System.Exception("No menus opened");
         }
 
-        return (menuStack.Peek() == UiMenuType.WeaponSwapping || 
+        return (menuStack.Peek() == UiMenuType.WeaponSwapping ||
                 menuStack.Peek() == UiMenuType.HuntBoard);
     }
 

@@ -121,6 +121,14 @@ public class EnemyWaveSpawner : BaseSpawner
     }
 
     /// <summary>
+    /// leaves from the player interact
+    /// </summary>
+    private void OnDestroy()
+    {
+        player.InteractableOutOfRange(gameObject);
+    }
+
+    /// <summary>
     /// Called when the player presses the interact key, only calls end encounter under specific circumstances
     /// </summary>
     public void AttemptEndEncounterInteraction()

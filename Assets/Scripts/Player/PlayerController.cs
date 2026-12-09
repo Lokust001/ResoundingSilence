@@ -695,8 +695,14 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// shows popup
+    /// </summary>
+    /// <param name="interactable"></param>
     public void InteractableNowInRange(GameObject interactable)
     {
+        interactablesInRange.RemoveNullsFromList();
+
         if (interactablesInRange.Contains(interactable))
         {
             return;
@@ -707,8 +713,14 @@ public class PlayerController : MonoBehaviour
         InteractPopup.SetActive(true);
     }
 
+    /// <summary>
+    /// removes popup
+    /// </summary>
+    /// <param name="interactable"></param>
     public void InteractableOutOfRange(GameObject interactable)
     {
+        interactablesInRange.RemoveNullsFromList();
+
         if (!interactablesInRange.Remove(interactable))
         {
             return;
