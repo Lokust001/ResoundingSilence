@@ -88,8 +88,60 @@ PrefabInstance:
       propertyPath: m_Name
       value: Front Small Doorway Closed
       objectReference: {fileID: 0}
+    - target: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3807770863826331261}
+    - targetCorrespondingSourceObject: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7212306695849064638}
   m_SourcePrefab: {fileID: 100100000, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+--- !u!1 &8854747216465744026 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+  m_PrefabInstance: {fileID: 4346762508073936338}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &3807770863826331261
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8854747216465744026}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 64.93434, y: 624.01575, z: 663.112}
+  m_Center: {x: 0, y: 314.30603, z: 0.000030517556}
+--- !u!208 &7212306695849064638
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8854747216465744026}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 32.467003, y: 312.00803, z: 331.55603}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 314.306, z: 0}
+  m_TimeToStationary: 0.5
