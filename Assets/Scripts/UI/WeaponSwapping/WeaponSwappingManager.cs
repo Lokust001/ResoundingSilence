@@ -110,4 +110,16 @@ public class WeaponSwappingManager : MenuBase
         MidRunDataManager.Instance.weaponSwappingContainer.ReplaceDroppedWeapon(i);
         CloseMenu();
     }
+
+    protected override void SetUpPublicEvents()
+    {
+        base.SetUpPublicEvents();
+        InputPublicEvents.UIMenuInteract += CloseMenu;
+    }
+
+    protected override void TearDownPublicEvents()
+    {
+        base.TearDownPublicEvents();
+        InputPublicEvents.UIMenuInteract -= CloseMenu;
+    }
 }
