@@ -10,6 +10,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using NaughtyAttributes;
+using Unity.VisualScripting;
 
 public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 {
@@ -288,6 +289,7 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
 
         GameObject spawnedProjectile = Instantiate(rData.BurstRangedAttack.AttackProjectiles[pIndex].ProjectilePrefab, transform.position, Quaternion.LookRotation(bulletDir.normalized, Vector3.up));
+        AudioManager.Instance.PlayOneShot(ThisWeaponData.ComboAttacks[comboIndex - 1].AttackSound);
         spawnedProjectile.GetComponent<BaseProjectileBehaviour>().SetData(rData, damage, ThisWeaponData.EnemyLayer);
         spawnedProjectile.GetComponent<Rigidbody>().linearVelocity = bulletDir.normalized * rData.BurstRangedAttack.AttackProjectiles[pIndex].ProjectileSpeed;
 
@@ -374,6 +376,8 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                 DealMeleeDamage(Physics.OverlapBox(c.bounds.center, c.bounds.extents, Quaternion.identity, ThisWeaponData.EnemyLayer), rData, damage);
             }
         }
+        AudioManager.Instance.PlayOneShot(ThisWeaponData.ComboAttacks[comboIndex - 1].AttackSound);
+
 
         //If the weapon has multiple bursts fire them
         if (hasBurst)
@@ -448,6 +452,8 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
 
         AbilityBaseScriptable abilityOne = ThisWeaponData.editableAbilities[abilityOneIndex];
 
+        AudioManager.Instance.PlayOneShot(FMODEvents.Instance.abilitySelect);
+
         //If in a state where we can't cast abilities, exit function
         if((inEndLag || !okToAnimationCancel) || (!abilityOneActive && !abilityOneReady))
         {
@@ -521,6 +527,9 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
         }
 
         AbilityBaseScriptable abilityTwo = ThisWeaponData.editableAbilities[abilityTwoIndex];
+
+        AudioManager.Instance.PlayOneShot(FMODEvents.Instance.abilitySelect);
+
         //If in a state where we can't cast abilities, exit function
         if ((inEndLag || !okToAnimationCancel) || (!abilityTwoActive && !abilityTwoReady))
         {
@@ -1030,7 +1039,8 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
                 AbilityTwoCD -= 0.1f;
             }
         }
-        
+
+        AudioManager.Instance.PlayOneShot(FMODEvents.Instance.abilityRecharged);
 
         if (isAbilityOne)
         {

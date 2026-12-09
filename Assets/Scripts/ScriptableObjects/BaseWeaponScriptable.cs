@@ -12,6 +12,7 @@ using NaughtyAttributes;
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using FMODUnity;
 
 [CreateAssetMenu(fileName = "NewBaseWeapon", menuName = "Scriptables/Weapons/BaseWeapon")]
 public class BaseWeaponScriptable : BaseUIMovableScriptable
@@ -336,6 +337,7 @@ public class AttackData
     [ReorderableList, HideInInspector]
     public List<BurstData> BaseBurstAttacks;
     [ReorderableList] public List<BurstData> BurstAttacks;
+    [field: SerializeField] public EventReference AttackSound { get; private set; }
     [Tooltip("How long you have in seconds to attack again to continue the combo. " +
         "If no combo or end of combo, doesn't do anything.")]
     public float ComboTime;

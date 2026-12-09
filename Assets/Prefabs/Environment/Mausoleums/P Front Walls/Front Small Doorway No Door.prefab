@@ -307,6 +307,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2284276729291583375, guid: a472fb1a8f333634390aec8f4616ad7e, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: -388738340268468629, guid: a472fb1a8f333634390aec8f4616ad7e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -344,6 +348,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -2284276729291583375, guid: a472fb1a8f333634390aec8f4616ad7e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 813207012953632159}
+    - targetCorrespondingSourceObject: {fileID: -2284276729291583375, guid: a472fb1a8f333634390aec8f4616ad7e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5893064250325388167}
   m_SourcePrefab: {fileID: 100100000, guid: a472fb1a8f333634390aec8f4616ad7e, type: 3}
 --- !u!4 &7471111802567072419 stripped
 Transform:
@@ -397,3 +404,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 64.93434, y: 624.0157, z: 233.14183}
   m_Center: {x: -0.000021754806, y: 312.90707, z: 214.98515}
+--- !u!114 &5893064250325388167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7529645645172258162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4

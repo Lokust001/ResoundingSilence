@@ -16,7 +16,7 @@ MonoBehaviour:
   UsePresetTooltip: 0
   PresetTooltip: 
   UIIcon: {fileID: 21300000, guid: 1df3b70b9f2aec44691bea349d071650, type: 3}
-  shownSettings: 5
+  shownSettings: 1
   EnemyLayer:
     serializedVersion: 2
     m_Bits: 1024
@@ -160,6 +160,13 @@ MonoBehaviour:
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
+    <AttackSound>k__BackingField:
+      Guid:
+        Data1: -1548597970
+        Data2: 1196782896
+        Data3: 317577387
+        Data4: -1427849514
+      Path: event:/Weapons/Scythe/scythesmallslash
     ComboTime: 1
   - WeaponDamage: 20
     BaseWeaponDamage: 20
@@ -285,6 +292,13 @@ MonoBehaviour:
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
+    <AttackSound>k__BackingField:
+      Guid:
+        Data1: -1548597970
+        Data2: 1196782896
+        Data3: 317577387
+        Data4: -1427849514
+      Path: event:/Weapons/Scythe/scythesmallslash
     ComboTime: 1
   - WeaponDamage: 25
     BaseWeaponDamage: 25
@@ -410,11 +424,18 @@ MonoBehaviour:
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
+    <AttackSound>k__BackingField:
+      Guid:
+        Data1: 282599589
+        Data2: 1246129029
+        Data3: -243248766
+        Data4: 281164549
+      Path: event:/Weapons/Scythe/scythebigslash
     ComboTime: 1
   abilities:
   - {fileID: 11400000, guid: 8aecc4ee81f838749ac15a0453615d18, type: 2}
   - {fileID: 11400000, guid: 8dd63882c6937c145999e95aed968e5a, type: 2}
   - {fileID: 11400000, guid: c7fd9fdc922137a4a8b6117f593d9cb0, type: 2}
   editableAbilities: []
-  abilityOneIndex: 0
-  abilityTwoIndex: 0
+  abilityOneIndex: 1
+  abilityTwoIndex: 2
