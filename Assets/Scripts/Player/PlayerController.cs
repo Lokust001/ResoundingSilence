@@ -697,6 +697,8 @@ public class PlayerController : MonoBehaviour
 
     public void InteractableNowInRange(GameObject interactable)
     {
+        interactablesInRange.RemoveNullsFromList();
+
         if (interactablesInRange.Contains(interactable))
         {
             return;
@@ -709,6 +711,8 @@ public class PlayerController : MonoBehaviour
 
     public void InteractableOutOfRange(GameObject interactable)
     {
+        interactablesInRange.RemoveNullsFromList();
+
         if (!interactablesInRange.Remove(interactable))
         {
             return;

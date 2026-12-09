@@ -83,6 +83,11 @@ public class Chests : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        player.InteractableOutOfRange(gameObject);
+    }
+
     /// <summary>
     /// gives the player all the stuff that spawns from the chest
     /// </summary>

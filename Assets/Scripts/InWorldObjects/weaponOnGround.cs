@@ -84,6 +84,11 @@ public class weaponOnGround : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        player.InteractableOutOfRange(gameObject);
+    }
+
     /// <summary>
     /// if in range grab try and equip weapon
     /// </summary>
