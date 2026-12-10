@@ -249,10 +249,17 @@ public class BaseWeaponBehaviour : MonoBehaviour
     {
         if (activeWeapon)
         {
+            if (comboIndex >= attackAnimations.Count)
+            {
+                comboIndex = 1;
+            }
+
             if (!burstAttacking)
             {
                 ++comboIndex;
             }
+
+            
 
             SetAnimator();
 
@@ -266,6 +273,11 @@ public class BaseWeaponBehaviour : MonoBehaviour
     /// </summary>
     virtual protected void SetAnimator(bool isAbility = false)
     {
+        if (comboIndex >= attackAnimations.Count)
+        {
+            comboIndex = 1;
+        }
+
         if (attackAnimations[comboIndex - 1].AnimatorUsed != null && !weaponAnimator.Equals(attackAnimations[comboIndex - 1].AnimatorUsed))
         {
             weaponAnimator = attackAnimations[comboIndex - 1].AnimatorUsed;

@@ -260,7 +260,11 @@ public class BaseWeaponAbilityBehaviour : BaseWeaponBehaviour
     public override void SpawnProjectile()
     {
         bool hasBurst;
-        if(spawnAbilityOneProjectile || spawnAbilityTwoProjectile)
+        if (comboIndex >= attackAnimations.Count)
+        {
+            comboIndex = 1;
+        }
+        if (spawnAbilityOneProjectile || spawnAbilityTwoProjectile)
         {
             hasBurst = ThisWeaponData.editableAbilities[currentAbilityIndex].AbilityBurst.BurstRangedAttack.AttackProjectiles.Count > 1 ? true : false;
         }
