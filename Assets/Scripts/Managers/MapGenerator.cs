@@ -134,7 +134,7 @@ public class MapGenerator : MonoBehaviour
         for(int i = 0; i < shopAmount; i++)
         {
             int spawnNumber = Random.Range(0, ShopSpots.Count);
-            Instantiate(shopPrefab, ShopSpots[spawnNumber].transform.position, ShopSpots[spawnNumber].transform.rotation);
+            Instantiate(shopPrefab, ShopSpots[spawnNumber].transform.position, ShopSpots[spawnNumber].transform.rotation, ShopSpots[spawnNumber].transform);
             ShopSpots.Remove(ShopSpots[spawnNumber]);
         }
     }
@@ -147,7 +147,7 @@ public class MapGenerator : MonoBehaviour
         for(int i = 0; i < objectiveAmount; i++)
         {
             int spawnNumber = Random.Range(0, ObjectiveSpots.Count);
-            Instantiate(objectivePrefabs[Random.Range(0,objectivePrefabs.Count)], ObjectiveSpots[spawnNumber].transform.position, ObjectiveSpots[spawnNumber].transform.rotation);
+            Instantiate(objectivePrefabs[Random.Range(0,objectivePrefabs.Count)], ObjectiveSpots[spawnNumber].transform.position, ObjectiveSpots[spawnNumber].transform.rotation, ObjectiveSpots[spawnNumber].transform);
             ObjectiveSpots.Remove(ObjectiveSpots[spawnNumber]);
         }
     }
@@ -166,17 +166,17 @@ public class MapGenerator : MonoBehaviour
             int spawnPoint = Random.Range(0, BuffSpots.Count);
             if(amountTerot > 0)
             {
-                Instantiate(terotPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation);
+                Instantiate(terotPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation, BuffSpots[spawnPoint].transform);
                 amountTerot--;
             }
             else if (amountChest > 0)
             {
-                Instantiate(chestPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation);
+                Instantiate(chestPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation, BuffSpots[spawnPoint].transform);
                 amountChest--;
             }
             else
             {
-                Instantiate(trapPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation);
+                Instantiate(trapPrefab, BuffSpots[spawnPoint].transform.position, BuffSpots[spawnPoint].transform.rotation, BuffSpots[spawnPoint].transform);
                 amountTrap--;
             }
             BuffSpots.Remove(BuffSpots[spawnPoint]);

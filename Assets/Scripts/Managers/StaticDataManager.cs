@@ -96,7 +96,11 @@ public class StaticDataManager : BaseManager
             throw new System.Exception("Tried to get a weapon at an id that doesnt exist");
         }
 
-        return weaponDatas[id].CreateNonRefCopy<BaseWeaponScriptable>();
+        BaseWeaponScriptable newWeapon = weaponDatas[id].CreateNonRefCopy<BaseWeaponScriptable>();
+        newWeapon.GetAbilities();
+        newWeapon.RollAbilities();
+
+        return newWeapon;
     }
 
     /// <summary>
@@ -141,9 +145,8 @@ public class StaticDataManager : BaseManager
         {
             throw new System.Exception("Tried to get a random glyph when none exist.");
         }
-        BaseWeaponScriptable temp = weaponDatas[Random.Range(0, weaponDatas.Count)].CreateNonRefCopy<BaseWeaponScriptable>();
-        temp.GetAbilities();
-        return temp;
+        
+        return GetWeaponAtID(Random.Range(0, weaponDatas.Count));
     }
 
     #endregion
