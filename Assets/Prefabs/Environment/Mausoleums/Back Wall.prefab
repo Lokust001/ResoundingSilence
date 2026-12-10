@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4519826762799146155, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
       propertyPath: m_Name
       value: Back Wall
@@ -91,6 +95,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -4519826762799146155, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 714068963721611319}
+    - targetCorrespondingSourceObject: {fileID: -4519826762799146155, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9117990169446372169}
+    - targetCorrespondingSourceObject: {fileID: -4519826762799146155, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4205341997111322384}
   m_SourcePrefab: {fileID: 100100000, guid: 29b7672b0675dbd4eb5bedffb3fd33d8, type: 3}
 --- !u!1 &5400712079104586193 stripped
 GameObject:
@@ -118,3 +128,33 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 64.93434, y: 624.01575, z: 663.112}
   m_Center: {x: -0.00006103517, y: 310.41455, z: 0}
+--- !u!114 &9117990169446372169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5400712079104586193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4
+--- !u!208 &4205341997111322384
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5400712079104586193}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 32.467003, y: 312.00803, z: 331.55603}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 310.415, z: 0}
+  m_TimeToStationary: 0.5
