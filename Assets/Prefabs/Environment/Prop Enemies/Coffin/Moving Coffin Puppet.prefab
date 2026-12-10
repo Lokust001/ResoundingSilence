@@ -2595,6 +2595,7 @@ GameObject:
   - component: {fileID: 5825340349990009407}
   - component: {fileID: 2333276794767854060}
   - component: {fileID: 2041429320180251153}
+  - component: {fileID: 647728944149896331}
   m_Layer: 0
   m_Name: Wooden Coffin B
   m_TagString: Untagged
@@ -2691,11 +2692,32 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 7787997383133495928, guid: e7ee2a043e83c894f981a76160f4fa2d, type: 3}
+--- !u!65 &647728944149896331
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5476412749962773630}
+  m_Material: {fileID: 13400000, guid: 70d00ec828e9ca74a9f12742e2bbef4d, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.68439376, y: 0.5774584, z: 1.5886877}
+  m_Center: {x: 0.48436537, y: 0.2796316, z: 0.005487179}
 --- !u!1 &5684319891746127326
 GameObject:
   m_ObjectHideFlags: 0
@@ -3534,7 +3556,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.66004, y: 0.27975, z: 1.69628}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.6226668, y: 1.6226668, z: 1.6226668}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3743736341722688709}

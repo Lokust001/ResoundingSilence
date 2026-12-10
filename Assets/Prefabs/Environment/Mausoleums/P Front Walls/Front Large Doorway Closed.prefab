@@ -88,8 +88,60 @@ PrefabInstance:
       propertyPath: m_Name
       value: Front Large Doorway Closed
       objectReference: {fileID: 0}
+    - target: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9069820247209019977}
+    - targetCorrespondingSourceObject: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6885319255214524858}
   m_SourcePrefab: {fileID: 100100000, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+--- !u!1 &7255048635774650868 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+  m_PrefabInstance: {fileID: 6295247219502734154}
+  m_PrefabAsset: {fileID: 0}
+--- !u!208 &9069820247209019977
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7255048635774650868}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 32.467003, y: 313.37302, z: 331.55603}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 312.55902, z: 0}
+  m_TimeToStationary: 0.5
+--- !u!65 &6885319255214524858
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7255048635774650868}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 64.93434, y: 626.7465, z: 663.112}
+  m_Center: {x: 0.000118255644, y: 312.5593, z: 0}
