@@ -33,7 +33,7 @@ public class EnvironmentFader : MonoBehaviour
     private void OnEnable()
     {
         GenericPublicEvents.PlayerSpawnedIn += GetPlayerTransform;
-        GenericPublicEvents.ReturnToMainMenu += StopCameraRaycast;
+        GenericPublicEvents.RestartGame += StopCameraRaycast;
     }
 
     /// <summary>
@@ -56,6 +56,11 @@ public class EnvironmentFader : MonoBehaviour
         shouldBeFading = false;
         StopCoroutine(activeFader);
         activeFader = null;
+        foreach (var kvp in fadeableEnvironmentFlags)
+        {
+            kvp.Key.StopAllCoroutines();
+        }
+        fadeableEnvironmentFlags.Clear();
     }
 
     /// <summary>
@@ -64,7 +69,7 @@ public class EnvironmentFader : MonoBehaviour
     private void OnDestroy()
     {
         GenericPublicEvents.PlayerSpawnedIn -= GetPlayerTransform;
-        GenericPublicEvents.ReturnToMainMenu -= StopCameraRaycast;
+        GenericPublicEvents.RestartGame -= StopCameraRaycast;
     }
 
     /// <summary>
