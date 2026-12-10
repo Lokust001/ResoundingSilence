@@ -264,10 +264,7 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
     }
     #endregion
 
-    /// <summary>
-    /// Sets weapon variables to its base values
-    /// </summary>
-    public void Awake()
+    public void RollAbilities()
     {
         if (!ablilitiesRolled && abilities.Count > 2)
         {
@@ -277,6 +274,14 @@ public class BaseWeaponScriptable : BaseUIMovableScriptable
             tempAbilities.RemoveAt(abilityOneIndex);
             abilityTwoIndex = abilities.IndexOf(tempAbilities[Random.Range(0, tempAbilities.Count)]);
         }
+    }
+
+    /// <summary>
+    /// Sets weapon variables to its base values
+    /// </summary>
+    public void Awake()
+    {
+        
 
 
         foreach (AttackData i in ComboAttacks)
