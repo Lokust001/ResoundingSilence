@@ -102,6 +102,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7212306695849064638}
+    - targetCorrespondingSourceObject: {fileID: 5093761210959689032, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8170407869522771705}
   m_SourcePrefab: {fileID: 100100000, guid: 2d89a8594bb4027449f4230fb5c3e2b9, type: 3}
 --- !u!1 &8854747216465744026 stripped
 GameObject:
@@ -145,3 +148,17 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 314.306, z: 0}
   m_TimeToStationary: 0.5
+--- !u!114 &8170407869522771705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8854747216465744026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4

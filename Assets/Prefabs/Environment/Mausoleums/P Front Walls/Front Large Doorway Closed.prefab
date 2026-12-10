@@ -102,6 +102,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6885319255214524858}
+    - targetCorrespondingSourceObject: {fileID: 3743100099949892286, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8562540597867252309}
   m_SourcePrefab: {fileID: 100100000, guid: 78a738293487b7a48bf686c6417582fe, type: 3}
 --- !u!1 &7255048635774650868 stripped
 GameObject:
@@ -145,3 +148,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 64.93434, y: 626.7465, z: 663.112}
   m_Center: {x: 0.000118255644, y: 312.5593, z: 0}
+--- !u!114 &8562540597867252309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7255048635774650868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e20a715f125f98e428e07502fa44d629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransparentEnvironment
+  fadeTime: 1
+  targetedFadedOpacity: 0.4
