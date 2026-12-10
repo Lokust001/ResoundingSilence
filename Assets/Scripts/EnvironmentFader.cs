@@ -16,6 +16,8 @@ public class EnvironmentFader : MonoBehaviour
 
     private Coroutine activeFader;
 
+    private bool shouldBeFading;
+
     [SerializeField]
     private LayerMask fadeableLayers;
 
@@ -42,6 +44,7 @@ public class EnvironmentFader : MonoBehaviour
     {
         //GenericPublicEvents.PlayerSpawnedIn -= GetPlayerTransform;
         playerTransformRef = player;
+        shouldBeFading = true;
         activeFader = StartCoroutine(CameraRaycast());
     }
 
@@ -50,6 +53,7 @@ public class EnvironmentFader : MonoBehaviour
     /// </summary>
     private void StopCameraRaycast() 
     {
+        shouldBeFading = false;
         StopCoroutine(activeFader);
         activeFader = null;
     }
@@ -72,13 +76,15 @@ public class EnvironmentFader : MonoBehaviour
         Stack<TransparentEnvironment> playerObscuringObjects = new();
         Stack<TransparentEnvironment> targetsToRemove = new();
 
-        while (activeFader != null)
+        while (shouldBeFading)
         {
             //Calculate the direction of the player from the camera
             Vector3 directionOfPlayer = playerTransformRef.transform.position - transform.position;
 
             //Cast a sphere and store it in hitObjects, then record the number of valid targets
-            int validTargets = Physics.SphereCastNonAlloc(transform.position, fadeRaycastThickness, directionOfPlayer.normalized, hitObjects, directionOfPlayer.magnitude, fadeableLayers);
+            int validTargets = Physics.SphereCastNonAlloc(transform.position, 
+                fadeRaycastThickness, directionOfPlayer.normalized, hitObjects, 
+                directionOfPlayer.magnitude, fadeableLayers);
 
             //For each valid target;
             for (int i = 0; i < validTargets; i++)
