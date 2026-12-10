@@ -431,14 +431,16 @@ MonoBehaviour:
   - {fileID: 6676578357272315662}
   weaponModel: {fileID: 1180569690100072340}
   activeWeapon: 0
+  startingWeapon: 0
   weaponStats: {fileID: -2920052222548196769}
   abilityAOEs:
-  - {fileID: 3530598901094387889}
   - {fileID: 5719603710306363114}
   abilityOneIndex: 0
-  abilityTwoIndex: 2
+  abilityTwoIndex: 1
   abilityOneReady: 1
   abilityTwoReady: 1
+  markedTargets: []
+  targetsInMarkedRange: []
 --- !u!114 &-2920052222548196769
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1091,11 +1093,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 780e4ba22d2b3f04caf88256ef30778b, type: 3}
---- !u!1 &3530598901094387889 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7282972377182042333, guid: 780e4ba22d2b3f04caf88256ef30778b, type: 3}
-  m_PrefabInstance: {fileID: 6191715241147459692}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5789254500503602146 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 412911143400385422, guid: 780e4ba22d2b3f04caf88256ef30778b, type: 3}

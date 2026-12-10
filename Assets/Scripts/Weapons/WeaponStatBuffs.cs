@@ -118,7 +118,7 @@ public class WeaponStatBuffs : MonoBehaviour
     /// <param name="behaviour"></param>
     private void setStatBuffs(BaseWeaponBehaviour behaviour)
     {
-        if (weaponScriptable != null && behaviour.ThisWeaponData == weaponScriptable)
+        if (weaponScriptable != null && behaviour?.ThisWeaponData == weaponScriptable)
         {
             sendPlayerModifiers();
             sendWeaponMods();

@@ -16,7 +16,7 @@ MonoBehaviour:
   UsePresetTooltip: 0
   PresetTooltip: 
   UIIcon: {fileID: 21300000, guid: 1df3b70b9f2aec44691bea349d071650, type: 3}
-  shownSettings: 1
+  shownSettings: 3
   EnemyLayer:
     serializedVersion: 2
     m_Bits: 1024
@@ -92,11 +92,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -152,11 +154,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -224,11 +228,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -284,11 +290,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -356,11 +364,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -416,11 +426,13 @@ MonoBehaviour:
         DecayDuration: 0
         DecayTicks: 0
         MaxDecayStacks: 0
+        DecayVFX: {fileID: 0}
       AttackMarkedEffect:
         MaxNumberOfMarkedEnemies: 0
         MarkDuration: 0
         ListOfBuffs: []
         AutoMarkTarget: 0
+        MarkedVFX: {fileID: 0}
         AutoMarkType: 0
         AutoMarkRange: 0
         CanResetMarkDuration: 0
@@ -433,9 +445,9 @@ MonoBehaviour:
       Path: event:/Weapons/Scythe/scythebigslash
     ComboTime: 1
   abilities:
-  - {fileID: 11400000, guid: 8aecc4ee81f838749ac15a0453615d18, type: 2}
   - {fileID: 11400000, guid: 8dd63882c6937c145999e95aed968e5a, type: 2}
   - {fileID: 11400000, guid: c7fd9fdc922137a4a8b6117f593d9cb0, type: 2}
   editableAbilities: []
-  abilityOneIndex: 1
-  abilityTwoIndex: 2
+  abilityOneIndex: 0
+  abilityTwoIndex: 1
+  ablilitiesRolled: 0
