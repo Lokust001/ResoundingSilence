@@ -1,6 +1,6 @@
 /* Author: Dalsten Yan
  * Contributors: Brad Dixon
- * Last Modified: 12/04/26
+ * Last Modified: 12/09/26
  * Summary: Script that simulates enemy movement, seeking, charing down, and retreating
  * TODO: Dalsten is going to add functionality for the enemy getting knocked back
  */
@@ -446,9 +446,10 @@ public class EnemyWalk : MonoBehaviour, ISharedEnemyBehaviors, ICustomEnabler, I
     /// </summary>
     private IEnumerator EnemyFacingPlayer()
     {
-        while (LookAtPlayer) 
+        while (true) 
         {
-            transform.LookAt(playerReference.transform);
+            if(LookAtPlayer)
+                transform.LookAt(playerReference.transform);
             yield return new WaitForFixedUpdate();
         }
     }
