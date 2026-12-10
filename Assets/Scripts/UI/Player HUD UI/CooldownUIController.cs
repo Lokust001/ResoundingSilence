@@ -57,6 +57,7 @@ public class CooldownUIController : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
+        UIPublicEvents.UpdateHUDCooldownUI -= SetNewCooldown;
         UIPublicEvents.ImmediatelyRefreshCooldown -= ImmediatelyRefreshCooldown;
         UIPublicEvents.ChangeCooldownImages -= ChangeCooldownImage;
     }
@@ -67,7 +68,8 @@ public class CooldownUIController : MonoBehaviour
     private void OnDestroy()
     {
         UIPublicEvents.UpdateHUDCooldownUI -= SetNewCooldown;
-
+        UIPublicEvents.ImmediatelyRefreshCooldown -= ImmediatelyRefreshCooldown;
+        UIPublicEvents.ChangeCooldownImages -= ChangeCooldownImage;
     }
 
     /// <summary>
