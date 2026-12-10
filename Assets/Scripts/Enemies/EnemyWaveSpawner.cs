@@ -125,7 +125,7 @@ public class EnemyWaveSpawner : BaseSpawner
     /// </summary>
     private void OnDestroy()
     {
-        player.InteractableOutOfRange(gameObject);
+        player?.InteractableOutOfRange(gameObject);
     }
 
     /// <summary>

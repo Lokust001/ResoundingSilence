@@ -88,7 +88,7 @@ public class Chests : MonoBehaviour
     /// </summary>
     private void OnDestroy()
     {
-        player.InteractableOutOfRange(gameObject);
+        player?.InteractableOutOfRange(gameObject);
     }
 
     /// <summary>
