@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NaughtyAttributes;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -131,6 +132,8 @@ public class MidRunDataManager : BaseManager
         await base.DeconstructManager();
 
         pinInventory.Clear();
+
+        UnequipAllWeapons();
 
         SetUpTarotDict();
 
@@ -301,6 +304,10 @@ public class MidRunDataManager : BaseManager
         equippedWeapons.Clear();
         equippedWeapons.Add(null);
         equippedWeapons.Add(null);
+
+        WeaponStats.Clear();
+        WeaponStats.Add(null);
+        WeaponStats.Add(null);
     }
 
 
