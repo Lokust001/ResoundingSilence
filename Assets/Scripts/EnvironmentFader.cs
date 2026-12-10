@@ -56,6 +56,11 @@ public class EnvironmentFader : MonoBehaviour
         shouldBeFading = false;
         StopCoroutine(activeFader);
         activeFader = null;
+        foreach (var kvp in fadeableEnvironmentFlags)
+        {
+            kvp.Key.StopAllCoroutines();
+        }
+        fadeableEnvironmentFlags.Clear();
     }
 
     /// <summary>
